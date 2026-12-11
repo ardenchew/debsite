@@ -13,7 +13,7 @@ npm run api:dev        # API + local database on :8787 (the `debsite-api` launch
 npm run dev            # http://localhost:5173/debsite/
 ```
 
-Local test data (guest password `guest123`, admin password `admin123`) is in `seed/local.sql`,
+Local test data (guest password `guest123`, admin password `DeezNups`) is in `seed/local.sql`,
 which `api:dev` loads into the local database only.
 
 ## Secrets
@@ -60,7 +60,9 @@ hard-code a color or font family elsewhere:
   or secondary fills). `--color-border` is decorative only, never for text. `--color-accent` is
   for small text, rules and ornaments, not large fills.
 - Fonts: `--font-display` (headings), `--font-body` (everything else), `--font-accent` (a
-  small-caps or script face for an occasional flourish line, never body copy). They load from Google Fonts via the `<link>` in
+  small-caps or script face for an occasional flourish line, never body copy), `--font-script`
+  (an engraved-invitation cursive for display lines such as the sign-in invitation, never body
+  copy or small text). They load from Google Fonts via the `<link>` in
   `index.html`; changing a font means changing both.
 
 Current theme, "Harbor Regatta" (a provisional pick; the user may switch): bg `#F4F1EA`, surface

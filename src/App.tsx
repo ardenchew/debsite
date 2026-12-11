@@ -29,11 +29,11 @@ function AdminRoute({ children }: { children: ReactElement }) {
 }
 
 function AppRoutes() {
-  const { user } = useUser();
   const guestPage = (page: ReactElement) => <ProtectedRoute>{page}</ProtectedRoute>;
   return (
     <Routes>
-      <Route path="/" element={user ? <Navigate to={HOME_PATH} replace /> : <SignIn />} />
+      {/* Sign-in sends signed-in guests to Home itself, after its exit fade on a fresh sign-in. */}
+      <Route path="/" element={<SignIn />} />
       <Route path={HOME_PATH} element={guestPage(<Home />)} />
       <Route path={SCHEDULE_PATH} element={guestPage(<Schedule />)} />
       <Route path={RSVP_PATH} element={guestPage(<Rsvp />)} />

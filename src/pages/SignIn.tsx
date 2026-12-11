@@ -1,132 +1,289 @@
-import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { Navigate, useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { fetchMe, lookupGuests } from '../api/guests';
+import { FrameCorner, FrameCrest, FrameDivider } from '../components/FrameOrnaments';
+import { HOME_PATH } from '../config/nav';
 import type { GuestName } from '../guests/shared';
 import { useUser } from '../hooks/useUser';
-import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
+import { resolveAsset } from '../utils/asset';
 
-/** Cloudinary public id of the sign-in page's background. */
-const BACKGROUND = 'debsite/watercolor_sign_in';
+/** How long the page fades out after a successful sign-in before Home opens. */
+const EXIT_TO_HOME_MS = 620;
+
+/** The venue watercolor, in `public/img/`, at two widths (AVIF with a JPG fallback). */
+const WATERCOLOR = (width: number, ext: 'avif' | 'jpg') => resolveAsset(`img/signin-watercolor-${width}.${ext}`);
+const srcSet = (ext: 'avif' | 'jpg') => `${WATERCOLOR(1200, ext)} 1200w, ${WATERCOLOR(2244, ext)} 2244w`;
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** The small arrow that appears inside a field once something is typed, to submit it. */
+function SubmitArrow({ label, disabled }: { label: string; disabled: boolean }) {
+  return (
+    <button type="submit" className="signin__go" aria-label={label} title={label} disabled={disabled}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M4 12 H19 M13.5 6.5 L19 12 L13.5 17.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
+}
 
 /**
- * Placeholder sign-in: type your name, pick yourself if several guests match, enter the password
- * (the shared guest password, or the admin password for admins). The flow is the real one
- * (POST /guests/lookup, then GET /me as the password check); the look is a stand-in to replace.
+ * The eye that shows or hides the password, as on wed: it appears once something is typed, and a
+ * click leaves focus (and the caret) in the field rather than moving it to the eye.
+ */
+function RevealToggle({ shown, onToggle, disabled }: { shown: boolean; onToggle: () => void; disabled: boolean }) {
+  return (
+    <button
+      type="button"
+      className="signin__reveal"
+      aria-label={shown ? 'Hide password' : 'Show password'}
+      aria-pressed={shown}
+      onPointerDown={(e) => e.preventDefault()}
+      onClick={onToggle}
+      disabled={disabled}
+    >
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+        <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" />
+        <circle cx="12" cy="12" r="2.75" />
+        {shown && <path d="M4 20 20 4" />}
+      </svg>
+    </button>
+  );
+}
+
+/**
+ * Sign-in, following wed's landing page (without its "Enter" step: the name field shows at once).
+ * The guest types their name (or picks themself if several guests match), then enters the
+ * password: the shared guest password, or the admin password for admins. A wrong password clears
+ * the field; "Not you?" starts over. On success the page fades out and Home opens. A guest who is
+ * already signed in goes straight to Home.
  */
 export default function SignIn() {
-  const { signIn } = useUser();
+  const { user, signIn } = useUser();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [matches, setMatches] = useState<GuestName[] | null>(null);
   const [chosen, setChosen] = useState<GuestName | null>(null);
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [exiting, setExiting] = useState(false);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const [revealPassword, setRevealPassword] = useState(false);
+  // Where the caret was when the eye was pressed: swapping the field's type can move it to the start.
+  const caretRef = useRef<[number | null, number | null] | null>(null);
+
+  useLayoutEffect(() => {
+    const input = passwordRef.current;
+    const caret = caretRef.current;
+    caretRef.current = null;
+    if (!input || !caret) return;
+    input.focus();
+    input.setSelectionRange(caret[0] ?? input.value.length, caret[1] ?? input.value.length);
+  }, [revealPassword]);
+  useEffect(() => {
+    if (!exiting) return;
+    const timer = window.setTimeout(
+      () => navigate(HOME_PATH, { replace: true }),
+      prefersReducedMotion() ? 40 : EXIT_TO_HOME_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [exiting, navigate]);
+
+  // A guest who is already signed in skips this page. `exiting` is set in the same update as
+  // signIn(), so a fresh sign-in plays its fade instead.
+  if (user && !exiting) return <Navigate to={HOME_PATH} replace />;
+
+  const busy = loading || exiting;
 
   async function findName(e: FormEvent) {
     e.preventDefault();
-    setError(null);
-    setBusy(true);
+    setError('');
+    if (!name.trim()) {
+      setError('Please enter your name.');
+      return;
+    }
+    setLoading(true);
     try {
-      const found = await lookupGuests(name);
+      const found = await lookupGuests(name.trim());
       setMatches(found);
-      setChosen(found.length === 1 ? found[0] : null);
-      if (found.length === 0) setError('We couldn’t find that name. Try your full first and last name.');
+      if (found.length === 0) setError('Name not found. Please check your spelling and try again.');
+      if (found.length === 1) setChosen(found[0]);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
     } finally {
-      setBusy(false);
+      setLoading(false);
     }
   }
 
   async function checkPassword(e: FormEvent) {
     e.preventDefault();
     if (!chosen) return;
-    setError(null);
-    setBusy(true);
+    setError('');
+    if (!password.trim()) {
+      setError('Please enter your password.');
+      return;
+    }
+    setLoading(true);
     try {
       const profile = await fetchMe({ slug: chosen.slug, password });
       signIn(profile, password);
-      navigate('/home', { replace: true });
+      setExiting(true);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) setError('That password isn’t right.');
-      else setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
+      if (err instanceof ApiError && err.status === 401) {
+        setError('Incorrect password. Please try again.');
+        setPassword('');
+        // Clearing the field hides the arrow; if it had focus, put the guest back in the field.
+        passwordRef.current?.focus();
+      } else {
+        setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
+      }
     } finally {
-      setBusy(false);
+      setLoading(false);
     }
   }
 
   function startOver() {
+    setRevealPassword(false);
+    setName('');
     setMatches(null);
     setChosen(null);
     setPassword('');
-    setError(null);
+    setError('');
   }
 
+  function searchAgain() {
+    setMatches(null);
+    setError('');
+  }
+
+  // Always rendered, so an error appearing never changes the card's size.
+  const message = (
+    <p className="signin__message" role="alert">
+      {error}
+    </p>
+  );
+
+  const painting = (className: string) => (
+    <picture className={className} aria-hidden="true">
+      <source type="image/avif" srcSet={srcSet('avif')} sizes="100vw" />
+      <img src={WATERCOLOR(2244, 'jpg')} srcSet={srcSet('jpg')} sizes="100vw" alt="" />
+    </picture>
+  );
+
   return (
-    <div className="signin">
-      <img
-        className="signin__background"
-        src={cloudinaryUrl(BACKGROUND, { w: 1800, c: 'limit' })}
-        srcSet={cloudinarySrcSet(BACKGROUND, [768, 1200, 1800, 2400])}
-        sizes="100vw"
-        alt=""
-      />
-      <main className="page signin__card">
-        <h1>Debbie’s Wedding</h1>
+    <div className={`signin${exiting ? ' signin--exit' : ''}`}>
+      {/* A soft, blurred copy fills the screen; the painting itself sits in front, edges feathered. */}
+      {painting('signin__backdrop')}
+      {painting('signin__painting')}
+      <div className="signin__scrim" aria-hidden="true" />
 
-        {!chosen && (
-          <form onSubmit={findName}>
-            <label>
-              Your name
-              <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" autoFocus />
-            </label>
-            <button type="submit" disabled={busy || !name.trim()}>
-              Continue
-            </button>
-          </form>
-        )}
+      <div className="signin__frame">
+        <FrameCrest className="signin__crest signin__crest--top" emblem="rings" />
+        <main className="signin__card" aria-label="Sign in">
+          <FrameCorner className="signin__corner signin__corner--tl" />
+          <FrameCorner className="signin__corner signin__corner--tr" />
+          <FrameCorner className="signin__corner signin__corner--bl" />
+          <FrameCorner className="signin__corner signin__corner--br" />
 
-        {!chosen && matches && matches.length > 1 && (
-          <section>
-            <p>Which one are you?</p>
-            <ul>
-              {matches.map((match) => (
-                <li key={match.slug}>
-                  <button type="button" onClick={() => setChosen(match)}>
-                    {match.name}
+          <h1 className="signin__title">Debbie &amp; Devin</h1>
+          <p className="signin__request">
+            <span>request the honour of your presence</span> <span>to celebrate their marriage</span>
+          </p>
+          <p className="signin__venue">Newport, Rhode Island</p>
+          <FrameDivider className="signin__divider" />
+
+          {/* A fixed-height area: every step fits in the same space, so the card never resizes. */}
+          <div className="signin__steps">
+            {!chosen && !(matches && matches.length > 1) && (
+              <form className="signin__step" key="name" onSubmit={findName} noValidate>
+                <label className="signin__label" htmlFor="signin-name">
+                  Kindly enter your name to find your invitation
+                </label>
+                <div className="signin__field">
+                  <input
+                    id="signin-name"
+                    className="signin__input"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name"
+                    autoComplete="name"
+                    enterKeyHint="search"
+                    readOnly={busy}
+                    autoFocus
+                  />
+                  {name.trim() && <SubmitArrow label="Find my invitation" disabled={busy} />}
+                </div>
+                {loading ? <p className="signin__message signin__message--pending">Searching…</p> : message}
+              </form>
+            )}
+
+            {!chosen && matches && matches.length > 1 && (
+              <div className="signin__step" key="choose">
+                <p className="signin__label">Which of our guests are you?</p>
+                <ul className="signin__choices">
+                  {matches.map((match) => (
+                    <li key={match.slug}>
+                      <button type="button" className="signin__choice" onClick={() => setChosen(match)}>
+                        {match.name}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <button type="button" className="signin__link" onClick={searchAgain}>
+                  Search again
+                </button>
+              </div>
+            )}
+
+            {chosen && (
+              <form className="signin__step" key="password" onSubmit={checkPassword} noValidate>
+                <p className="signin__guest">
+                  <span className="signin__guest-name">{chosen.name}</span>
+                  <button type="button" className="signin__link" onClick={startOver} disabled={busy}>
+                    Not you?
                   </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {chosen && (
-          <form onSubmit={checkPassword}>
-            <p>Welcome, {chosen.name}.</p>
-            <label>
-              Password
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                autoFocus
-              />
-            </label>
-            <button type="submit" disabled={busy || !password}>
-              Sign in
-            </button>
-            <button type="button" onClick={startOver}>
-              Not you?
-            </button>
-          </form>
-        )}
-
-        {error && <p role="alert">{error}</p>}
-      </main>
+                </p>
+                <div className="signin__field">
+                  <input
+                    id="signin-password"
+                    ref={passwordRef}
+                    className="signin__input"
+                    type={revealPassword ? 'text' : 'password'}
+                    aria-label="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Password"
+                    autoComplete="current-password"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="go"
+                    readOnly={busy}
+                    autoFocus
+                  />
+                  {password && (
+                    <RevealToggle
+                      shown={revealPassword}
+                      onToggle={() => {
+                        const input = passwordRef.current;
+                        if (input) caretRef.current = [input.selectionStart, input.selectionEnd];
+                        setRevealPassword((shown) => !shown);
+                      }}
+                      disabled={busy}
+                    />
+                  )}
+                  {password && <SubmitArrow label="Sign in" disabled={busy} />}
+                </div>
+                {loading ? <p className="signin__message signin__message--pending">Signing in…</p> : message}
+              </form>
+            )}
+          </div>
+        </main>
+        <FrameCrest className="signin__crest signin__crest--bottom" emblem="tennis-ball" flip />
+      </div>
     </div>
   );
 }

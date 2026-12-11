@@ -31,10 +31,11 @@ Harbor navy on sailcloth, hydrangea blue, a brass cleat.
 | on-primary | `#FFFFFF` | 13.43 on primary, 5.72 on secondary |
 
 Fonts: **Playfair Display** (display, 500/600, italic 500), **Source Sans 3** (body, 400/600,
-italic 400), **Cormorant SC** (small-caps accent, 500).
+italic 400), **Cormorant SC** (small-caps accent, 500), **Pinyon Script**
+(`--font-script`, the sign-in invitation's cursive).
 
 ```
-https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=Cormorant+SC:wght@500&display=swap
+https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=Cormorant+SC:wght@500&family=Pinyon+Script&display=swap
 ```
 
 ## Center Court

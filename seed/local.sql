@@ -2,11 +2,11 @@
 -- Never run it against the real database (no --remote): this password is public in this repo.
 -- INSERT OR IGNORE keeps re-runs harmless; edit or delete rows in .wrangler/ to reset.
 
--- Local-only passwords: guests sign in with guest123, admins with admin123. The real ones are set
+-- Local-only passwords: guests sign in with guest123, admins with DeezNups. The real ones are set
 -- straight in the real database and never written into this repo.
 INSERT OR IGNORE INTO settings (key, value, updated_at, updated_by) VALUES
   ('guest_password', 'guest123', '2026-12-11T00:00:00.000Z', 'debbie_kwan'),
-  ('admin_password', 'admin123', '2026-12-11T00:00:00.000Z', 'debbie_kwan');
+  ('admin_password', 'DeezNups', '2026-12-11T00:00:00.000Z', 'debbie_kwan');
 
 INSERT OR IGNORE INTO guests
   (slug, first, last, nickname, is_admin, party_id, created_at, updated_at)
