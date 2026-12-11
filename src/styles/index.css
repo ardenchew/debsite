@@ -20,6 +20,19 @@
   --color-painting-sky: #e1e6e7;
   --color-painting-grass: #bec881;
 
+  /* The dark welcome band under the hero. Text tokens pass AA on --color-ink and --color-primary. */
+  --color-ink: #0e1a2e; /* deep harbor at night, darker than primary */
+  --color-on-dark: #f4f1ea; /* 15.4:1 on ink */
+  --color-on-dark-muted: #c3cad6; /* 10.6:1 on ink */
+  --color-accent-on-dark: #c9a45c; /* polished brass, 7.4:1 on ink: small text, rules */
+  --color-shadow: #04080f; /* shadows cast on the dark band */
+
+  /* Materials for the welcome collage's objects (art only, never text or page backgrounds). */
+  --color-paper: #f2ece0; /* off-white letterpress stock */
+  --color-silver: #b9bec6;
+  --color-grass: #3e5c3a; /* mown grass court */
+  --color-felt: #ede8da; /* a vintage white tennis ball */
+
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-accent: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif; /* small caps flourish */
@@ -944,6 +957,243 @@ fieldset {
 @media (prefers-reduced-motion: reduce) {
   .countdown__value {
     animation: none;
+  }
+}
+
+/*
+ * Welcome, the dark band under the hero: a scroll-assembled collage on the left and a right-aligned
+ * letter on the right. Phones stack them, collage first. A soft pool of harbor navy behind the
+ * collage lifts the paper objects off the deeper ink.
+ */
+.welcome {
+  position: relative;
+  overflow: clip; /* pieces start off to the sides */
+  padding: clamp(4rem, 11vh, 7.5rem) 1.25rem;
+  color: var(--color-on-dark);
+  background:
+    radial-gradient(ellipse 60% 70% at 30% 50%, var(--color-primary), transparent 75%),
+    var(--color-ink);
+}
+
+.welcome__inner {
+  max-width: 74rem;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: center;
+}
+
+.welcome__letter {
+  justify-self: end;
+  max-width: 29rem;
+  text-align: right;
+}
+
+.welcome__letter p {
+  margin: 0 0 1.1em;
+  color: var(--color-on-dark-muted);
+}
+
+.welcome__letter .welcome__eyebrow {
+  margin-bottom: 0.4rem;
+  font-family: var(--font-accent);
+  font-size: 1.1rem;
+  letter-spacing: 0.14em;
+  color: var(--color-accent-on-dark);
+}
+
+.welcome__title {
+  margin-bottom: 1.5rem;
+  font-size: clamp(2.2rem, 4.4vw, 3.1rem);
+  color: var(--color-on-dark);
+}
+
+/* A short brass rule under the title, flush right with the text. */
+.welcome__title::after {
+  content: '';
+  display: block;
+  width: 4.5rem;
+  height: 1px;
+  margin: 1.25rem 0 0 auto;
+  background: var(--color-accent-on-dark);
+}
+
+.welcome__letter .welcome__closing {
+  margin: 1.75rem 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--color-on-dark);
+}
+
+.welcome__letter .welcome__signature {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: clamp(2.6rem, 5vw, 3.4rem);
+  line-height: 1.15;
+  color: var(--color-on-dark);
+}
+
+@media (max-width: 56rem) {
+  .welcome__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .welcome .collage {
+    justify-self: center;
+    max-width: 32rem;
+  }
+}
+
+/*
+ * The collage. Each piece rests at its own place and angle (set inline from Collage.tsx) and
+ * arrives over its own stretch of the assembly progress --p: it drifts in from --dx/--dy, turning
+ * through --dr and settling from a slight lift (scale), on an ease-out curve. --c moves pieces by
+ * their --depth for parallax. Only transform and opacity change, so scrolling never re-lays out the
+ * page. The defaults (--p: 1, --c: 0) are the finished collage: what shows with reduced motion.
+ */
+.collage {
+  --p: 1;
+  --c: 0;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.08;
+}
+
+.collage__piece {
+  --t: clamp(0, (var(--p) - var(--from)) / var(--span), 1); /* this piece's own progress */
+  --u: calc(1 - var(--t));
+  --k: calc(var(--u) * var(--u) * var(--u)); /* how much of the trip is left, eased out */
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  transform: translate3d(
+      calc(var(--dx) * var(--k)),
+      calc(var(--dy) * var(--k) + var(--c) * var(--depth) * 2.4rem),
+      0
+    )
+    rotate(calc(var(--r) + var(--dr) * var(--k)))
+    scale(calc(1 + 0.12 * var(--k)));
+  opacity: clamp(0, var(--t) * 2.5, 1);
+  will-change: transform, opacity;
+}
+
+/* Shadows on the dark ground, longer for pieces that sit nearer. */
+.collage__piece > * {
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--color-shadow) 70%, transparent))
+    drop-shadow(
+      0 calc(0.35rem + var(--depth) * 0.3rem) calc(0.6rem + var(--depth) * 0.45rem)
+        color-mix(in srgb, var(--color-shadow) 60%, transparent)
+    );
+}
+
+.collage__piece svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The photo on letterpress stock (100 x 125 units: see LetterpressPhoto). */
+.collage__card {
+  position: relative;
+  aspect-ratio: 100 / 125;
+  container-type: inline-size;
+}
+
+.collage .collage__card-paper {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+.collage__card-photo {
+  position: absolute;
+  top: 8.8%;
+  right: 11%;
+  bottom: 23.2%;
+  left: 11%;
+  overflow: hidden;
+  background: var(--color-silver);
+  /* Pressed into the card: a lit lip below, a shadowed lip above. */
+  box-shadow: 0 1px 0 var(--color-surface);
+}
+
+.collage__card-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 2px 3px color-mix(in srgb, var(--color-shadow) 45%, transparent);
+}
+
+.collage__card-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 45%;
+}
+
+/* A blind-debossed caption: ink a shade darker than the paper, lit along its lower edge. */
+.collage__card-caption {
+  position: absolute;
+  right: 0;
+  bottom: 8.5%;
+  left: 0;
+  margin: 0;
+  font-family: var(--font-accent);
+  font-size: 6.4cqi;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  text-align: center;
+  color: color-mix(in srgb, var(--color-paper) 55%, var(--color-ink));
+  text-shadow: 0 1px 0 var(--color-surface);
+}
+
+/* The photobooth strip. */
+.collage__strip {
+  display: grid;
+  gap: 5%;
+  padding: 9% 9% 26%;
+  background: color-mix(in srgb, var(--color-paper) 40%, var(--color-surface));
+}
+
+.collage__strip-frame {
+  aspect-ratio: 5 / 6;
+  overflow: hidden;
+  background: var(--color-silver);
+}
+
+.collage__strip-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.15) brightness(1.04);
+}
+
+/* The ticket's type, in its SVG's units. */
+.collage__ticket-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 23px;
+}
+
+.collage__ticket-small {
+  font-family: var(--font-accent);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+}
+
+.collage__ticket-tiny {
+  font-family: var(--font-accent);
+  font-size: 7.5px;
+  letter-spacing: 0.22em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collage__piece {
+    will-change: auto;
   }
 }
 

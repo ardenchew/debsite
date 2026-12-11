@@ -2,10 +2,11 @@ import { useCallback, useEffect, useRef } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { Layout } from '../components/Layout';
 import { RsvpModal } from '../components/RsvpModal';
-import { HOME_PATH, RSVP_PATH, SECTIONS, sectionForPath, type ScrollNavState, type Section } from '../config/nav';
+import { HOME_PATH, RSVP_PATH, SECTION_PARTS, SECTIONS, sectionForPath, type ScrollNavState, type Section } from '../config/nav';
 import { GiftsSection } from '../sections/GiftsSection';
 import { Hero } from '../sections/Hero';
 import { ScheduleSection } from '../sections/ScheduleSection';
+import { WelcomeSection } from '../sections/WelcomeSection';
 import { prefersReducedMotion } from '../utils/motion';
 
 /**
@@ -113,7 +114,9 @@ export default function Home() {
           if (entry.isIntersecting) crossing.add(entry.target.id);
           else crossing.delete(entry.target.id);
         }
-        const inView = SECTIONS.find((s) => crossing.has(s.id));
+        // An unlabeled part (the welcome letter) counts as the section it belongs to.
+        const sectionIds = new Set([...crossing].map((id) => SECTION_PARTS[id] ?? id));
+        const inView = SECTIONS.find((s) => sectionIds.has(s.id));
         if (!inView || jumping.current) return;
         const path = pathRef.current;
         // Leave the URL alone while the modal is open, or off the page's routes.
@@ -123,8 +126,8 @@ export default function Home() {
       },
       { rootMargin: ACTIVE_LINE },
     );
-    for (const s of SECTIONS) {
-      const el = document.getElementById(s.id);
+    for (const id of [...SECTIONS.map((s) => s.id), ...Object.keys(SECTION_PARTS)]) {
+      const el = document.getElementById(id);
       if (el) observer.observe(el);
     }
     return () => observer.disconnect();
@@ -140,6 +143,7 @@ export default function Home() {
   return (
     <Layout>
       <Hero />
+      <WelcomeSection />
       <ScheduleSection />
       <GiftsSection />
       {rsvpOpen && <RsvpModal onClose={closeRsvp} />}
