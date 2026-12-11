@@ -367,14 +367,6 @@ fieldset {
   text-wrap: balance;
 }
 
-/* Pinyon's ampersand reads oddly at a glance; the display italic's is clearer and as elegant. */
-.signin__amp {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 0.7em;
-  color: var(--color-accent);
-}
-
 .signin__request span {
   display: block;
 }

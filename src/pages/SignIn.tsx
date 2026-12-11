@@ -137,9 +137,7 @@ export default function SignIn() {
           <FrameCorner className="signin__corner signin__corner--bl" />
           <FrameCorner className="signin__corner signin__corner--br" />
 
-          <h1 className="signin__title">
-            Debbie <span className="signin__amp">&amp;</span> Devin
-          </h1>
+          <h1 className="signin__title">Debbie &amp; Devin</h1>
           <p className="signin__request">
             <span>request the honour of your presence</span> <span>to celebrate their marriage</span>
           </p>
