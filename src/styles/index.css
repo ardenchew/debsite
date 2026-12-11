@@ -632,27 +632,47 @@ html:has(.modal[open]) {
   transform-origin: center top;
 }
 
-/* 86% of the screen's height: the clubhouse starts 45% of the way up the painting, so the sky
-   above it takes about 61% of the screen. */
+/* The painting is at least 86% of the screen's height, which on its own leaves the clubhouse
+   (it starts 47% of the way up the painting) under about 60% sky. On wide screens it grows toward
+   the screen's full width (81.28vw is the painting's height at 100vw), sinking up to 5% of its
+   height below the screen: the net's foot is 7% up, so a strip of court always shows beneath it.
+   It stops growing once the clubhouse would reach the card: --signin-sky, set by SignIn.tsx, is
+   where the card ends, and the clubhouse's top sits 42% of the painting's height above the
+   screen's bottom when the painting has sunk its full 5%. */
 .signin__painting {
+  --painting-h: max(86svh, min(81.28vw, (100svh - var(--signin-sky, 30rem)) / 0.42));
+  /* The painting's width, and the feather each side: none once it spans the screen. */
+  --painting-w: calc(var(--painting-h) * 1.2303);
+  --painting-feather: max(0px, min(9%, (100vw - var(--painting-w)) / 2));
   left: 50%;
-  bottom: 0;
+  bottom: calc(-1 * min(0.05 * var(--painting-h), var(--painting-h) - 86svh));
   z-index: -2;
   transform: translateX(-50%);
 }
 
 .signin__painting img {
   width: auto;
-  height: 86vh;
-  height: 86svh;
+  height: var(--painting-h);
   max-width: none;
   /* Masks use only alpha: any opaque color would do. Feather the sides and the top of the sky. */
   -webkit-mask-image:
-    linear-gradient(to right, transparent, var(--color-text) 9%, var(--color-text) 91%, transparent),
+    linear-gradient(
+      to right,
+      transparent,
+      var(--color-text) var(--painting-feather),
+      var(--color-text) calc(100% - var(--painting-feather)),
+      transparent
+    ),
     linear-gradient(to bottom, transparent, var(--color-text) 22%);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(to right, transparent, var(--color-text) 9%, var(--color-text) 91%, transparent),
+    linear-gradient(
+      to right,
+      transparent,
+      var(--color-text) var(--painting-feather),
+      var(--color-text) calc(100% - var(--painting-feather)),
+      transparent
+    ),
     linear-gradient(to bottom, transparent, var(--color-text) 22%);
   mask-composite: intersect;
 }
@@ -1038,8 +1058,10 @@ html:has(.modal[open]) {
     height: 8rem;
   }
 
+  /* Lower on taller phones, so the card isn't pressed to the top, but clear of the clubhouse on
+     short ones. */
   .signin {
-    padding-top: 1.5rem;
+    padding-top: clamp(1.5rem, 12svh - 2.5rem, 4.5rem);
   }
 
   .signin__card {
@@ -1052,14 +1074,107 @@ html:has(.modal[open]) {
   }
 }
 
-/* After a successful sign-in the card and wash fade away, leaving the painting, then Home opens. */
+/* After a successful sign-in the ball is tossed from the card's emblem. The view follows it up into
+   the sky: the card and the painting sink away below while the ball rises and slows, as at the top
+   of a toss. Then a veil in the page's color fades in, and Home fades in from it. 1.8s in all, as
+   EXIT_TO_HOME_MS in SignIn.tsx. */
 .signin--exit .signin__frame {
-  opacity: 0;
-  transform: translateY(-0.5rem);
+  animation: signin-toss-sink-card 700ms cubic-bezier(0.5, 0, 0.75, 0) 80ms both;
+}
+
+.signin--exit .signin__painting {
+  animation: signin-toss-pan 1400ms cubic-bezier(0.45, 0, 0.2, 1) 120ms both;
 }
 
 .signin--exit .signin__scrim {
   opacity: 0;
+}
+
+.signin__toss {
+  position: fixed;
+  left: var(--ball-x);
+  top: var(--ball-y);
+  z-index: 2;
+  color: var(--color-accent);
+  pointer-events: none;
+  animation: signin-toss-rise 1300ms cubic-bezier(0.15, 0.6, 0.3, 1) 120ms both;
+}
+
+.signin__ball {
+  display: block;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0.4rem 0.6rem color-mix(in srgb, var(--color-text) 25%, transparent));
+  animation: signin-toss-spin 1700ms cubic-bezier(0.2, 0.6, 0.35, 1) both;
+}
+
+.signin__veil {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  background: var(--color-bg);
+  pointer-events: none;
+  animation: signin-toss-veil 600ms ease-in-out 1150ms both;
+}
+
+.signin__ball-fill {
+  fill: color-mix(in srgb, var(--color-accent) 22%, var(--color-surface));
+}
+
+@keyframes signin-toss-sink-card {
+  to {
+    opacity: 0;
+    transform: translateY(45vh);
+  }
+}
+
+@keyframes signin-toss-pan {
+  to {
+    transform: translateX(-50%) translateY(105vh);
+  }
+}
+
+/* From the emblem to a little below the top of the screen. */
+@keyframes signin-toss-rise {
+  to {
+    transform: translateY(calc(22vh - var(--ball-y)));
+  }
+}
+
+/* Out of the emblem (its size), a slight dip as it's thrown, then spinning away, smaller. */
+@keyframes signin-toss-spin {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.26);
+  }
+
+  8% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translateY(4px) scale(1);
+  }
+
+  75% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.8) rotate(620deg);
+  }
+}
+
+@keyframes signin-toss-veil {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Home, just after the toss, fades in from the veil's color. */
+.signin-entrance #root {
+  animation: signin-toss-veil 700ms ease-out both;
 }
 
 /* Short screens: a more compact card, so it stays in the sky. */
@@ -1085,7 +1200,10 @@ html:has(.modal[open]) {
 @media (prefers-reduced-motion: reduce) {
   .signin__step,
   .signin__go,
-  .signin__reveal {
+  .signin__reveal,
+  .signin--exit .signin__frame,
+  .signin--exit .signin__painting,
+  .signin__veil {
     animation: none;
   }
 
