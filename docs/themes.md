@@ -52,9 +52,8 @@ material tokens color the collage's drawn objects only, never text or page backg
 | accent-on-dark | `#C9A45C` | 7.42 on ink, 5.72 on primary   |
 | shadow         | `#04080F` | shadows on the dark band       |
 | paper          | `#F2ECE0` | letterpress stock (art)        |
-| silver         | `#B9BEC6` | the tray, pearls (art)         |
-| grass          | `#3E5C3A` | grass-court stripes, leaves    |
-| felt           | `#EDE8DA` | a vintage white tennis ball    |
+| silver         | `#B9BEC6` | behind the photo while loading |
+| grass          | `#3E5C3A` | grass-court stripes (art)      |
 
 On the collage's paper, `primary` text is 11.41:1 and `accent` 4.74:1. If the theme changes,
 re-derive `ink` as a darker shade of the new primary and recheck the `on-dark` tokens.

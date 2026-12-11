@@ -29,9 +29,8 @@
 
   /* Materials for the welcome collage's objects (art only, never text or page backgrounds). */
   --color-paper: #f2ece0; /* off-white letterpress stock */
-  --color-silver: #b9bec6;
+  --color-silver: #b9bec6; /* behind the photo while it loads */
   --color-grass: #3e5c3a; /* mown grass court */
-  --color-felt: #ede8da; /* a vintage white tennis ball */
 
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -844,9 +843,31 @@ fieldset {
   width: 100%;
   height: 100%;
   max-width: none;
-  /* Masks use only alpha: a feathered top into the haze behind it, and a long fade at the foot. */
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 4.5%, #000 72%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 4.5%, #000 72%, transparent);
+  /* The mask (alpha only) feathers the top into the haze behind it. The foot darkens instead. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 4.5%);
+  mask-image: linear-gradient(to bottom, transparent, #000 4.5%);
+}
+
+/* The photo's foot sinks into the welcome band's ink below it, on an eased curve, so the light hero
+   flows straight into the dark band with no seam. */
+.hero__media::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42%;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--color-ink) 12%, transparent) 18%,
+    color-mix(in srgb, var(--color-ink) 35%, transparent) 38%,
+    color-mix(in srgb, var(--color-ink) 65%, transparent) 60%,
+    color-mix(in srgb, var(--color-ink) 90%, transparent) 82%,
+    var(--color-ink) 100%
+  );
 }
 
 /* The haze: from the top of the hero down to just inside the photo's top, fading out upwards. */
@@ -987,7 +1008,15 @@ fieldset {
 .welcome__letter {
   justify-self: end;
   max-width: 29rem;
+  min-height: 20rem; /* holds its place while the saved letter loads */
   text-align: right;
+  white-space: pre-line; /* single line breaks typed on the Admin page show */
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.welcome__letter--ready {
+  opacity: 1;
 }
 
 .welcome__letter p {
@@ -995,32 +1024,8 @@ fieldset {
   color: var(--color-on-dark-muted);
 }
 
-.welcome__letter .welcome__eyebrow {
-  margin-bottom: 0.4rem;
-  font-family: var(--font-accent);
-  font-size: 1.1rem;
-  letter-spacing: 0.14em;
-  color: var(--color-accent-on-dark);
-}
-
-.welcome__title {
-  margin-bottom: 1.5rem;
-  font-size: clamp(2.2rem, 4.4vw, 3.1rem);
-  color: var(--color-on-dark);
-}
-
-/* A short brass rule under the title, flush right with the text. */
-.welcome__title::after {
-  content: '';
-  display: block;
-  width: 4.5rem;
-  height: 1px;
-  margin: 1.25rem 0 0 auto;
-  background: var(--color-accent-on-dark);
-}
-
 .welcome__letter .welcome__closing {
-  margin: 1.75rem 0 0;
+  margin: 1.5rem 0 0;
   font-family: var(--font-display);
   font-style: italic;
   color: var(--color-on-dark);
@@ -1048,13 +1053,12 @@ fieldset {
 /*
  * The collage. Each piece rests at its own place and angle (set inline from Collage.tsx) and
  * arrives over its own stretch of the assembly progress --p: it drifts in from --dx/--dy, turning
- * through --dr and settling from a slight lift (scale), on an ease-out curve. --c moves pieces by
- * their --depth for parallax. Only transform and opacity change, so scrolling never re-lays out the
- * page. The defaults (--p: 1, --c: 0) are the finished collage: what shows with reduced motion.
+ * through --dr and settling from a slight lift (scale), on an ease-out curve.
+ * Only transform and opacity change, so scrolling never re-lays out the page. The default (--p: 1)
+ * is the finished collage: what shows with reduced motion, and after the assembly has played.
  */
 .collage {
   --p: 1;
-  --c: 0;
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1.08;
@@ -1070,7 +1074,7 @@ fieldset {
   width: var(--w);
   transform: translate3d(
       calc(var(--dx) * var(--k)),
-      calc(var(--dy) * var(--k) + var(--c) * var(--depth) * 2.4rem),
+      calc(var(--dy) * var(--k)),
       0
     )
     rotate(calc(var(--r) + var(--dr) * var(--k)))
@@ -1079,19 +1083,25 @@ fieldset {
   will-change: transform, opacity;
 }
 
-/* Shadows on the dark ground, longer for pieces that sit nearer. */
+/* Shadows on the dark ground, longer for pieces stacked higher (--lift, set per piece). */
 .collage__piece > * {
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--color-shadow) 70%, transparent))
     drop-shadow(
-      0 calc(0.35rem + var(--depth) * 0.3rem) calc(0.6rem + var(--depth) * 0.45rem)
+      0 calc(0.35rem + var(--lift) * 0.3rem) calc(0.6rem + var(--lift) * 0.45rem)
         color-mix(in srgb, var(--color-shadow) 60%, transparent)
     );
 }
 
-.collage__piece svg {
+.collage__piece svg,
+.collage__cutout {
   display: block;
   width: 100%;
   height: auto;
+}
+
+/* The museum photo of the tray is lit softly; lift it to polished silver against the dark. */
+.collage__piece--tray .collage__cutout {
+  filter: brightness(1.18) contrast(1.08);
 }
 
 /* The photo on letterpress stock (100 x 125 units: see LetterpressPhoto). */
@@ -1150,28 +1160,6 @@ fieldset {
   text-shadow: 0 1px 0 var(--color-surface);
 }
 
-/* The photobooth strip. */
-.collage__strip {
-  display: grid;
-  gap: 5%;
-  padding: 9% 9% 26%;
-  background: color-mix(in srgb, var(--color-paper) 40%, var(--color-surface));
-}
-
-.collage__strip-frame {
-  aspect-ratio: 5 / 6;
-  overflow: hidden;
-  background: var(--color-silver);
-}
-
-.collage__strip-frame img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: grayscale(1) contrast(1.15) brightness(1.04);
-}
-
 /* The ticket's type, in its SVG's units. */
 .collage__ticket-title {
   font-family: var(--font-display);
@@ -1194,6 +1182,10 @@ fieldset {
 @media (prefers-reduced-motion: reduce) {
   .collage__piece {
     will-change: auto;
+  }
+
+  .welcome__letter {
+    transition: none;
   }
 }
 
@@ -2886,6 +2878,24 @@ button.admin-button--danger:hover:not(:disabled) {
   color: var(--color-on-primary);
   background: var(--color-accent);
   border-color: var(--color-accent);
+}
+
+/* Welcome letter */
+.admin-welcome__form {
+  max-width: 44rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--color-primary);
+}
+
+.admin-welcome__form textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.admin-welcome__signoff {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0 1.5rem;
 }
 
 /* Passwords */
