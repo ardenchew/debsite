@@ -578,9 +578,11 @@ fieldset {
     visibility: visible;
   }
 
-  /* The whole floating card opens the panel (Layout's onCardClick). */
+  /* The whole floating card opens the panel (Layout's card handlers). `manipulation` drops the
+     double-tap-to-zoom wait, so a tap answers at once. */
   .nav--floating {
     cursor: pointer;
+    touch-action: manipulation;
   }
 
   .nav__menu {
