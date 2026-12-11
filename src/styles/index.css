@@ -1227,7 +1227,7 @@ fieldset {
 
 .gifts__body {
   display: grid;
-  grid-template-columns: minmax(0, 26rem) minmax(0, 12rem);
+  grid-template-columns: minmax(0, 26rem) minmax(0, 9.6rem);
   grid-template-areas:
     'title art'
     'text art';
@@ -1337,7 +1337,7 @@ a.gifts__button:hover {
 
   .gifts__art {
     justify-self: center;
-    width: min(100%, 10rem);
+    width: min(100%, 8rem);
   }
 }
 
