@@ -45,6 +45,35 @@ the live site.
 When a change needs both a new API and a new site, they deploy in this order: `npm run api:migrate`,
 then `npm run api:deploy`, then `npm run deploy`.
 
+## Visual design
+
+The venue is the International Tennis Hall of Fame (the old Newport Casino) in Newport, Rhode
+Island. The vibe: Wimbledon, classy, late summer into fall, Newport coastal, old-money resort town.
+It should read as an elegant invitation, not a themed party: grass-court greens, cream and ivory,
+a touch of tennis purple, harbor navy, and warm fall accents (brass, rust, hydrangea) used sparingly.
+
+The theme lives in design tokens at the top of `src/styles/index.css`. Style with them; never
+hard-code a color or font family elsewhere:
+
+- Colors: `--color-bg`, `--color-surface`, `--color-text`, `--color-muted`, `--color-primary`,
+  `--color-secondary`, `--color-accent`, `--color-border`, `--color-on-primary` (text on primary
+  or secondary fills). `--color-border` is decorative only, never for text. `--color-accent` is
+  for small text, rules and ornaments, not large fills.
+- Fonts: `--font-display` (headings), `--font-body` (everything else), `--font-accent` (a
+  small-caps or script face for an occasional flourish line, never body copy). They load from Google Fonts via the `<link>` in
+  `index.html`; changing a font means changing both.
+
+Current theme, "Harbor Regatta" (a provisional pick; the user may switch): bg `#F4F1EA`, surface
+`#FFFFFF`, text `#15223B`, muted `#4E5A6E`, primary (harbor navy) `#1B2F4E`, secondary (hydrangea
+blue) `#46698E`, accent (brass) `#84622A`, border `#D6D0C2`; Playfair Display / Source Sans 3 /
+Cormorant SC. All three candidate themes, with hex values, fonts, Google Fonts URLs and contrast
+ratios, are kept in `docs/themes.md`: keep that file in step when the theme changes. The other
+two are "Center Court" (green, ivory, tennis purple, brass) and "Shingle & Rust" (green, rust,
+wheat). The temporary `#/theme` page (`src/pages/ThemePreview.tsx`, `.theme-*` styles, not in the
+menu) shows them side by side; once the theme is final, delete that page, its route and its
+styles, but keep `docs/themes.md`. Any new text and background pairing must pass WCAG AA (4.5:1,
+or 3:1 for large text).
+
 ## Hosting
 
 GitHub Pages at ardenchew.github.io/debsite/, so Vite's `base` is `/debsite/` and the router uses
