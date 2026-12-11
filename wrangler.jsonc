@@ -1,0 +1,21 @@
+// API Worker (sign-in, guests, events, RSVPs). The site itself is served by GitHub Pages.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "debsite-api",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    // Comma-separated. Add the custom domain here (and redeploy) when the site moves to one.
+    "SITE_ORIGINS": "https://ardenchew.github.io"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "debsite",
+      "database_id": "69c3d1e6-fdf0-4679-a64d-22b71e0b1d29",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
