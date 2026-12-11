@@ -988,7 +988,7 @@ fieldset {
  */
 .welcome {
   position: relative;
-  overflow: clip; /* pieces start off to the sides */
+  overflow: clip; /* nothing (a rotated corner, a shadow) widens the page */
   padding: clamp(4rem, 11vh, 7.5rem) 1.25rem;
   color: var(--color-on-dark);
   background:
@@ -1078,8 +1078,8 @@ fieldset {
       0
     )
     rotate(calc(var(--r) + var(--dr) * var(--k)))
-    scale(calc(1 + 0.12 * var(--k)));
-  opacity: clamp(0, var(--t) * 2.5, 1);
+    scale(calc(1 + 0.04 * var(--k)));
+  opacity: clamp(0, var(--t) * 1.6, 1);
   will-change: transform, opacity;
 }
 
