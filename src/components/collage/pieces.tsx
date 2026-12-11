@@ -45,8 +45,8 @@ const mix = (a: string, pct: number, b: string) => `color-mix(in srgb, var(${a})
 const fill = (color: string): CSSProperties => ({ fill: color });
 
 /* ----------------------------------------------------------------------------------------------
- * Photographs, cut out: a Georgian silver tea tray and a calla-lily bouquet. Both are CC0 / public
- * domain (sources in public/img/collage/SOURCES.md), cut out and optimized for the dark ground.
+ * Photographs, cut out and optimized for the dark ground: a Georgian silver tea tray and a dried
+ * wildflower bouquet (sources in public/img/collage/SOURCES.md).
  * -------------------------------------------------------------------------------------------- */
 
 function Cutout({ name, width, height }: { name: string; width: number; height: number }) {
@@ -69,8 +69,8 @@ function Cutout({ name, width, height }: { name: string; width: number; height: 
 /** A silver oval tea tray with two handles, seen from above and stood on end. */
 export const SilverTray = () => <Cutout name="tray" width={858} height={1400} />;
 
-/** A bouquet of white calla lilies with looped bear grass. */
-export const Bouquet = () => <Cutout name="bouquet" width={680} height={507} />;
+/** A dried wildflower bouquet (statice, yarrow, billy buttons, grasses), its stems bound in twine. */
+export const Bouquet = () => <Cutout name="bouquet" width={867} height={1100} />;
 
 /* ----------------------------------------------------------------------------------------------
  * The couple's photo on letterpress stock: a deckled edge, paper grain, a pressed inner line and a
