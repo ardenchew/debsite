@@ -1814,7 +1814,7 @@ html.signin-page body {
   margin: 0 auto;
 }
 
-/* The title: "Schedule" in the invitation script, a brass rule with a tennis ball at its centre,
+/* The title: "Schedule" in the display face, a fine brass rule with a small diamond at its centre,
    and the weekend's dates in small caps. */
 .schedule__head {
   margin-bottom: clamp(2rem, 5vh, 3rem);
@@ -1823,11 +1823,8 @@ html.signin-page body {
 
 .schedule__head h2 {
   margin: 0;
-  font-family: var(--font-script);
-  font-weight: 400;
-  font-size: clamp(3rem, 7vw, 4.25rem);
-  line-height: 1.1;
-  color: var(--color-primary);
+  font-size: clamp(2.25rem, 5vw, 2.75rem);
+  letter-spacing: 0.01em;
 }
 
 .schedule__flourish {
@@ -1835,7 +1832,7 @@ html.signin-page body {
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  margin: 0.35rem auto 0.55rem;
+  margin: 0.6rem auto 0.55rem;
   color: var(--color-accent);
 }
 
@@ -1851,12 +1848,12 @@ html.signin-page body {
   background: linear-gradient(90deg, currentColor, transparent);
 }
 
-.schedule__flourish-ball {
+.schedule__diamond {
   flex: none;
-}
-
-.schedule__ball-seam {
-  stroke: var(--color-bg);
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  transform: rotate(45deg);
 }
 
 .schedule__dates {

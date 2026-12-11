@@ -26,16 +26,6 @@ function weekendRange(first: Date, last: Date): string {
   return `${monthDayFormat.format(first)} – ${end}, ${year}`;
 }
 
-/** A tennis ball, the same mark as the menu's active-tab marker. */
-function TennisBall() {
-  return (
-    <svg className="schedule__flourish-ball" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
-      <circle cx="5" cy="5" r="4.5" fill="currentColor" />
-      <path className="schedule__ball-seam" fill="none" strokeWidth="0.8" d="M2 1.9 Q4.4 5 2 8.1 M8 1.9 Q5.6 5 8 8.1" />
-    </svg>
-  );
-}
-
 const timeFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: EVENT_TIME_ZONE,
   hour: 'numeric',
@@ -219,7 +209,7 @@ export function ScheduleSection() {
         <header className="schedule__head">
           <h2 id="schedule-title">Schedule</h2>
           <div className="schedule__flourish" aria-hidden="true">
-            <TennisBall />
+            <span className="schedule__diamond" />
           </div>
           {days.length > 0 && (
             <p className="schedule__dates">
