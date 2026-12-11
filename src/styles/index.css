@@ -1037,11 +1037,11 @@ fieldset {
   color: var(--color-on-dark);
 }
 
+/* The signature matches the closing line: the display italic, at the letter's size. */
 .welcome__letter .welcome__signature {
   margin: 0;
-  font-family: var(--font-script);
-  font-size: clamp(2.6rem, 5vw, 3.4rem);
-  line-height: 1.15;
+  font-family: var(--font-display);
+  font-style: italic;
   color: var(--color-on-dark);
 }
 
