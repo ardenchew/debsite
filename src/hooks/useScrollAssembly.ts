@@ -1,7 +1,12 @@
 import { useEffect, type RefObject } from 'react';
 
-/** How fast the drawn progress catches up with the scroll: the time constant of an exponential ease. */
-const FOLLOW_MS = 110;
+/** How smoothly the drawn progress catches up with the scroll: the time constant of an exponential ease. */
+const FOLLOW_MS = 450;
+/**
+ * The most progress per second, so even a fast flick of the wheel takes at least about 2.8 seconds
+ * to assemble the whole collage, piece after piece.
+ */
+const MAX_RATE = 0.36;
 /** Close enough to stop animating. */
 const EPSILON = 0.0005;
 
@@ -16,7 +21,8 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
  * the screen, 1 once the element sits centered (or near the top, if it is taller). It only ever
  * moves forward: scrolling back up leaves the pieces where they are, and once it reaches 1 the hook
  * lets go and the element stays finished until the next load. It follows with a short ease, so a
- * flick of the wheel still glides.
+ * flick of the wheel still glides, and
+ * never faster than MAX_RATE, so the pieces arrive at a leisurely pace however fast the guest scrolls.
  *
  * The element's position is measured only on resize, and each frame just reads `scrollY`, so there
  * are no layout reads while scrolling. Nothing runs while the element is far off screen.
@@ -61,8 +67,9 @@ export function useScrollAssembly(ref: RefObject<HTMLElement | null>) {
       const goal = target();
       const dt = last ? Math.min(64, now - last) : 16;
       last = now;
-      current += (goal - current) * (1 - Math.exp(-dt / FOLLOW_MS));
-      const settled = goal - current < EPSILON;
+      const eased = (goal - current) * (1 - Math.exp(-dt / FOLLOW_MS));
+      current += Math.min(eased, (MAX_RATE * dt) / 1000);
+      const settled = goal - current < (goal === 1 ? 0.002 : EPSILON); // skip the invisible tail at the end
       if (settled) current = goal;
       write();
       if (current >= 1) finish();
