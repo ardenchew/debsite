@@ -1,25 +1,105 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { ADMIN_PATH, HOME_PATH, NAV_ITEMS } from '../config/nav';
 import { useUser } from '../hooks/useUser';
 
+/** Within this many pixels of the top, the menu sits flat over the hero. */
+const TOP_SLACK = 8;
+/** Past this far down, scrolling down tucks the floating menu to its tabs. */
+const TUCK_AFTER = 240;
+/** Ignore scroll jitter smaller than this when deciding the direction. */
+const SCROLL_DELTA = 6;
+
+interface Chrome {
+  /** The guest has scrolled off the top: the menu floats as a card. */
+  floating: boolean;
+  /** Scrolling down, well into the page: the card tucks away its script name. */
+  tucked: boolean;
+}
+
+/** Follows the window's scrolling to decide how the menu presents itself. */
+function useScrollChrome(): Chrome {
+  const [chrome, setChrome] = useState<Chrome>(() => ({
+    floating: typeof window !== 'undefined' && window.scrollY > TOP_SLACK,
+    tucked: false,
+  }));
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    // Scroll events already come at most once a frame, and the state only changes at a threshold.
+    const onScroll = () => {
+      const y = window.scrollY;
+      const dy = y - lastY;
+      const floating = y > TOP_SLACK;
+      setChrome((prev) => {
+        let tucked = prev.tucked;
+        if (!floating || y < TUCK_AFTER) tucked = false;
+        else if (dy > SCROLL_DELTA) tucked = true;
+        else if (dy < -SCROLL_DELTA) tucked = false;
+        return prev.floating === floating && prev.tucked === tucked ? prev : { floating, tucked };
+      });
+      // Small moves add up until they count as a direction.
+      if (Math.abs(dy) > SCROLL_DELTA || !floating) lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return chrome;
+}
+
+/** A fine scroll that trails off one side of the script name; CSS mirrors it for the other side. */
+function Flourish({ className }: { className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 56 14" width="56" height="14" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeLinecap="round">
+        <path strokeWidth="1" d="M6 7 H34 C39 7 41 3 45 3.4 C49 3.8 49.4 9.6 45.4 10 C42.6 10.3 41.6 8 43.4 7.1" />
+        <path strokeWidth="0.8" d="M16 9.5 H31" opacity="0.7" />
+      </g>
+      <path fill="currentColor" d="M3.5 7 L6 4.5 L8.5 7 L6 9.5 Z" />
+    </svg>
+  );
+}
+
+/** The active-tab marker's centrepiece: a tiny brass tennis ball with its two seams. */
+function TennisBall({ className }: { className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
+      <circle cx="5" cy="5" r="4.5" fill="currentColor" />
+      <path className="nav__ball-seam" fill="none" strokeWidth="0.8" d="M2 1.9 Q4.4 5 2 8.1 M8 1.9 Q5.6 5 8 8.1" />
+    </svg>
+  );
+}
+
 /**
- * The signed-in frame: a sticky menu, then the page. The one scrolling page passes no title (its
+ * The signed-in frame: the menu, then the page. The one scrolling page passes no title (its
  * sections bring their own headings); a separate page such as Admin passes one, plus `wide` when
  * it needs room for tables.
  *
- * On wide screens the menu is one centered row. On phones it is the couple's names and a "Menu"
- * button that drops a panel of links; the panel closes on any navigation, Esc or a tap outside.
+ * The menu is a card centred on the page: "The Fishers" in script over a row of tabs, with
+ * "Sign out" at its right. At the very top of the one page it lies flat over the hero, just the
+ * tabs with no card (the hero has the couple's names). Once the guest scrolls it lifts into a
+ * floating card with the script name; scrolling on down tucks the name away, and scrolling back
+ * up brings it back. A brass rule with a tennis ball slides under the active tab.
+ *
+ * On phones it is the script name and a "Menu" button that drops a panel of links; the panel
+ * closes on any navigation, Esc or a tap outside.
  */
 export function Layout({ title, wide, children }: { title?: string; wide?: boolean; children: ReactNode }) {
   const { user, signOut } = useUser();
   const location = useLocation();
   const navRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const linksRef = useRef<HTMLDivElement>(null);
+  const inkRef = useRef<HTMLSpanElement>(null);
+  const scrolled = useScrollChrome();
   // The panel belongs to the location it was opened on, so any navigation (a link, or the URL
   // following the guest's scrolling) closes it without an effect.
   const [openAt, setOpenAt] = useState<string | null>(null);
   const open = openAt === location.key;
+  // A page with its own title has no hero to sit over, so its menu always floats.
+  const floating = scrolled.floating || open || Boolean(title);
+  const tucked = scrolled.tucked && !open;
 
   useEffect(() => {
     if (!open) return;
@@ -40,36 +120,85 @@ export function Layout({ title, wide, children }: { title?: string; wide?: boole
     };
   }, [open]);
 
+  // Slide the active-tab marker under the active link, and keep it there as the row resizes
+  // (the fonts loading, the window changing size).
+  const isAdmin = Boolean(user?.isAdmin);
+  useLayoutEffect(() => {
+    const links = linksRef.current;
+    const ink = inkRef.current;
+    if (!links || !ink) return;
+    const place = () => {
+      const active = links.querySelector<HTMLElement>('a.active');
+      if (!active || active.offsetWidth === 0) {
+        ink.classList.remove('nav__ink--on');
+        return;
+      }
+      ink.style.setProperty('--ink-x', `${active.offsetLeft}px`);
+      ink.style.setProperty('--ink-w', `${active.offsetWidth}px`);
+      ink.style.setProperty('--ink-s', String(active.offsetWidth / 100));
+      ink.classList.add('nav__ink--on');
+      // The first placement jumps there; later ones slide.
+      if (!ink.classList.contains('nav__ink--ready')) {
+        window.setTimeout(() => ink.classList.add('nav__ink--ready'), 50);
+      }
+    };
+    place();
+    const resizes = new ResizeObserver(place);
+    resizes.observe(links);
+    let live = true;
+    document.fonts?.ready.then(() => live && place());
+    return () => {
+      live = false;
+      resizes.disconnect();
+    };
+  }, [location.pathname, isAdmin]);
+
+  const navClass = ['nav', floating && 'nav--floating', tucked && 'nav--tucked', open && 'nav--open']
+    .filter(Boolean)
+    .join(' ');
+
   return (
     <>
-      <nav ref={navRef} className={open ? 'nav nav--open' : 'nav'} aria-label="Main">
-        <Link to={HOME_PATH} className="nav__brand">
-          Debbie &amp; Devin
-        </Link>
-        <button
-          ref={toggleRef}
-          type="button"
-          className="nav__toggle"
-          aria-expanded={open}
-          aria-controls="nav-menu"
-          onClick={() => setOpenAt(open ? null : location.key)}
-        >
-          {open ? 'Close' : 'Menu'}
-        </button>
-        <div id="nav-menu" className="nav__menu">
-          <div className="nav__links">
-            {NAV_ITEMS.map((item) => (
-              <NavLink key={item.path} to={item.path}>
-                {item.label}
-              </NavLink>
-            ))}
-            {user?.isAdmin && <NavLink to={ADMIN_PATH}>Admin</NavLink>}
+      <header className={title ? 'masthead masthead--page' : 'masthead'}>
+        <nav ref={navRef} className={navClass} aria-label="Main">
+          <span className="nav__frame" aria-hidden="true" />
+          <div className="nav__brand-row">
+            <Link to={HOME_PATH} className="nav__brand" tabIndex={floating ? undefined : -1}>
+              <Flourish className="nav__flourish" />
+              <span className="nav__brand-name">The Fishers</span>
+              <Flourish className="nav__flourish nav__flourish--end" />
+            </Link>
           </div>
-          <button type="button" className="nav__signout" onClick={signOut}>
-            Sign out
+          <button
+            ref={toggleRef}
+            type="button"
+            className="nav__toggle"
+            aria-expanded={open}
+            aria-controls="nav-menu"
+            onClick={() => setOpenAt(open ? null : location.key)}
+          >
+            {open ? 'Close' : 'Menu'}
           </button>
-        </div>
-      </nav>
+          <div id="nav-menu" className="nav__menu">
+            <div ref={linksRef} className="nav__links">
+              {NAV_ITEMS.map((item) => (
+                <NavLink key={item.path} to={item.path}>
+                  {item.label}
+                </NavLink>
+              ))}
+              {isAdmin && <NavLink to={ADMIN_PATH}>Admin</NavLink>}
+              <span ref={inkRef} className="nav__ink" aria-hidden="true">
+                <span className="nav__ink-rule" />
+                <TennisBall className="nav__ink-ball" />
+              </span>
+            </div>
+            <span className="nav__panel-rule" aria-hidden="true" />
+            <button type="button" className="nav__signout" onClick={signOut}>
+              Sign out
+            </button>
+          </div>
+        </nav>
+      </header>
       {title ? (
         <main className={wide ? 'page page--wide' : 'page'}>
           <h1>{title}</h1>
