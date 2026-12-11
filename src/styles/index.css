@@ -339,9 +339,9 @@ fieldset {
 
 /* The invitation's wording. */
 .signin__request {
-  margin: 0;
+  margin: 0.35rem 0 0;
   font-family: var(--font-accent);
-  font-size: clamp(1rem, 4.2vw, 1.2rem);
+  font-size: clamp(0.95rem, 3.9vw, 1.15rem);
   line-height: 1.3;
   letter-spacing: 0.03em;
   color: var(--color-muted);
@@ -349,7 +349,7 @@ fieldset {
 }
 
 .signin__title {
-  margin: 0.1em 0 0.05em;
+  margin: 0;
   font-family: var(--font-script);
   font-size: clamp(2.2rem, 9.4vw, 3.9rem);
   font-weight: 400;
@@ -367,7 +367,15 @@ fieldset {
   text-wrap: balance;
 }
 
-.signin__venue span {
+/* Pinyon's ampersand reads oddly at a glance; the display italic's is clearer and as elegant. */
+.signin__amp {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.7em;
+  color: var(--color-accent);
+}
+
+.signin__request span {
   display: block;
 }
 
@@ -379,21 +387,18 @@ fieldset {
   color: var(--color-accent);
 }
 
-.signin__prompt {
-  margin: 0 0 0.6rem;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 500;
-  color: var(--color-muted);
+/* Each step (name, choose a guest, password) fills the same fixed-height area, so the card keeps
+   one size whatever happens: a search, an error, a longer name. */
+.signin__steps {
+  height: 8.25rem;
 }
 
 .signin__step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
   animation: signin-rise 360ms ease both;
-  transition: opacity 180ms ease;
-}
-
-.signin__step--leaving {
-  opacity: 0;
 }
 
 @keyframes signin-rise {
@@ -403,29 +408,8 @@ fieldset {
   }
 }
 
-.signin__card button {
-  margin: 0;
-}
-
-.signin__enter {
-  padding: 0.4rem 0.25rem 0.3rem;
-  font-size: 0.95rem;
-  letter-spacing: 0.3em;
-  color: var(--color-primary);
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--color-accent);
-  border-radius: 0;
-}
-
-.signin__enter:hover {
-  color: var(--color-secondary);
-  background: none;
-  border-bottom-color: var(--color-secondary);
-}
-
 .signin__label {
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.5rem;
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
@@ -435,107 +419,186 @@ fieldset {
   text-wrap: balance;
 }
 
+/* The field and its button on one line, both drawn with a fine underline only. */
 .signin__row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.5rem 1.25rem;
+  width: 100%;
 }
 
 .signin__input {
-  flex: 1 1 12rem;
-  width: 100%;
+  flex: 1 1 10rem;
   min-width: 0;
-  box-sizing: border-box;
   margin: 0;
-  padding: 0.65rem 0.8rem;
-  border-radius: 2px;
+  padding: 0.4rem 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  text-align: center;
+  color: var(--color-text);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--color-muted);
+  border-radius: 0;
 }
 
+.signin__input::placeholder {
+  font-style: italic;
+  color: var(--color-muted);
+  opacity: 0.8;
+}
+
+/* Focus thickens the underline (a box-shadow, so nothing moves). */
+.signin__input:focus,
 .signin__input:focus-visible {
-  outline-offset: 1px;
+  outline: none;
+  box-shadow: 0 1px 0 0 var(--color-primary);
+  border-bottom-color: var(--color-primary);
 }
 
-.signin__row .signin__submit {
+.signin__card button {
+  margin: 0;
+}
+
+.signin__submit {
   flex: 0 0 auto;
+  padding: 0.4rem 0.25rem 0.3rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.25em;
+  color: var(--color-primary);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--color-accent);
+  border-radius: 0;
 }
 
-/* On phones the button drops below the field: give it the full width. */
-@media (max-width: 30rem) {
-  .signin__row .signin__submit {
-    flex-basis: 100%;
-  }
+.signin__submit:hover {
+  color: var(--color-secondary);
+  background: none;
+  border-bottom-color: var(--color-secondary);
+}
+
+.signin__submit:disabled {
+  opacity: 0.45;
+}
+
+/* Wide enough for both labels ("Find my invitation" / "Searching…"), so nothing shifts. */
+.signin__submit--find {
+  min-width: 13.5rem;
+}
+
+.signin__submit--sign-in {
+  min-width: 7.5rem;
+}
+
+.signin__link {
+  padding: 0.1rem 0;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--color-muted);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+}
+
+.signin__link:hover {
+  color: var(--color-primary);
+  background: none;
+  border-bottom-color: var(--color-accent);
+}
+
+/* Reserved space for an error, empty until one appears. */
+.signin__message {
+  min-height: 2.7em;
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-secondary);
+  text-wrap: balance;
 }
 
 .signin__guest {
-  margin: 0 0 0.5rem;
-  font-family: var(--font-script);
-  font-size: clamp(1.8rem, 7vw, 2.6rem);
-  line-height: 1.2;
-  text-wrap: balance;
-  color: var(--color-primary);
-}
-
-.signin__actions {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  margin: 0 0 0.25rem;
 }
 
-.signin__back {
-  padding-left: 0;
-  padding-right: 0;
+.signin__guest-name {
+  font-family: var(--font-script);
+  font-size: clamp(1.8rem, 7vw, 2.3rem);
+  line-height: 1.2;
   color: var(--color-primary);
-  background: none;
-  border-color: transparent;
 }
 
-.signin__back:hover {
-  color: var(--color-secondary);
-  background: none;
-  border-color: transparent;
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
-  text-underline-offset: 0.3em;
-}
-
+/* Several guests match: their names side by side, wrapping (the lookup returns five at most). */
 .signin__choices {
-  margin-top: 1.25rem;
-}
-
-.signin__choices ul {
-  display: grid;
-  gap: 0.4rem;
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  gap: 0.35rem 1.4rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  margin: 0.15rem 0 0.5rem;
   padding: 0;
+  overflow-y: auto;
   list-style: none;
 }
 
 .signin__choice {
-  width: 100%;
-  padding: 0.6rem 0.8rem;
-  font-size: 1rem;
-  font-weight: 400;
+  padding: 0.15rem 0 0.1rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 500;
   letter-spacing: normal;
   text-transform: none;
-  color: var(--color-text);
-  background: var(--color-bg);
-  border-color: var(--color-border);
+  color: var(--color-primary);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--color-accent);
+  border-radius: 0;
 }
 
 .signin__choice:hover {
-  color: var(--color-on-primary);
+  color: var(--color-secondary);
+  background: none;
+  border-bottom-color: var(--color-secondary);
 }
 
-.signin__error {
-  margin: 0.75rem 0 0;
-  padding-left: 0.6rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-align: left;
-  color: var(--color-secondary);
-  border-left: 2px solid var(--color-secondary);
+/* Phones: the button drops below the field, so the area is a little taller. */
+@media (max-width: 30rem) {
+  .signin__steps {
+    height: 10.5rem;
+  }
+
+  .signin__input {
+    flex-basis: 100%;
+  }
+
+  .signin {
+    padding-top: 1.75rem;
+  }
+
+  .signin__card {
+    padding-top: 2.5rem;
+    padding-bottom: 2.25rem;
+  }
+
+  .signin__divider {
+    margin: 0.8rem auto 0.9rem;
+  }
 }
 
 /* After a successful sign-in the card and wash fade away, leaving the painting, then Home opens. */

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { fetchMe, lookupGuests } from '../api/guests';
@@ -10,8 +10,6 @@ import { resolveAsset } from '../utils/asset';
 
 /** How long the page fades out after a successful sign-in before Home opens. */
 const EXIT_TO_HOME_MS = 620;
-/** How long "Enter" takes to open into the name field. Keep in sync with `.signin__step` in index.css. */
-const OPEN_NAME_STEP_MS = 360;
 
 /** The venue watercolor, in `public/img/`, at two widths (AVIF with a JPG fallback). */
 const WATERCOLOR = (width: number, ext: 'avif' | 'jpg') => resolveAsset(`img/signin-watercolor-${width}.${ext}`);
@@ -21,18 +19,15 @@ const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * Sign-in, following wed's landing page: "Enter" opens a name field; the guest types their name
- * (or picks themself if several guests match), then enters the password: the shared guest
- * password, or the admin password for admins. A wrong password clears the field; "Back" starts
- * over. On success the page fades out and Home opens. A guest who is already signed in goes
- * straight to Home.
+ * Sign-in, following wed's landing page (without its "Enter" step: the name field shows at once).
+ * The guest types their name (or picks themself if several guests match), then enters the
+ * password: the shared guest password, or the admin password for admins. A wrong password clears
+ * the field; "Not you?" starts over. On success the page fades out and Home opens. A guest who is
+ * already signed in goes straight to Home.
  */
 export default function SignIn() {
   const { user, signIn } = useUser();
   const navigate = useNavigate();
-  const [nameStepOpen, setNameStepOpen] = useState(false);
-  /** "Enter" is fading out; the name field fades in once it has gone. */
-  const [opening, setOpening] = useState(false);
   const [name, setName] = useState('');
   const [matches, setMatches] = useState<GuestName[] | null>(null);
   const [chosen, setChosen] = useState<GuestName | null>(null);
@@ -40,12 +35,6 @@ export default function SignIn() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [exiting, setExiting] = useState(false);
-  const openTimerRef = useRef<number | null>(null);
-
-  useEffect(() => () => {
-    if (openTimerRef.current != null) window.clearTimeout(openTimerRef.current);
-  }, []);
-
   useEffect(() => {
     if (!exiting) return;
     const timer = window.setTimeout(
@@ -60,19 +49,6 @@ export default function SignIn() {
   if (user && !exiting) return <Navigate to={HOME_PATH} replace />;
 
   const busy = loading || exiting;
-
-  function openNameStep() {
-    if (nameStepOpen || opening) return;
-    if (prefersReducedMotion()) {
-      setNameStepOpen(true);
-      return;
-    }
-    setOpening(true);
-    openTimerRef.current = window.setTimeout(() => {
-      openTimerRef.current = null;
-      setNameStepOpen(true);
-    }, OPEN_NAME_STEP_MS / 2);
-  }
 
   async function findName(e: FormEvent) {
     e.preventDefault();
@@ -127,8 +103,14 @@ export default function SignIn() {
     setError('');
   }
 
-  const errorMessage = error && (
-    <p className="signin__error" role="alert">
+  function searchAgain() {
+    setMatches(null);
+    setError('');
+  }
+
+  // Always rendered, so an error appearing never changes the card's size.
+  const message = (
+    <p className="signin__message" role="alert">
       {error}
     </p>
   );
@@ -155,27 +137,21 @@ export default function SignIn() {
           <FrameCorner className="signin__corner signin__corner--bl" />
           <FrameCorner className="signin__corner signin__corner--br" />
 
-          <p className="signin__request">The honour of your presence is requested at</p>
-          <h1 className="signin__title">Debbie’s Wedding</h1>
-          <p className="signin__venue">
-            <span>International Tennis Hall of Fame</span> <span>Newport, Rhode Island</span>
+          <h1 className="signin__title">
+            Debbie <span className="signin__amp">&amp;</span> Devin
+          </h1>
+          <p className="signin__request">
+            <span>request the honour of your presence</span> <span>to celebrate their marriage</span>
           </p>
+          <p className="signin__venue">Newport, Rhode Island</p>
           <FrameDivider className="signin__divider" />
 
-          {!nameStepOpen && (
-            <div className={`signin__step${opening ? ' signin__step--leaving' : ''}`}>
-              <p className="signin__prompt">Kindly enter to find your invitation</p>
-              <button type="button" className="signin__enter" onClick={openNameStep}>
-                Enter
-              </button>
-            </div>
-          )}
-
-          {nameStepOpen && !chosen && (
-            <div className="signin__step" key="name">
-              <form className="signin__form" onSubmit={findName} noValidate>
+          {/* A fixed-height area: every step fits in the same space, so the card never resizes. */}
+          <div className="signin__steps">
+            {!chosen && !(matches && matches.length > 1) && (
+              <form className="signin__step" key="name" onSubmit={findName} noValidate>
                 <label className="signin__label" htmlFor="signin-name">
-                  Kindly write your name as it appears on your invitation
+                  Kindly enter your name to find your invitation
                 </label>
                 <div className="signin__row">
                   <input
@@ -188,61 +164,63 @@ export default function SignIn() {
                     readOnly={busy}
                     autoFocus
                   />
-                  <button type="submit" className="signin__submit" disabled={busy || !name.trim()}>
+                  <button type="submit" className="signin__submit signin__submit--find" disabled={busy || !name.trim()}>
                     {loading ? 'Searching…' : 'Find my invitation'}
                   </button>
                 </div>
+                {message}
               </form>
+            )}
 
-              {matches && matches.length > 1 && (
-                <div className="signin__choices">
-                  <p className="signin__label">Which of our guests are you?</p>
-                  <ul>
-                    {matches.map((match) => (
-                      <li key={match.slug}>
-                        <button type="button" className="signin__choice" onClick={() => setChosen(match)}>
-                          {match.name}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {errorMessage}
-            </div>
-          )}
+            {!chosen && matches && matches.length > 1 && (
+              <div className="signin__step" key="choose">
+                <p className="signin__label">Which of our guests are you?</p>
+                <ul className="signin__choices">
+                  {matches.map((match) => (
+                    <li key={match.slug}>
+                      <button type="button" className="signin__choice" onClick={() => setChosen(match)}>
+                        {match.name}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <button type="button" className="signin__link" onClick={searchAgain}>
+                  Search again
+                </button>
+              </div>
+            )}
 
-          {chosen && (
-            <div className="signin__step" key="password">
-              <p className="signin__guest">Welcome, {chosen.name}</p>
-              <form className="signin__form" onSubmit={checkPassword} noValidate>
-                <label className="signin__label" htmlFor="signin-password">
-                  Kindly enter the password from your invitation
-                </label>
-                <input
-                  id="signin-password"
-                  className="signin__input"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                  readOnly={busy}
-                  autoFocus
-                />
-                {errorMessage}
-                <div className="signin__actions">
-                  <button type="button" className="signin__back" onClick={startOver} disabled={busy}>
-                    Back
+            {chosen && (
+              <form className="signin__step" key="password" onSubmit={checkPassword} noValidate>
+                <p className="signin__guest">
+                  <span className="signin__guest-name">{chosen.name}</span>
+                  <button type="button" className="signin__link" onClick={startOver} disabled={busy}>
+                    Not you?
                   </button>
-                  <button type="submit" className="signin__submit" disabled={busy}>
+                </p>
+                <div className="signin__row">
+                  <input
+                    id="signin-password"
+                    className="signin__input"
+                    type="password"
+                    aria-label="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Password from your invitation"
+                    autoComplete="current-password"
+                    readOnly={busy}
+                    autoFocus
+                  />
+                  <button type="submit" className="signin__submit signin__submit--sign-in" disabled={busy}>
                     {loading ? 'Signing in…' : 'Sign in'}
                   </button>
                 </div>
+                {message}
               </form>
-            </div>
-          )}
+            )}
+          </div>
         </main>
-        <FrameCrest className="signin__crest signin__crest--bottom" emblem="heart" flip />
+        <FrameCrest className="signin__crest signin__crest--bottom" emblem="tennis-ball" flip />
       </div>
     </div>
   );

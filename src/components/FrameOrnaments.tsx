@@ -30,7 +30,7 @@ export function FrameCorner({ className }: { className?: string }) {
  * The arched crest that rises from the middle of the card's top edge (or, flipped, its bottom
  * edge), carrying the card's two rules over the arch. Its emblem is drawn upright either way.
  */
-export function FrameCrest({ className, emblem, flip = false }: { className?: string; emblem: 'rings' | 'heart'; flip?: boolean }) {
+export function FrameCrest({ className, emblem, flip = false }: { className?: string; emblem: 'rings' | 'tennis-ball'; flip?: boolean }) {
   return (
     <svg className={className} viewBox="0 0 120 44" width="120" height="44" aria-hidden="true">
       <g transform={flip ? 'matrix(1 0 0 -1 0 44)' : undefined}>
@@ -55,11 +55,12 @@ export function FrameCrest({ className, emblem, flip = false }: { className?: st
           <circle cx="64.5" cy={flip ? 21 : 23} r="5.5" />
         </g>
       ) : (
-        <path
-          fill="currentColor"
-          transform={`translate(0 ${flip ? -1 : 1})`}
-          d="M60 27 C53 22 52.5 16 56.5 16 C58.5 16 60 17.6 60 19 C60 17.6 61.5 16 63.5 16 C67.5 16 67 22 60 27 Z"
-        />
+        // A tennis ball in outline, kept faint: its two seams curve in from either side.
+        <g fill="none" stroke="currentColor" strokeWidth="0.9" opacity="0.75" transform={`translate(0 ${flip ? 0 : 2})`}>
+          <circle cx="60" cy="21" r="5.5" />
+          <path d="M56.2 17 Q59.2 21 56.2 25" />
+          <path d="M63.8 17 Q60.8 21 63.8 25" />
+        </g>
       )}
     </svg>
   );
