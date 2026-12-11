@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { ADMIN_PATH, HOME_PATH, NAV_ITEMS } from '../config/nav';
 import { useUser } from '../hooks/useUser';
@@ -7,6 +7,10 @@ import { useUser } from '../hooks/useUser';
 const TOP_SLACK = 8;
 /** The phone layout's media query: keep in step with the nav's phone breakpoint in index.css. */
 const PHONE_QUERY = '(max-width: 44rem)';
+/** A touch that moves further than this (px) before lifting is a drag, not a tap. */
+const TAP_SLOP = 10;
+/** After a touch has toggled the menu, ignore the click that follows it for this long (ms). */
+const TAP_CLICK_MS = 800;
 
 /** The section whose arrival tucks the script name away: once it reaches the menu. */
 const TUCK_FROM = 'schedule';
@@ -170,12 +174,39 @@ export function Layout({ title, wide, children }: { title?: string; wide?: boole
 
   // On phones the whole floating card, the script name included, opens and closes the panel; the
   // chevron is its keyboard and screen-reader control. Wide screens keep the name as a link home.
-  // It listens in the capture phase so it can cancel the name's link before the router follows it.
+  //
+  // A touch toggles on lifting, not on `click`: while the page is still gliding from a flick, the
+  // phone spends the first tap stopping the scroll and sends no click, which made guests tap
+  // twice. Touch events still arrive then. A touch that turns into a drag is cancelled by the
+  // browser (pointercancel) or moves past TAP_SLOP, and does nothing. The click that does follow
+  // an ordinary tap is then ignored, so the menu doesn't toggle twice.
+  const press = useRef<{ id: number; x: number; y: number } | null>(null);
+  const touchToggledAt = useRef(-Infinity);
+  const onPhoneCard = (target: EventTarget) =>
+    floating && window.matchMedia(PHONE_QUERY).matches && !(target as Element).closest('.nav__menu');
+  const toggleMenu = () => setOpenAt(open ? null : location.key);
+
+  const onCardPointerDown = (e: ReactPointerEvent<HTMLElement>) => {
+    const tap = e.pointerType === 'touch' && onPhoneCard(e.target);
+    press.current = tap ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+  };
+  const onCardPointerUp = (e: ReactPointerEvent<HTMLElement>) => {
+    const start = press.current;
+    press.current = null;
+    if (!start || start.id !== e.pointerId) return;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > TAP_SLOP) return;
+    touchToggledAt.current = performance.now();
+    toggleMenu();
+  };
+  const onCardPointerCancel = () => {
+    press.current = null;
+  };
+  // In the capture phase, so it can cancel the name's link before the router follows it.
   const onCardClick = (e: MouseEvent<HTMLElement>) => {
-    if (!floating || !window.matchMedia(PHONE_QUERY).matches) return;
-    if ((e.target as Element).closest('.nav__menu')) return;
+    if (!onPhoneCard(e.target)) return;
     e.preventDefault();
-    setOpenAt(open ? null : location.key);
+    if (performance.now() - touchToggledAt.current < TAP_CLICK_MS) return;
+    toggleMenu();
   };
 
   const navClass = ['nav', floating && 'nav--floating', tucked && 'nav--tucked', open && 'nav--open']
@@ -185,7 +216,15 @@ export function Layout({ title, wide, children }: { title?: string; wide?: boole
   return (
     <>
       <header className={title ? 'masthead masthead--page' : 'masthead'}>
-        <nav ref={navRef} className={navClass} aria-label="Main" onClickCapture={onCardClick}>
+        <nav
+          ref={navRef}
+          className={navClass}
+          aria-label="Main"
+          onClickCapture={onCardClick}
+          onPointerDown={onCardPointerDown}
+          onPointerUp={onCardPointerUp}
+          onPointerCancel={onCardPointerCancel}
+        >
           <span className="nav__frame" aria-hidden="true" />
           <div className="nav__brand-row">
             <Link to={HOME_PATH} className="nav__brand" tabIndex={floating ? undefined : -1}>
