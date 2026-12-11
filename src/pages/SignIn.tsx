@@ -4,11 +4,15 @@ import { ApiError } from '../api/client';
 import { fetchMe, lookupGuests } from '../api/guests';
 import type { GuestName } from '../guests/shared';
 import { useUser } from '../hooks/useUser';
+import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
+
+/** Cloudinary public id of the sign-in page's background. */
+const BACKGROUND = 'debsite/watercolor_sign_in';
 
 /**
- * Placeholder sign-in: type your name, pick yourself if several guests match, enter your password.
- * The flow is the real one (POST /guests/lookup, then GET /me as the password check); the look is
- * a stand-in to replace.
+ * Placeholder sign-in: type your name, pick yourself if several guests match, enter the password
+ * (the shared guest password, or the admin password for admins). The flow is the real one
+ * (POST /guests/lookup, then GET /me as the password check); the look is a stand-in to replace.
  */
 export default function SignIn() {
   const { signIn } = useUser();
@@ -61,59 +65,68 @@ export default function SignIn() {
   }
 
   return (
-    <main className="page">
-      <h1>Debbie’s Wedding</h1>
+    <div className="signin">
+      <img
+        className="signin__background"
+        src={cloudinaryUrl(BACKGROUND, { w: 1800, c: 'limit' })}
+        srcSet={cloudinarySrcSet(BACKGROUND, [768, 1200, 1800, 2400])}
+        sizes="100vw"
+        alt=""
+      />
+      <main className="page signin__card">
+        <h1>Debbie’s Wedding</h1>
 
-      {!chosen && (
-        <form onSubmit={findName}>
-          <label>
-            Your name
-            <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" autoFocus />
-          </label>
-          <button type="submit" disabled={busy || !name.trim()}>
-            Continue
-          </button>
-        </form>
-      )}
+        {!chosen && (
+          <form onSubmit={findName}>
+            <label>
+              Your name
+              <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" autoFocus />
+            </label>
+            <button type="submit" disabled={busy || !name.trim()}>
+              Continue
+            </button>
+          </form>
+        )}
 
-      {!chosen && matches && matches.length > 1 && (
-        <section>
-          <p>Which one are you?</p>
-          <ul>
-            {matches.map((match) => (
-              <li key={match.slug}>
-                <button type="button" onClick={() => setChosen(match)}>
-                  {match.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+        {!chosen && matches && matches.length > 1 && (
+          <section>
+            <p>Which one are you?</p>
+            <ul>
+              {matches.map((match) => (
+                <li key={match.slug}>
+                  <button type="button" onClick={() => setChosen(match)}>
+                    {match.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-      {chosen && (
-        <form onSubmit={checkPassword}>
-          <p>Welcome, {chosen.name}.</p>
-          <label>
-            Password
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              autoFocus
-            />
-          </label>
-          <button type="submit" disabled={busy || !password}>
-            Sign in
-          </button>
-          <button type="button" onClick={startOver}>
-            Not you?
-          </button>
-        </form>
-      )}
+        {chosen && (
+          <form onSubmit={checkPassword}>
+            <p>Welcome, {chosen.name}.</p>
+            <label>
+              Password
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                autoFocus
+              />
+            </label>
+            <button type="submit" disabled={busy || !password}>
+              Sign in
+            </button>
+            <button type="button" onClick={startOver}>
+              Not you?
+            </button>
+          </form>
+        )}
 
-      {error && <p role="alert">{error}</p>}
-    </main>
+        {error && <p role="alert">{error}</p>}
+      </main>
+    </div>
   );
 }

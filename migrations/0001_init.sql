@@ -1,5 +1,8 @@
--- The debsite schema: guests, events, who's invited to what, and RSVPs. Same shape as the wed
--- site's database, minus its per-guest welcome letters and polaroids.
+-- The debsite schema: guests, events, who's invited to what, RSVPs, and site settings. Same shape
+-- as the wed site's database, minus its per-guest passwords, welcome letters and polaroids.
+--
+-- Every guest signs in with one shared password (the `guest_password` setting, which admins set
+-- from the admin page). Admins sign in with the admin password, a Worker secret (ADMIN_PASSWORD).
 --
 -- No guests or events are seeded here, since this file runs against the real database too. Local
 -- test data is in seed/local.sql, which `npm run api:dev` loads into the local database only.
@@ -9,8 +12,7 @@ CREATE TABLE guests (
   first      TEXT NOT NULL,
   last       TEXT NOT NULL,
   nickname   TEXT,
-  password   TEXT NOT NULL,                       -- plain text so admins can read it back to guests
-  is_admin   INTEGER NOT NULL DEFAULT 0 CHECK (is_admin IN (0, 1)),
+  is_admin   INTEGER NOT NULL DEFAULT 0 CHECK (is_admin IN (0, 1)),  -- may sign in with the admin password
   party_id   TEXT,                                -- guests sharing a party_id can RSVP for each other
   created_at TEXT NOT NULL,                       -- ISO 8601
   updated_at TEXT NOT NULL
@@ -63,3 +65,13 @@ CREATE TABLE event_rsvps (
 );
 
 CREATE INDEX event_rsvps_event ON event_rsvps (event_slug);
+
+-- Site-wide settings, one row per key. Known keys:
+--   guest_password  the password every guest signs in with (plain text, so admins can read it back
+--                   to guests). Until an admin sets it, only admins can sign in.
+CREATE TABLE settings (
+  key        TEXT PRIMARY KEY,
+  value      TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  updated_by TEXT NOT NULL   -- slug of the admin who changed it
+);

@@ -4,17 +4,30 @@ Wedding website for Debbie. React 19 + TypeScript, built with Vite, images serve
 Cloudinary (the `debsite/` folder of the `arden-wed` cloud), hosted on GitHub Pages at
 https://ardenchew.github.io/debsite/ until it moves to a custom domain.
 
-Guests, passwords, events and RSVPs live in a Cloudflare D1 database (`debsite`) behind a small
-Cloudflare Worker (`debsite-api`, at https://debsite-api.ardenchew.workers.dev). The data layer
-follows [ardenchew/wed](https://github.com/ardenchew/wed); the pages and look are this site's own.
+Guests, events, RSVPs and the guest password live in a Cloudflare D1 database (`debsite`) behind
+a small Cloudflare Worker (`debsite-api`, at https://debsite-api.ardenchew.workers.dev). The data
+layer follows [ardenchew/wed](https://github.com/ardenchew/wed); the pages and look are this
+site's own.
 
-The pages in `src/pages/` are plain placeholders that prove sign-in, events, RSVPs and images work
-end to end. Replace them with the real design.
+Pages: sign-in, Home, Schedule, RSVP, Gifts and Admin (`src/pages/`). They're plain placeholders
+that prove sign-in, events, RSVPs and images work end to end. Replace them with the real design.
+
+## Passwords
+
+Guests sign in by typing their name, picking themselves, and entering a password:
+
+- **Guest password**: one password for every guest. It lives in the database (`settings` table)
+  and admins change it on the Admin page. Changing it signs every guest out.
+- **Admin password**: a Worker secret (`ADMIN_PASSWORD`). Guests marked `is_admin` who sign in
+  with it get the Admin page; with the guest password they see the site like any guest.
+
+Neither real password belongs anywhere in this repo: it's public.
 
 ## Run locally
 
 ```bash
 cp .env.example .env
+cp .dev.vars.example .dev.vars
 npm install
 npm run api:dev   # API + local database on http://localhost:8787 (no Cloudflare login needed)
 npm run dev       # the site, in a second terminal
@@ -22,7 +35,7 @@ npm run dev       # the site, in a second terminal
 
 Then open http://localhost:5173/debsite/. Sign-in needs the API running. `api:dev` applies
 `migrations/` to a local database under `.wrangler/` and loads the test data in `seed/local.sql`
-(logins: `debbie_kwan` / `debbie123`, `arden_chew` / `arden123`, `test_guest` / `test123`).
+(guest password `guest123` for anyone; `admin123` for Debbie or Arden as admins).
 
 ## First-time setup (once)
 
@@ -30,14 +43,17 @@ Then open http://localhost:5173/debsite/. Sign-in needs the API running. `api:de
    the source to the `gh-pages` branch.
 2. **Database**: `npx wrangler login`, then `npm run api:migrate` to create the tables in the real
    `debsite` database. It starts empty: nothing in `seed/` ever goes to it.
-3. **API**: `npm run api:deploy` creates the `debsite-api` Worker.
-4. **First guests and events**: until there's an admin page, add them with SQL, e.g.
+3. **API**: `npm run api:deploy` creates the `debsite-api` Worker, then
+   `npx wrangler secret put ADMIN_PASSWORD` sets the admin password (it prompts for it).
+4. **First admins**: add them with SQL, e.g.
 
    ```bash
-   npx wrangler d1 execute debsite --remote --command "INSERT INTO guests (slug, first, last, password, is_admin, created_at, updated_at) VALUES ('debbie_kwan', 'Debbie', 'Kwan', 'choose-a-password', 1, datetime('now'), datetime('now'))"
+   npx wrangler d1 execute debsite --remote --command "INSERT INTO guests (slug, first, last, is_admin, created_at, updated_at) VALUES ('debbie_kwan', 'Debbie', 'Kwan', 1, datetime('now'), datetime('now'))"
    ```
 
-   Once an admin exists, the API's `/admin/guests` and `/admin/events` routes can add the rest.
+5. **Guest password**: sign in as an admin with the admin password and set it on the Admin page.
+   Until it's set, only admins can sign in. Other guests and events can be added with SQL or the
+   API's `/admin/guests` and `/admin/events` routes until the Admin page can edit them.
 
 ## Deploy
 

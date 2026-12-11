@@ -5,12 +5,13 @@ import {
   type GuestInput,
 } from '../src/guests/shared';
 import { eventSlugs } from './events';
-import { loadGuest, loadGuests, toProfile, type GuestRecord } from './guests';
+import { loadGuest, loadGuests, toProfile, type Session } from './guests';
 import { HttpError, placeholders } from './http';
 import { loadRsvps } from './rsvp';
 
-export function requireAdmin(guest: GuestRecord): void {
-  if (guest.row.is_admin !== 1) throw new HttpError(403, 'Only admins can do that.');
+/** Only a session signed in with the admin password passes; being marked admin isn't enough. */
+export function requireAdmin(session: Session): void {
+  if (!session.isAdmin) throw new HttpError(403, 'Only admins can do that.');
 }
 
 export async function listAdminGuests(db: D1Database, slugs?: string[]): Promise<AdminGuest[]> {
@@ -20,7 +21,6 @@ export async function listAdminGuests(db: D1Database, slugs?: string[]): Promise
     const { phone, dietary, responses, updatedAt, updatedBy } = rsvps[i];
     return {
       ...toProfile(guest),
-      password: guest.row.password,
       partyId: guest.row.party_id,
       rsvp: { phone, dietary, responses, updatedAt, updatedBy },
       createdAt: guest.row.created_at,
@@ -118,15 +118,14 @@ export async function createGuest(db: D1Database, body: GuestInput): Promise<Adm
     db
       .prepare(
         `INSERT INTO guests
-           (slug, first, last, nickname, password, is_admin, party_id, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)`,
+           (slug, first, last, nickname, is_admin, party_id, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 0, ?, ?, ?)`,
       )
       .bind(
         slug,
         input.first,
         input.last,
         input.nickname || null,
-        input.password,
         partyId,
         now,
         now,
@@ -155,14 +154,13 @@ export async function updateGuest(db: D1Database, slug: string, body: GuestInput
     db
       .prepare(
         `UPDATE guests SET
-           first = ?, last = ?, nickname = ?, password = ?, party_id = ?, updated_at = ?
+           first = ?, last = ?, nickname = ?, party_id = ?, updated_at = ?
          WHERE slug = ?`,
       )
       .bind(
         input.first,
         input.last,
         input.nickname || null,
-        input.password,
         partyId,
         new Date().toISOString(),
         slug,

@@ -12,6 +12,7 @@ export interface GuestProfile {
   nickname?: string;
   /** Invited event slugs, in schedule order. */
   events: string[];
+  /** Signed in with the admin password (an admin who used the guest password is a guest). */
   isAdmin: boolean;
 }
 
@@ -21,9 +22,8 @@ export interface GuestName {
   name: string;
 }
 
-/** A guest as the admin page sees them: profile, credentials, party and RSVP. */
+/** A guest as the admin page sees them: profile, party and RSVP. `isAdmin` is their role here. */
 export interface AdminGuest extends GuestProfile {
-  password: string;
   /** Guests sharing a party id can RSVP for each other; null = on their own. */
   partyId: string | null;
   rsvp: Pick<PartyMemberRsvp, 'phone' | 'dietary' | 'responses' | 'updatedAt' | 'updatedBy'>;
@@ -36,7 +36,6 @@ export interface GuestInput {
   first: string;
   last: string;
   nickname: string;
-  password: string;
   events: string[];
   /**
    * Everyone else in this guest's party (any of them can RSVP for the others). The party becomes
@@ -49,8 +48,6 @@ export interface GuestInput {
 export const GUEST_LIMITS = {
   name: 60,
   nickname: 60,
-  password: 100,
-  minPassword: 4,
   partyMembers: 30,
 } as const;
 
@@ -82,13 +79,10 @@ export function validateGuestInput(
   const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
   const first = text(input?.first);
   const last = text(input?.last);
-  const password = text(input?.password);
   const L = GUEST_LIMITS;
 
   if (!first || !last) return { error: 'First and last name are required.' };
   if (first.length > L.name || last.length > L.name) return { error: `Names must be under ${L.name} characters.` };
-  if (password.length < L.minPassword) return { error: `Password must be at least ${L.minPassword} characters.` };
-  if (password.length > L.password) return { error: `Password must be under ${L.password} characters.` };
 
   const nickname = text(input.nickname);
   if (nickname.length > L.nickname) return { error: `Nickname must be under ${L.nickname} characters.` };
@@ -109,9 +103,20 @@ export function validateGuestInput(
       first,
       last,
       nickname,
-      password,
       events,
       partyMembers,
     },
   };
+}
+
+export const GUEST_PASSWORD_LIMITS = { min: 4, max: 100 } as const;
+
+/** Checks a new shared guest password; returns it trimmed, or an error message. */
+export function validateGuestPassword(input: unknown): { value: string } | { error: string } {
+  const password = typeof input === 'string' ? input.trim() : '';
+  const L = GUEST_PASSWORD_LIMITS;
+  if (password.length < L.min) return { error: `The password must be at least ${L.min} characters.` };
+  if (password.length > L.max) return { error: `The password must be under ${L.max} characters.` };
+  if (password.includes(':')) return { error: 'The password can’t contain a colon.' };
+  return { value: password };
 }

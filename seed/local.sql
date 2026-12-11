@@ -1,14 +1,19 @@
 -- Test data for the LOCAL database only. `npm run api:dev` loads it after applying migrations/.
--- Never run it against the real database (no --remote): these passwords are public in this repo.
+-- Never run it against the real database (no --remote): this password is public in this repo.
 -- INSERT OR IGNORE keeps re-runs harmless; edit or delete rows in .wrangler/ to reset.
 
+-- Everyone signs in with the guest password below; admins can also use the admin password from
+-- .dev.vars (see .dev.vars.example).
+INSERT OR IGNORE INTO settings (key, value, updated_at, updated_by) VALUES
+  ('guest_password', 'guest123', '2026-12-11T00:00:00.000Z', 'debbie_kwan');
+
 INSERT OR IGNORE INTO guests
-  (slug, first, last, nickname, password, is_admin, party_id, created_at, updated_at)
+  (slug, first, last, nickname, is_admin, party_id, created_at, updated_at)
 VALUES
-  ('arden_chew',  'Arden',  'Chew',  NULL, 'arden123',  1, NULL,           '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
-  ('debbie_kwan', 'Debbie', 'Kwan',  'deb', 'debbie123', 1, NULL,         '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
-  ('test_guest',  'Test',   'Guest', NULL, 'test123',   0, 'party_test',  '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
-  ('plus_one',    'Plus',   'One',   NULL, 'plus123',   0, 'party_test',  '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z');
+  ('arden_chew',  'Arden',  'Chew',  NULL,  1, NULL,         '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('debbie_kwan', 'Debbie', 'Kwan',  'deb', 1, NULL,         '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('test_guest',  'Test',   'Guest', NULL,  0, 'party_test', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('plus_one',    'Plus',   'One',   NULL,  0, 'party_test', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z');
 
 -- Placeholder events (times are UTC; 2027-06-12T23:00Z is 4 PM in Los Angeles).
 INSERT OR IGNORE INTO events

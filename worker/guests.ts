@@ -1,14 +1,14 @@
 import type { GuestName, GuestProfile } from '../src/guests/shared';
 import { displayName } from '../src/guests/shared';
 import { matchGuests, MATCH_QUERY_MAX } from '../src/guests/match';
-import { HttpError, placeholders } from './http';
+import { HttpError, placeholders, type Env } from './http';
+import { getGuestPassword } from './settings';
 
 export interface GuestRow {
   slug: string;
   first: string;
   last: string;
   nickname: string | null;
-  password: string;
   is_admin: number;
   party_id: string | null;
   created_at: string;
@@ -64,14 +64,20 @@ export async function loadGuest(db: D1Database, slug: string): Promise<GuestReco
   return guest ?? null;
 }
 
-export function toProfile({ row, events }: GuestRecord): GuestProfile {
+/** A signed-in guest: their record, and whether they signed in with the admin password. */
+export interface Session extends GuestRecord {
+  isAdmin: boolean;
+}
+
+/** `isAdmin` defaults to the guest's role; `GET /me` passes how they actually signed in. */
+export function toProfile({ row, events }: GuestRecord, isAdmin = row.is_admin === 1): GuestProfile {
   return {
     slug: row.slug,
     first: row.first,
     last: row.last,
     nickname: row.nickname ?? undefined,
     events,
-    isAdmin: row.is_admin === 1,
+    isAdmin,
   };
 }
 
@@ -88,8 +94,19 @@ export async function lookupGuests(db: D1Database, body: unknown): Promise<Guest
   return matchGuests(name, results).map((row) => ({ slug: row.slug, name: displayName(row) }));
 }
 
-/** The guest named by `Authorization: Basic base64(slug:password)`, or a 401. */
-export async function authenticate(request: Request, db: D1Database): Promise<GuestRecord> {
+/** Compares two strings without leaking, through timing, how much of them matched. */
+function sameSecret(a: string, b: string): boolean {
+  const encoder = new TextEncoder();
+  const [x, y] = [encoder.encode(a), encoder.encode(b)];
+  return x.byteLength === y.byteLength && crypto.subtle.timingSafeEqual(x, y);
+}
+
+/**
+ * The guest named by `Authorization: Basic base64(slug:password)`, or a 401. Any guest may use the
+ * shared guest password; a guest marked admin who uses the admin password gets an admin session.
+ */
+export async function authenticate(request: Request, env: Env): Promise<Session> {
+  const db = env.DB;
   const signInAgain = new HttpError(401, 'Please sign in again.');
   const match = /^Basic\s+(.+)$/i.exec(request.headers.get('Authorization') ?? '');
   if (!match) throw signInAgain;
@@ -103,10 +120,19 @@ export async function authenticate(request: Request, db: D1Database): Promise<Gu
   const separator = decoded.indexOf(':');
   if (separator < 1) throw signInAgain;
 
-  const guest = await loadGuest(db, decoded.slice(0, separator));
+  const password = decoded.slice(separator + 1);
+  const [guest, guestPassword] = await Promise.all([
+    loadGuest(db, decoded.slice(0, separator)),
+    getGuestPassword(db),
+  ]);
   // Same message for an unknown guest and a wrong password; the sign-in page words it for people.
-  if (!guest || guest.row.password !== decoded.slice(separator + 1)) throw signInAgain;
-  return guest;
+  if (!guest) throw signInAgain;
+  if (guest.row.is_admin === 1 && env.ADMIN_PASSWORD && sameSecret(password, env.ADMIN_PASSWORD)) {
+    return { ...guest, isAdmin: true };
+  }
+  if (guestPassword !== null && sameSecret(password, guestPassword)) return { ...guest, isAdmin: false };
+  if (guestPassword === null) throw new HttpError(403, 'The site isn’t open to guests yet.');
+  throw signInAgain;
 }
 
 /** The guest first, then everyone else sharing their party, by name. */
