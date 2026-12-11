@@ -3,7 +3,7 @@
  * and Worker-only APIs: both bundles import it.
  *
  * Times are entered and shown as wall-clock times at the venue (`EVENT_TIME_ZONE`) and stored as
- * UTC instants. The conversion goes through `Intl`, so the PDT/PST switch is handled by the time
+ * UTC instants. The conversion goes through `Intl`, so the EDT/EST switch is handled by the time
  * zone database rather than a fixed offset.
  */
 import { EVENT_TIME_ZONE } from '../config/events';

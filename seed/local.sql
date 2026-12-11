@@ -17,19 +17,38 @@ VALUES
   ('arden_chew',   'Arden',   'Chew',   NULL, 1, NULL, '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
   ('bernice_kwan', 'Bernice', 'Kwan',   NULL, 0, NULL, '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z');
 
--- Placeholder events (times are UTC; 2027-06-12T23:00Z is 4 PM in Los Angeles).
+-- The wedding weekend's events. Times are UTC: Newport is on EDT (-04:00) in October, so
+-- 2027-10-09T21:00Z is 5 PM in Newport. Descriptions and attire are local test text; the real
+-- details are entered on the live Admin page. The welcome party's location is blank and the
+-- brunch's is "TBD", so both "location to come" cases show up locally.
 INSERT OR IGNORE INTO events
   (slug, name, start_time, end_time, location, description, attire, image, map_link, created_at, updated_at)
 VALUES
-  ('welcome_drinks', 'Welcome Drinks', '2027-06-12T01:00:00.000Z', '2027-06-12T04:00:00.000Z', 'Placeholder Bar',
-   'A placeholder event for local testing.', 'Casual', NULL, NULL,
+  ('welcome_party', 'Welcome Party', '2027-10-08T22:00:00.000Z', '2027-10-09T01:00:00.000Z', '',
+   'Local test description: drinks and a first hello as everyone arrives in Newport.', 'Cocktail', NULL, NULL,
    '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
-  ('ceremony', 'Ceremony', '2027-06-12T23:00:00.000Z', NULL, 'Placeholder Venue',
-   'A placeholder event for local testing.', 'Formal', NULL, NULL,
+  ('ceremony', 'Ceremony', '2027-10-09T21:00:00.000Z', NULL,
+   'International Tennis Hall of Fame, Newport, RI',
+   'Local test description: the ceremony on the grass courts.', NULL, NULL,
+   'https://www.google.com/maps/search/?api=1&query=International+Tennis+Hall+of+Fame+Newport+RI',
+   '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('reception', 'Reception', '2027-10-09T21:30:00.000Z', '2027-10-10T03:00:00.000Z',
+   'International Tennis Hall of Fame',
+   'Local test description: dinner and dancing.', NULL, NULL, NULL,
+   '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('goodbye_brunch', 'Goodbye Brunch', '2027-10-10T14:00:00.000Z', NULL, 'TBD',
+   '', NULL, NULL, NULL,
    '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z');
 
--- Everyone is invited to the ceremony; Debbie and Bernice to welcome drinks too.
+-- Everyone is invited to all four, except Bernice: only the ceremony and reception, so the
+-- per-guest filtering gets tested.
 INSERT OR IGNORE INTO guest_events (guest_slug, event_slug) VALUES
-  ('debbie_kwan', 'ceremony'), ('devin_fisher', 'ceremony'), ('emily_kwan', 'ceremony'),
-  ('arden_chew', 'ceremony'), ('bernice_kwan', 'ceremony'),
-  ('debbie_kwan', 'welcome_drinks'), ('bernice_kwan', 'welcome_drinks');
+  ('debbie_kwan', 'welcome_party'), ('debbie_kwan', 'ceremony'),
+  ('debbie_kwan', 'reception'), ('debbie_kwan', 'goodbye_brunch'),
+  ('devin_fisher', 'welcome_party'), ('devin_fisher', 'ceremony'),
+  ('devin_fisher', 'reception'), ('devin_fisher', 'goodbye_brunch'),
+  ('emily_kwan', 'welcome_party'), ('emily_kwan', 'ceremony'),
+  ('emily_kwan', 'reception'), ('emily_kwan', 'goodbye_brunch'),
+  ('arden_chew', 'welcome_party'), ('arden_chew', 'ceremony'),
+  ('arden_chew', 'reception'), ('arden_chew', 'goodbye_brunch'),
+  ('bernice_kwan', 'ceremony'), ('bernice_kwan', 'reception');

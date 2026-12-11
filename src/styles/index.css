@@ -1258,3 +1258,411 @@ html:has(.modal[open]) {
   height: 1.5rem;
   border: 1px solid rgb(0 0 0 / 0.15);
 }
+
+/*
+ * Schedule, a tennis draw sheet read left to right: each column is a day ("Matchday 1", …) and its
+ * events are match slots. Thin branches (an SVG drawn behind the columns, measured from the slots)
+ * join each day to the next. The focused day is wider, with its slots' details open; the others
+ * recede. On phones the columns stack, joined by a rail down the left.
+ */
+.schedule__inner {
+  max-width: 76rem;
+  margin: 0 auto;
+}
+
+.schedule__head {
+  margin-bottom: clamp(2rem, 5vh, 3rem);
+  text-align: center;
+}
+
+.schedule__eyebrow {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-accent);
+  font-size: 1.1rem;
+  letter-spacing: 0.2em;
+  color: var(--color-accent);
+}
+
+.schedule__head h2 {
+  margin-bottom: 0.3em;
+}
+
+.schedule__hint,
+.schedule__status {
+  margin: 0;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.bracket {
+  position: relative;
+}
+
+.bracket__branches {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bracket__branch {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+/* The branches into and out of the focused day, traced in brass over the rest. */
+.bracket__branch--lit {
+  stroke: var(--color-accent);
+  stroke-width: 1.25;
+  stroke-dasharray: 1;
+  animation: bracket-trace 0.6s ease-out both;
+}
+
+.bracket__branch--out {
+  animation-delay: 0.25s;
+}
+
+@keyframes bracket-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.bracket__days {
+  position: relative;
+  display: grid;
+  /* Headers share the first row, so they line up even when one runs an extra line. */
+  grid-template-rows: auto minmax(15rem, 1fr);
+  column-gap: clamp(2.25rem, 4vw, 4.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: grid-template-columns 0.5s ease;
+}
+
+/* A guest invited to a single day gets one centered column, not a full-width one. */
+.bracket__days:has(> .bracket__day:only-child) {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.bracket__day {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+
+.bracket__day--receded {
+  cursor: pointer;
+}
+
+.bracket__header {
+  display: flex;
+  margin: 0 0 1.5rem;
+  font-size: inherit;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* The header button: a round label, not one of the site's filled buttons. */
+.bracket__toggle {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  margin: 0;
+  padding: 0.25rem 0 0.8rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+
+.bracket__toggle:hover {
+  background: none;
+}
+
+/* A brass rule under the focused day's header. */
+.bracket__toggle::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s ease;
+}
+
+.bracket__day--focused .bracket__toggle::after {
+  transform: scaleX(1);
+}
+
+.bracket__round {
+  font-family: var(--font-accent);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.12em;
+  color: var(--color-primary);
+}
+
+.bracket__date {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--color-text);
+}
+
+.bracket__final {
+  margin-top: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.bracket__day--receded .bracket__round,
+.bracket__day--receded .bracket__date {
+  color: var(--color-muted);
+}
+
+.bracket__toggle:hover .bracket__round {
+  color: var(--color-secondary);
+}
+
+.bracket__slots {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bracket__slot {
+  position: relative;
+  padding: 0.75rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-accent);
+  border-radius: 2px;
+  box-shadow: 0 0.6rem 1.5rem color-mix(in srgb, var(--color-primary) 9%, transparent);
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
+}
+
+.bracket__day--receded .bracket__slot {
+  background: color-mix(in srgb, var(--color-surface) 45%, var(--color-bg));
+  border-left-color: var(--color-border);
+  box-shadow: none;
+}
+
+.bracket__day--receded:hover .bracket__slot {
+  border-color: var(--color-secondary);
+}
+
+.bracket__time {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--color-secondary);
+}
+
+.bracket__name {
+  margin: 0.1rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.2;
+  color: var(--color-primary);
+  transition: font-size 0.4s ease;
+}
+
+.bracket__day--receded .bracket__time,
+.bracket__day--receded .bracket__name {
+  color: var(--color-muted);
+}
+
+.bracket__day--receded .bracket__name {
+  font-size: 1.05rem;
+}
+
+/* Details open by growing their grid row from 0fr to 1fr, so the height can animate. */
+.bracket__more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.45s ease,
+    opacity 0.35s ease;
+}
+
+.bracket__day--focused .bracket__more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.bracket__details {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bracket__image {
+  width: 100%;
+  margin-top: 0.75rem;
+}
+
+.bracket__facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.85rem;
+  margin: 0.7rem 0 0;
+  padding-top: 0.65rem;
+  font-size: 0.95rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.bracket__facts dt {
+  font-family: var(--font-accent);
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+}
+
+.bracket__facts dd {
+  margin: 0;
+}
+
+.bracket__tbd {
+  font-style: italic;
+  color: var(--color-muted);
+}
+
+.bracket__map {
+  margin-left: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bracket__description {
+  margin: 0.55rem 0 0.1rem;
+  font-size: 0.95rem;
+}
+
+/* Phones: the days stack, a rail down the left joins them, and a stub reaches each slot. */
+@media (max-width: 44rem) {
+  .bracket__branches {
+    display: none;
+  }
+
+  .bracket__days {
+    display: block;
+  }
+
+  .bracket__day {
+    position: relative;
+    display: block;
+    padding: 0 0 1.75rem 1.6rem;
+  }
+
+  .bracket__day:last-child {
+    padding-bottom: 0;
+  }
+
+  .bracket__day::before {
+    content: '';
+    position: absolute;
+    top: 0.9rem;
+    bottom: 0;
+    left: 0.4rem;
+    border-left: 1px solid var(--color-border);
+    transition: border-color 0.4s ease;
+  }
+
+  .bracket__day:last-child::before {
+    bottom: 1.6rem;
+  }
+
+  .bracket__day--focused::before {
+    border-left-color: var(--color-accent);
+  }
+
+  /* The node where each day joins the rail. */
+  .bracket__toggle::before {
+    content: '';
+    position: absolute;
+    top: 0.6rem;
+    left: calc(-1.2rem - 4px);
+    width: 7px;
+    height: 7px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-accent);
+    border-radius: 50%;
+    transition: background-color 0.4s ease;
+  }
+
+  .bracket__day--focused .bracket__toggle::before {
+    background: var(--color-accent);
+  }
+
+  .bracket__header {
+    margin-bottom: 0.9rem;
+  }
+
+  .bracket__slots {
+    gap: 0.75rem;
+  }
+
+  .bracket__slot::before {
+    content: '';
+    position: absolute;
+    top: 1.45rem;
+    left: calc(-1.2rem - 3px);
+    width: 1.2rem;
+    border-top: 1px solid var(--color-border);
+    transition: border-color 0.4s ease;
+  }
+
+  .bracket__day--focused .bracket__slot::before {
+    border-top-color: var(--color-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bracket__days,
+  .bracket__toggle::after,
+  .bracket__slot,
+  .bracket__name,
+  .bracket__more,
+  .bracket__day::before,
+  .bracket__toggle::before,
+  .bracket__slot::before {
+    transition: none;
+  }
+
+  .bracket__branch--lit {
+    animation: none;
+  }
+}

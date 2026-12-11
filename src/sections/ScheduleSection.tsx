@@ -1,60 +1,315 @@
-import { EVENT_TIME_ZONE } from '../events/shared';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { WEDDING_DATE } from '../config/wedding';
+import { EVENT_TIME_ZONE, toVenueTime } from '../events/shared';
 import { useEvents } from '../hooks/useEvents';
+import type { Event } from '../types';
 import { cloudinarySrcSet, cloudinaryUrl, isCloudinaryId } from '../utils/cloudinary';
 
-const when = new Intl.DateTimeFormat('en-US', {
+const dayFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: EVENT_TIME_ZONE,
   weekday: 'long',
   month: 'long',
   day: 'numeric',
+});
+
+const timeFormat = new Intl.DateTimeFormat('en-US', {
+  timeZone: EVENT_TIME_ZONE,
   hour: 'numeric',
   minute: '2-digit',
 });
 
+/** One column of the draw: a venue-local date and its events, in order. */
+interface Day {
+  /** Venue date, `YYYY-MM-DD`. */
+  date: string;
+  events: Event[];
+}
+
+/** Groups events (already in schedule order) by their venue-local start date. */
+function groupByDay(events: Event[]): Day[] {
+  const days: Day[] = [];
+  for (const event of events) {
+    const date = toVenueTime(event.start_time).date;
+    const last = days[days.length - 1];
+    if (last?.date === date) last.events.push(event);
+    else days.push({ date, events: [event] });
+  }
+  return days;
+}
+
+/** "6:00 – 9:00 PM", "5:30 – 11:00 PM", "10:00 AM", or "11:00 PM – 1:00 AM". */
+function timeRange(start: Date, end?: Date): string {
+  if (!end) return timeFormat.format(start);
+  const period = (d: Date) => timeFormat.formatToParts(d).find((p) => p.type === 'dayPeriod')?.value;
+  const startText =
+    period(start) === period(end)
+      ? timeFormat
+          .formatToParts(start)
+          .filter((p) => p.type !== 'dayPeriod')
+          .map((p) => p.value)
+          .join('')
+          .trim()
+      : timeFormat.format(start);
+  return `${startText} – ${timeFormat.format(end)}`;
+}
+
+/** A blank location, or a placeholder such as "TBD", means it hasn't been decided yet. */
+const locationToCome = (location: string) =>
+  /^\s*(tbd|tba|to be (determined|announced|confirmed))?\.?\s*$/i.test(location);
+
 /**
- * Placeholder schedule section: the signed-in guest's invited events, in order. Replace with the
- * real design.
+ * Which day opens focused: the first that is today or later (so Matchday 1 before the weekend),
+ * or the last once the weekend has passed.
+ */
+function defaultDay(days: Day[]): string | undefined {
+  const today = toVenueTime(new Date()).date;
+  return (days.find((day) => day.date >= today) ?? days[days.length - 1])?.date;
+}
+
+/** An SVG path of the branch joining one column's slots to the next column's. */
+interface Branch {
+  /** Index of the column on the branch's left. */
+  from: number;
+  d: string;
+}
+
+/**
+ * Measures the slots and draws the bracket's branches between neighboring columns: a stub out of
+ * each slot on the left, a spine halfway across the gap, and a stub into each slot on the right,
+ * the way a draw sheet's lines join. Returns nothing while the columns are stacked (phones).
+ */
+function useBranches(days: Day[], focused: string | undefined) {
+  const bracketRef = useRef<HTMLDivElement>(null);
+  const [branches, setBranches] = useState<{ width: number; height: number; paths: Branch[] }>();
+
+  const measure = useCallback(() => {
+    const bracket = bracketRef.current;
+    if (!bracket) return;
+    const origin = bracket.getBoundingClientRect();
+    const columns = [...bracket.querySelectorAll<HTMLElement>('.bracket__day')].map((day) =>
+      [...day.querySelectorAll<HTMLElement>('.bracket__slot')].map((slot) => {
+        const r = slot.getBoundingClientRect();
+        return { left: r.left - origin.left, right: r.right - origin.left, y: r.top - origin.top + r.height / 2 };
+      }),
+    );
+    // Stacked: the columns overlap horizontally, so there is no gap to draw across.
+    const stacked = columns.length > 1 && columns[1][0] && columns[0][0] && columns[1][0].left < columns[0][0].right;
+    const paths: Branch[] = [];
+    if (!stacked) {
+      for (let i = 0; i + 1 < columns.length; i++) {
+        const [left, right] = [columns[i], columns[i + 1]];
+        if (!left.length || !right.length) continue;
+        const x1 = Math.max(...left.map((s) => s.right));
+        const x2 = Math.min(...right.map((s) => s.left));
+        const mid = Math.round((x1 + x2) / 2) + 0.5;
+        const ys = [...left, ...right].map((s) => Math.round(s.y) + 0.5);
+        const d = [
+          ...left.map((s) => `M${x1} ${Math.round(s.y) + 0.5}H${mid}`),
+          `M${mid} ${Math.min(...ys)}V${Math.max(...ys)}`,
+          ...right.map((s) => `M${mid} ${Math.round(s.y) + 0.5}H${x2}`),
+        ].join('');
+        paths.push({ from: i, d });
+      }
+    }
+    setBranches({ width: origin.width, height: origin.height, paths });
+  }, []);
+
+  // Re-measure whenever anything in the draw changes size, and on every frame while the focus
+  // change animates (columns widen and narrow, details open and close).
+  useLayoutEffect(() => {
+    const bracket = bracketRef.current;
+    if (!bracket) return;
+    measure();
+    const resizes = new ResizeObserver(measure);
+    resizes.observe(bracket);
+    for (const slot of bracket.querySelectorAll('.bracket__slot')) resizes.observe(slot);
+    let frame = 0;
+    const until = performance.now() + 700;
+    const tick = () => {
+      measure();
+      if (performance.now() < until) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => {
+      resizes.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [measure, days, focused]);
+
+  return { bracketRef, branches };
+}
+
+/**
+ * The schedule as a tennis draw sheet, read left to right: each column is a day ("Matchday 1",
+ * "Matchday 2", …, numbered from the guest's own events), its events are match slots, and thin
+ * branches join each day to the next. Choosing a day (its header, or anywhere in its column)
+ * brings its events forward with their details and dims the rest; the branches into and out of it
+ * light up. On phones the columns stack, joined by a rail down the left.
  */
 export function ScheduleSection() {
   const { events, loading, loadError, reload } = useEvents();
+  const days = useMemo(() => groupByDay(events ?? []), [events]);
+  const [chosen, setChosen] = useState<string>();
+  const focused = days.some((day) => day.date === chosen) ? chosen : defaultDay(days);
+  const focusedIndex = days.findIndex((day) => day.date === focused);
+  const weddingDay = toVenueTime(WEDDING_DATE).date;
+  const { bracketRef, branches } = useBranches(days, focused);
+  const headers = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const onHeaderKey = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const next = {
+      ArrowRight: index + 1,
+      ArrowDown: index + 1,
+      ArrowLeft: index - 1,
+      ArrowUp: index - 1,
+      Home: 0,
+      End: days.length - 1,
+    }[e.key];
+    if (next === undefined || next < 0 || next >= days.length) return;
+    e.preventDefault();
+    setChosen(days[next].date);
+    headers.current[next]?.focus();
+  };
+
   return (
-    <section id="schedule" className="section" aria-labelledby="schedule-title">
-      <div className="section__inner">
-        <h2 id="schedule-title">Schedule</h2>
-        {loading && !events && <p>Loading…</p>}
+    <section id="schedule" className="section schedule" aria-labelledby="schedule-title">
+      <div className="schedule__inner">
+        <header className="schedule__head">
+          <p className="schedule__eyebrow">Order of Play</p>
+          <h2 id="schedule-title">Schedule</h2>
+          {days.length > 1 && <p className="schedule__hint">Choose a matchday to see its details.</p>}
+        </header>
+        {loading && !events && <p className="schedule__status">Loading…</p>}
         {loadError && (
-          <p role="alert">
+          <p className="schedule__status" role="alert">
             {loadError.message} <button onClick={reload}>Try again</button>
           </p>
         )}
-        {events?.length === 0 && <p>No events yet.</p>}
-        <ul>
-          {events?.map((event) => (
-            <li key={event.slug}>
-              {event.image && isCloudinaryId(event.image) && (
-                <img
-                  src={cloudinaryUrl(event.image, { w: 480, c: 'limit' })}
-                  srcSet={cloudinarySrcSet(event.image, [240, 480, 960])}
-                  sizes="240px"
-                  width={240}
-                  alt=""
-                />
-              )}
-              <strong>{event.name}</strong>
-              <div>
-                {when.format(event.start_time)}
-                {event.end_time && ` – ${when.format(event.end_time)}`} · {event.location}
-              </div>
-              {event.attire && <div>Attire: {event.attire}</div>}
-              {event.description && <p>{event.description}</p>}
-              {event.map_link && (
-                <a href={event.map_link} target="_blank" rel="noreferrer">
-                  Map
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
+        {events?.length === 0 && <p className="schedule__status">Details to come.</p>}
+        {days.length > 0 && (
+          <div ref={bracketRef} className="bracket">
+            {branches && (
+              <svg
+                className="bracket__branches"
+                width={branches.width}
+                height={branches.height}
+                viewBox={`0 0 ${branches.width} ${branches.height}`}
+                aria-hidden="true"
+              >
+                {branches.paths.map((b) => (
+                  <path key={b.from} className="bracket__branch" d={b.d} />
+                ))}
+                {/* The branches into and out of the focused day, traced over the rest. Keyed by
+                    the focused day, so they draw in afresh each time it changes. */}
+                {branches.paths
+                  .filter((b) => b.from === focusedIndex - 1 || b.from === focusedIndex)
+                  .map((b) => (
+                    <path
+                      key={`${focused}-${b.from}`}
+                      className={`bracket__branch bracket__branch--lit bracket__branch--${b.from < focusedIndex ? 'in' : 'out'}`}
+                      d={b.d}
+                      pathLength={1}
+                    />
+                  ))}
+              </svg>
+            )}
+            <ol
+              className="bracket__days"
+              style={{ gridTemplateColumns: days.map((d) => (d.date === focused ? '1.9fr' : '1fr')).join(' ') }}
+            >
+              {days.map((day, index) => {
+                const isFocused = day.date === focused;
+                const id = `matchday-${day.date}`;
+                return (
+                  <li
+                    key={day.date}
+                    className={[
+                      'bracket__day',
+                      isFocused ? 'bracket__day--focused' : 'bracket__day--receded',
+                      day.date === weddingDay && 'bracket__day--final',
+                      index < focusedIndex && 'bracket__day--before',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    // A click anywhere in a receded column brings it forward; the header button is
+                    // the keyboard's way in.
+                    onClick={isFocused ? undefined : () => setChosen(day.date)}
+                  >
+                    <h3 className="bracket__header">
+                      <button
+                        ref={(el) => {
+                          headers.current[index] = el;
+                        }}
+                        type="button"
+                        className="bracket__toggle"
+                        aria-expanded={isFocused}
+                        aria-current={isFocused ? 'step' : undefined}
+                        aria-controls={id}
+                        onClick={() => setChosen(day.date)}
+                        onKeyDown={(e) => onHeaderKey(e, index)}
+                      >
+                        <span className="bracket__round">Matchday {index + 1}</span>
+                        <span className="bracket__date">{dayFormat.format(day.events[0].start_time)}</span>
+                        {day.date === weddingDay && <span className="bracket__final">The Wedding Day</span>}
+                      </button>
+                    </h3>
+                    <ul id={id} className="bracket__slots">
+                      {day.events.map((event) => (
+                        <li key={event.slug} className="bracket__slot">
+                          <p className="bracket__time">{timeRange(event.start_time, event.end_time)}</p>
+                          <p className="bracket__name">{event.name}</p>
+                          <div className="bracket__more" inert={!isFocused}>
+                            <div className="bracket__details">
+                              {event.image && isCloudinaryId(event.image) && (
+                                <img
+                                  className="bracket__image"
+                                  src={cloudinaryUrl(event.image, { w: 640, c: 'limit' })}
+                                  srcSet={cloudinarySrcSet(event.image, [320, 640, 960])}
+                                  sizes="(max-width: 44rem) 90vw, 30rem"
+                                  alt=""
+                                />
+                              )}
+                              <dl className="bracket__facts">
+                                <dt>Where</dt>
+                                <dd>
+                                  {locationToCome(event.location) ? (
+                                    <span className="bracket__tbd">Location to come</span>
+                                  ) : (
+                                    event.location
+                                  )}
+                                  {event.map_link && (
+                                    <>
+                                      {' '}
+                                      <a
+                                        href={event.map_link}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="bracket__map"
+                                      >
+                                        Map<span className="sr-only"> for {event.name}</span>
+                                      </a>
+                                    </>
+                                  )}
+                                </dd>
+                                {event.attire && (
+                                  <>
+                                    <dt>Attire</dt>
+                                    <dd>{event.attire}</dd>
+                                  </>
+                                )}
+                              </dl>
+                              {event.description && <p className="bracket__description">{event.description}</p>}
+                            </div>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        )}
       </div>
     </section>
   );
