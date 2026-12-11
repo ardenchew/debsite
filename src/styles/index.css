@@ -1241,6 +1241,7 @@ fieldset {
   grid-area: title;
   align-self: end;
   margin: 0 0 0.75rem;
+  text-align: center;
   font-family: var(--font-script);
   font-weight: 400;
   font-size: clamp(3rem, 7vw, 3.75rem);
