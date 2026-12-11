@@ -1,4 +1,5 @@
 import { validatePassword } from '../src/guests/shared';
+import { DEFAULT_WELCOME, validateWelcome, type WelcomeLetter } from '../src/welcome/shared';
 import { HttpError } from './http';
 
 /** The password every guest signs in with. Admins can read it back to guests. */
@@ -52,4 +53,36 @@ export async function setGuestPassword(db: D1Database, input: unknown, by: strin
 export async function setAdminPassword(db: D1Database, input: unknown, by: string): Promise<void> {
   const password = await checkNewPassword(db, input, GUEST_PASSWORD);
   await putSetting(db, ADMIN_PASSWORD, password, by);
+}
+
+/** The welcome letter's settings keys, one per field. */
+const WELCOME_KEYS = {
+  body: 'welcome_body',
+  closing: 'welcome_closing',
+  signature: 'welcome_signature',
+} as const satisfies Record<keyof WelcomeLetter, string>;
+
+/** The welcome letter under the hero; each field falls back to the placeholder until it is saved. */
+export async function getWelcome(db: D1Database): Promise<WelcomeLetter> {
+  const { results } = await db
+    .prepare('SELECT key, value FROM settings WHERE key IN (?, ?, ?)')
+    .bind(WELCOME_KEYS.body, WELCOME_KEYS.closing, WELCOME_KEYS.signature)
+    .all<{ key: string; value: string }>();
+  const saved = new Map(results.map((row) => [row.key, row.value]));
+  return {
+    body: saved.get(WELCOME_KEYS.body) ?? DEFAULT_WELCOME.body,
+    closing: saved.get(WELCOME_KEYS.closing) ?? DEFAULT_WELCOME.closing,
+    signature: saved.get(WELCOME_KEYS.signature) ?? DEFAULT_WELCOME.signature,
+  };
+}
+
+/** Saves the welcome letter (all three fields together). */
+export async function setWelcome(db: D1Database, input: unknown, by: string): Promise<WelcomeLetter> {
+  const result = validateWelcome(input);
+  if ('error' in result) throw new HttpError(400, result.error);
+  const letter = result.value;
+  for (const field of Object.keys(WELCOME_KEYS) as (keyof WelcomeLetter)[]) {
+    await putSetting(db, WELCOME_KEYS[field], letter[field], by);
+  }
+  return letter;
 }

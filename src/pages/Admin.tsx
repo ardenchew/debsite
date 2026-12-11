@@ -3,6 +3,7 @@ import { ApiError } from '../api/client';
 import { fetchGuestPassword, saveAdminPassword, saveGuestPassword } from '../api/settings';
 import { AdminEventDialog } from '../components/AdminEventDialog';
 import { AdminGuestDialog } from '../components/AdminGuestDialog';
+import { AdminWelcome } from '../components/AdminWelcome';
 import { Layout } from '../components/Layout';
 import { EVENT_TIME_ZONE } from '../config/events';
 import type { AdminEvent, EventInput } from '../events/shared';
@@ -74,7 +75,7 @@ function PlusIcon() {
 /**
  * Guests, events, RSVPs and add / edit / remove, laid out like ardenchew/wed's admin page: a
  * guest table (party, RSVP, mobile, dietary) with search, an event table, and a dialog for each.
- * Below them, the shared guest password and the admin password. Admin sessions only (see
+ * Below them, the welcome letter on Home, then the shared guest password and the admin password. Admin sessions only (see
  * AdminRoute); the API checks too.
  */
 export default function Admin() {
@@ -310,6 +311,8 @@ export default function Admin() {
           </div>
         )}
       </section>
+
+      <AdminWelcome />
 
       <Passwords />
 

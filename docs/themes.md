@@ -38,6 +38,26 @@ italic 400), **Cormorant SC** (small-caps accent, 500), **Pinyon Script**
 https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=Cormorant+SC:wght@500&family=Pinyon+Script&display=swap
 ```
 
+### Dark band and collage materials
+
+The welcome section under the hero is a dark band (`--color-ink`, with a pool of `--color-primary`
+behind its collage). Its text uses its own tokens, all checked on both `ink` and `primary`. The
+material tokens color the collage's drawn objects only, never text or page backgrounds.
+
+| Token          | Hex       | Contrast                       |
+| -------------- | --------- | ------------------------------ |
+| ink            | `#0E1A2E` | dark band background           |
+| on-dark        | `#F4F1EA` | 15.44 on ink, 11.91 on primary |
+| on-dark-muted  | `#C3CAD6` | 10.56 on ink, 8.15 on primary  |
+| accent-on-dark | `#C9A45C` | 7.42 on ink, 5.72 on primary   |
+| shadow         | `#04080F` | shadows on the dark band       |
+| paper          | `#F2ECE0` | letterpress stock (art)        |
+| silver         | `#B9BEC6` | behind the photo while loading |
+| grass          | `#3E5C3A` | grass-court stripes (art)      |
+
+On the collage's paper, `primary` text is 11.41:1 and `accent` 4.74:1. If the theme changes,
+re-derive `ink` as a darker shade of the new primary and recheck the `on-dark` tokens.
+
 ## Center Court
 
 Clubhouse green and ivory (the Casino's trim), a touch of tennis purple, brass for early fall.
