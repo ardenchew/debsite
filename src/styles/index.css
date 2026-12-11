@@ -1218,59 +1218,38 @@ fieldset {
   min-height: calc(100svh - var(--nav-h));
 }
 
-/* Gifts: a script title over a brass rule with a tennis ball at its centre, then the two Honey
-   Deuces beside the note and registry button (above them on phones). Plain background. */
+/* Gifts: the brass script title over the note and registry button, with the two Honey Deuces to
+   their right (between the title and the note on phones). Plain background. */
 .gifts__inner {
-  max-width: 54rem;
+  max-width: 48rem;
   margin: 0 auto;
-}
-
-.gifts__head {
-  margin-bottom: clamp(1.75rem, 4vh, 2.5rem);
-  text-align: center;
-}
-
-.gifts__head h2 {
-  margin: 0;
-  font-family: var(--font-script);
-  font-weight: 400;
-  font-size: clamp(3rem, 7vw, 3.75rem);
-  line-height: 1.1;
-  color: var(--color-primary);
-}
-
-.gifts__flourish {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  margin: 0.4rem auto 0;
-  color: var(--color-accent);
-}
-
-.gifts__flourish::before,
-.gifts__flourish::after {
-  content: '';
-  width: clamp(3.5rem, 12vw, 6.5rem);
-  height: 1px;
-  background: linear-gradient(90deg, transparent, currentColor);
-}
-
-.gifts__flourish::after {
-  background: linear-gradient(90deg, currentColor, transparent);
-}
-
-.gifts__ball {
-  flex: none;
-  display: block;
 }
 
 .gifts__body {
   display: grid;
-  grid-template-columns: minmax(0, 18rem) minmax(0, 26rem);
+  grid-template-columns: minmax(0, 26rem) minmax(0, 12rem);
+  grid-template-areas:
+    'title art'
+    'text art';
+  grid-template-rows: auto 1fr;
   justify-content: center;
   align-items: center;
-  gap: clamp(2rem, 5vw, 3.5rem);
+  column-gap: clamp(2rem, 6vw, 4rem);
+}
+
+.gifts__title {
+  grid-area: title;
+  align-self: end;
+  margin: 0 0 0.75rem;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(3rem, 7vw, 3.75rem);
+  line-height: 1.1;
+  color: var(--color-accent);
+}
+
+.gifts__art {
+  grid-area: art;
 }
 
 .gifts__art img {
@@ -1279,6 +1258,8 @@ fieldset {
 }
 
 .gifts__text {
+  grid-area: text;
+  align-self: start;
   opacity: 0;
   transition: opacity 0.4s ease;
 }
@@ -1324,13 +1305,19 @@ a.gifts__button:hover {
 @media (max-width: 44rem) {
   .gifts__body {
     grid-template-columns: minmax(0, 26rem);
-    gap: 1.75rem;
+    grid-template-areas: 'title' 'art' 'text';
+    grid-template-rows: none;
+    row-gap: 1.5rem;
     text-align: center;
+  }
+
+  .gifts__title {
+    margin: 0;
   }
 
   .gifts__art {
     justify-self: center;
-    width: min(100%, 15rem);
+    width: min(100%, 10rem);
   }
 }
 

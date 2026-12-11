@@ -6,8 +6,8 @@ import { resolveAsset } from '../utils/asset';
 import { welcomeParagraphs } from '../welcome/shared';
 
 /**
- * The last section: two Honey Deuces (the US Open's cocktail) mid-toast beside a short note from
- * the couple and a registry button. Admins edit the note, link and label on the Admin page; with no
+ * The last section: a brass script title over a short note from the couple and a registry button,
+ * with two Honey Deuces (the US Open's cocktail) mid-toast beside them. Admins edit the note, link and label on the Admin page; with no
  * link, a "coming soon" line stands in for the button.
  */
 export function GiftsSection() {
@@ -16,13 +16,10 @@ export function GiftsSection() {
   return (
     <section id="gifts" className="section section--last gifts" aria-labelledby="gifts-title">
       <div className="gifts__inner">
-        <header className="gifts__head">
-          <h2 id="gifts-title">Gifts</h2>
-          <div className="gifts__flourish" aria-hidden="true">
-            <TennisBall />
-          </div>
-        </header>
         <div className="gifts__body">
+          <h2 id="gifts-title" className="gifts__title">
+            Gifts
+          </h2>
           <picture className="gifts__art">
             <source srcSet={resolveAsset('img/honey-deuce-pair.avif')} type="image/avif" />
             <source srcSet={resolveAsset('img/honey-deuce-pair.webp')} type="image/webp" />
@@ -55,16 +52,6 @@ export function GiftsSection() {
         </div>
       </div>
     </section>
-  );
-}
-
-/** A small tennis ball in the brass of the rule: a ring and its two curved seams. */
-function TennisBall() {
-  return (
-    <svg className="gifts__ball" viewBox="0 0 16 16" width="14" height="14">
-      <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.2" />
-      <path d="M3.2 2.9c2.4 2.6 2.4 7.6 0 10.2M12.8 2.9c-2.4 2.6-2.4 7.6 0 10.2" fill="none" stroke="currentColor" strokeWidth="1" />
-    </svg>
   );
 }
 
