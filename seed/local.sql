@@ -52,3 +52,31 @@ INSERT OR IGNORE INTO guest_events (guest_slug, event_slug) VALUES
   ('arden_chew', 'welcome_party'), ('arden_chew', 'ceremony'),
   ('arden_chew', 'reception'), ('arden_chew', 'goodbye_brunch'),
   ('bernice_kwan', 'ceremony'), ('bernice_kwan', 'reception');
+
+-- A two-person party with answers, so the Admin page's party, RSVP, mobile and dietary columns
+-- have something to show: Nora said yes to everything (and answered for Theo, who skips brunch).
+INSERT OR IGNORE INTO guests
+  (slug, first, last, nickname, is_admin, party_id, created_at, updated_at)
+VALUES
+  ('nora_bell', 'Nora', 'Bell', NULL, 0, 'party_local_bell', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('theo_bell', 'Theo', 'Bell', NULL, 0, 'party_local_bell', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z');
+
+INSERT OR IGNORE INTO guest_events (guest_slug, event_slug) VALUES
+  ('nora_bell', 'welcome_party'), ('nora_bell', 'ceremony'),
+  ('nora_bell', 'reception'), ('nora_bell', 'goodbye_brunch'),
+  ('theo_bell', 'welcome_party'), ('theo_bell', 'ceremony'),
+  ('theo_bell', 'reception'), ('theo_bell', 'goodbye_brunch');
+
+INSERT OR IGNORE INTO guest_rsvps (guest_slug, phone, dietary, updated_at, updated_by) VALUES
+  ('nora_bell', '+14015550123', 'Vegetarian', '2026-12-11T00:00:00.000Z', 'nora_bell'),
+  ('theo_bell', '+14015550124', NULL, '2026-12-11T00:00:00.000Z', 'nora_bell');
+
+INSERT OR IGNORE INTO event_rsvps (guest_slug, event_slug, attending, updated_at, updated_by) VALUES
+  ('nora_bell', 'welcome_party', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),
+  ('nora_bell', 'ceremony', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),
+  ('nora_bell', 'reception', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),
+  ('nora_bell', 'goodbye_brunch', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),
+  ('theo_bell', 'welcome_party', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),
+  ('theo_bell', 'ceremony', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),
+  ('theo_bell', 'reception', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),
+  ('theo_bell', 'goodbye_brunch', 0, '2026-12-11T00:00:00.000Z', 'nora_bell');

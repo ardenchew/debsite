@@ -1,45 +1,370 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ApiError } from '../api/client';
-import { fetchAdminEvents } from '../api/events';
-import { fetchAdminGuests } from '../api/guests';
 import { fetchGuestPassword, saveAdminPassword, saveGuestPassword } from '../api/settings';
+import { AdminEventDialog } from '../components/AdminEventDialog';
+import { AdminGuestDialog } from '../components/AdminGuestDialog';
 import { Layout } from '../components/Layout';
-import type { AdminEvent } from '../events/shared';
-import { displayName, validatePassword, type AdminGuest } from '../guests/shared';
+import { EVENT_TIME_ZONE } from '../config/events';
+import type { AdminEvent, EventInput } from '../events/shared';
+import { displayName, validatePassword, type AdminGuest, type GuestInput } from '../guests/shared';
+import { useAdminEvents } from '../hooks/useAdminEvents';
+import { useAdminGuests } from '../hooks/useAdminGuests';
+import { useEvents } from '../hooks/useEvents';
 import { useUser } from '../hooks/useUser';
 import { statusLabel } from '../rsvp/labels';
+import { formatPhone, rsvpStatus, type RsvpStatus } from '../rsvp/shared';
+import { matchesSearch } from '../utils/search';
+
+type Editing =
+  | { kind: 'guest'; mode: 'add' }
+  | { kind: 'guest'; mode: 'edit'; slug: string }
+  | { kind: 'event'; mode: 'add' }
+  | { kind: 'event'; mode: 'edit'; slug: string }
+  | null;
+
+const eventWhenFormatter = new Intl.DateTimeFormat('en-US', {
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: EVENT_TIME_ZONE,
+});
+
+const eventEndFormatter = new Intl.DateTimeFormat('en-US', {
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: EVENT_TIME_ZONE,
+});
+
+function eventWhen(event: AdminEvent): string {
+  const start = eventWhenFormatter.format(new Date(event.start_time));
+  return event.end_time ? `${start} – ${eventEndFormatter.format(new Date(event.end_time))}` : start;
+}
+
+function eventAnswers(event: AdminEvent): { yes: number; no: number } {
+  const answers = Object.entries(event.responses)
+    .filter(([slug]) => event.invited.includes(slug))
+    .map(([, attending]) => attending);
+  return { yes: answers.filter(Boolean).length, no: answers.filter((a) => !a).length };
+}
+
+function statusOf(guest: AdminGuest): RsvpStatus {
+  return rsvpStatus({ events: guest.events, responses: guest.rsvp.responses });
+}
+
+function PlusIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M8 3v10M3 8h10" />
+    </svg>
+  );
+}
 
 /**
- * Placeholder admin page: the guest and admin passwords (the only way to change them besides SQL)
- * and a read-only look at guests and events. Replace with the real design; the /admin/guests and
- * /admin/events API routes already support adding, editing and removing.
+ * Guests, events, RSVPs and add / edit / remove, laid out like ardenchew/wed's admin page: a
+ * guest table (party, RSVP, mobile, dietary) with search, an event table, and a dialog for each.
+ * Below them, the shared guest password and the admin password. Admin sessions only (see
+ * AdminRoute); the API checks too.
  */
 export default function Admin() {
+  const { guests, loading, error, reload, refresh: refreshGuests, create, update, remove } = useAdminGuests();
+  const adminEvents = useAdminEvents();
+  const { events, refresh: refreshEvents } = adminEvents;
+  // The admin's own schedule, so it shows their edits without a page reload.
+  const { reload: reloadMyEvents } = useEvents();
+  const [editing, setEditing] = useState<Editing>(null);
+  const [query, setQuery] = useState('');
+  const visibleGuests = useMemo(
+    () => (guests ?? []).filter((guest) => matchesSearch(guest, query)),
+    [guests, query],
+  );
+
+  const summary = useMemo(() => {
+    const counts = { yes: 0, partial: 0, no: 0, pending: 0 };
+    for (const guest of guests ?? []) counts[statusOf(guest)] += 1;
+    return counts;
+  }, [guests]);
+
+  const partyNames = (guest: AdminGuest) =>
+    (guests ?? [])
+      .filter((other) => guest.partyId && other.partyId === guest.partyId && other.slug !== guest.slug)
+      .map(displayName)
+      .join(', ');
+
+  const editingGuest =
+    editing?.kind === 'guest' && editing.mode === 'edit'
+      ? (guests ?? []).find((guest) => guest.slug === editing.slug) ?? null
+      : null;
+  const editingEvent =
+    editing?.kind === 'event' && editing.mode === 'edit'
+      ? (events ?? []).find((event) => event.slug === editing.slug) ?? null
+      : null;
+
+  // A guest's invitations show on the events table and vice versa, so refresh the other list too.
+  const afterGuestWrite = async <T,>(write: Promise<T>) => {
+    const out = await write;
+    await refreshEvents().catch(() => undefined);
+    reloadMyEvents();
+    return out;
+  };
+  const afterEventWrite = async <T,>(write: Promise<T>) => {
+    const out = await write;
+    await refreshGuests().catch(() => undefined);
+    reloadMyEvents();
+    return out;
+  };
+  const saveGuest = (input: GuestInput) =>
+    afterGuestWrite(editingGuest ? update(editingGuest.slug, input) : create(input));
+  const saveEvent = (input: EventInput) =>
+    afterEventWrite(editingEvent ? adminEvents.update(editingEvent.slug, input) : adminEvents.create(input));
+
+  return (
+    <Layout title="Admin" wide>
+      <section className="admin" aria-labelledby="admin-guests">
+        <h2 id="admin-guests">Guests</h2>
+        {guests && (
+          <p className="admin__summary">
+            {guests.length} guests · {summary.yes + summary.partial} attending
+            {summary.partial > 0 ? ` (${summary.partial} partly)` : ''} · {summary.no} not attending ·{' '}
+            {summary.pending} no response
+          </p>
+        )}
+
+        <div className="admin__toolbar">
+          <input
+            type="search"
+            className="admin-search"
+            placeholder="Search guests"
+            aria-label="Search guests by name"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            disabled={!guests}
+          />
+          <button
+            type="button"
+            className="admin__add"
+            onClick={() => setEditing({ kind: 'guest', mode: 'add' })}
+            disabled={!guests || !events}
+          >
+            <PlusIcon /> Add guest
+          </button>
+        </div>
+
+        {!guests && loading && <p className="admin__message">Loading guests…</p>}
+        {error && (
+          <div className="admin__message" role="alert">
+            <p>{error.message}</p>
+            <button type="button" onClick={reload}>
+              Try again
+            </button>
+          </div>
+        )}
+
+        {guests && (
+          <div className="admin-table__scroll">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th scope="col">Guest</th>
+                  <th scope="col">Party</th>
+                  <th scope="col">RSVP</th>
+                  <th scope="col">Mobile</th>
+                  <th scope="col">Dietary</th>
+                  <th scope="col">
+                    <span className="sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleGuests.map((guest) => (
+                  <tr key={guest.slug}>
+                    <td data-label="Guest">
+                      <span className="admin-table__name">{displayName(guest)}</span>
+                      {guest.isAdmin && <span className="admin-table__tag">admin</span>}
+                      <span className="admin-table__meta">
+                        {guest.events.length === 0
+                          ? 'No invitations'
+                          : `${guest.events.length} event${guest.events.length === 1 ? '' : 's'}`}
+                      </span>
+                    </td>
+                    <td data-label="Party">{partyNames(guest) || '—'}</td>
+                    <td data-label="RSVP">
+                      <span className={`admin-chip admin-chip--${statusOf(guest)}`}>
+                        {statusLabel({ events: guest.events, responses: guest.rsvp.responses })}
+                      </span>
+                    </td>
+                    <td data-label="Mobile">{guest.rsvp.phone ? formatPhone(guest.rsvp.phone) : '—'}</td>
+                    <td data-label="Dietary">{guest.rsvp.dietary || '—'}</td>
+                    <td className="admin-table__actions">
+                      <button
+                        type="button"
+                        className="admin-link"
+                        onClick={() => setEditing({ kind: 'guest', mode: 'edit', slug: guest.slug })}
+                        disabled={!events}
+                        aria-label={`Edit ${displayName(guest)}`}
+                      >
+                        Edit
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {guests && guests.length > 0 && visibleGuests.length === 0 && (
+          <p className="admin__message">
+            No guests match “{query.trim()}”.{' '}
+            <button type="button" className="admin-link" onClick={() => setQuery('')}>
+              Clear search
+            </button>
+          </p>
+        )}
+      </section>
+
+      <section className="admin" aria-labelledby="admin-events">
+        <h2 id="admin-events">Events</h2>
+        {events && (
+          <p className="admin__summary">
+            {events.length} event{events.length === 1 ? '' : 's'} · times in Newport time
+          </p>
+        )}
+        <div className="admin__toolbar">
+          <button
+            type="button"
+            className="admin__add"
+            onClick={() => setEditing({ kind: 'event', mode: 'add' })}
+            disabled={!events || !guests}
+          >
+            <PlusIcon /> Add event
+          </button>
+        </div>
+
+        {!events && adminEvents.loading && <p className="admin__message">Loading events…</p>}
+        {adminEvents.error && (
+          <div className="admin__message" role="alert">
+            <p>{adminEvents.error.message}</p>
+            <button type="button" onClick={adminEvents.reload}>
+              Try again
+            </button>
+          </div>
+        )}
+
+        {events && events.length === 0 && <p className="admin__message">No events yet.</p>}
+        {events && events.length > 0 && (
+          <div className="admin-table__scroll">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th scope="col">Event</th>
+                  <th scope="col">Location</th>
+                  <th scope="col">Invited</th>
+                  <th scope="col">RSVPs</th>
+                  <th scope="col">
+                    <span className="sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {events.map((event) => {
+                  const { yes, no } = eventAnswers(event);
+                  return (
+                    <tr key={event.slug}>
+                      <td data-label="Event">
+                        <span className="admin-table__name">{event.name}</span>
+                        <span className="admin-table__meta">{eventWhen(event)}</span>
+                      </td>
+                      <td data-label="Location">{event.location || '—'}</td>
+                      <td data-label="Invited">{event.invited.length}</td>
+                      <td data-label="RSVPs">
+                        {yes} attending · {no} not · {event.invited.length - yes - no} no answer
+                      </td>
+                      <td className="admin-table__actions">
+                        <button
+                          type="button"
+                          className="admin-link"
+                          onClick={() => setEditing({ kind: 'event', mode: 'edit', slug: event.slug })}
+                          disabled={!guests}
+                          aria-label={`Edit ${event.name}`}
+                        >
+                          Edit
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <Passwords />
+
+      {guests && events && editing?.kind === 'guest' && (editing.mode === 'add' || editingGuest) && (
+        <AdminGuestDialog
+          key={editing.mode === 'edit' ? editing.slug : 'new'}
+          guest={editingGuest}
+          guests={guests}
+          events={events}
+          onSave={saveGuest}
+          onDelete={() => (editingGuest ? afterGuestWrite(remove(editingGuest.slug)) : Promise.resolve())}
+          onClose={() => setEditing(null)}
+        />
+      )}
+
+      {guests && events && editing?.kind === 'event' && (editing.mode === 'add' || editingEvent) && (
+        <AdminEventDialog
+          key={editing.mode === 'edit' ? editing.slug : 'new-event'}
+          event={editingEvent}
+          guests={guests}
+          onSave={saveEvent}
+          onDelete={() =>
+            editingEvent ? afterEventWrite(adminEvents.remove(editingEvent.slug)) : Promise.resolve()
+          }
+          onClose={() => setEditing(null)}
+        />
+      )}
+    </Layout>
+  );
+}
+
+/** The shared guest password and the admin password (the only way to change them besides SQL). */
+function Passwords() {
   const { user, password, signIn } = useUser();
   const [guestPassword, setGuestPassword] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [draft, setDraft] = useState('');
-  const [guests, setGuests] = useState<AdminGuest[] | null>(null);
-  const [events, setEvents] = useState<AdminEvent[] | null>(null);
+  const [adminDraft, setAdminDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [adminDraft, setAdminDraft] = useState('');
   const [adminMessage, setAdminMessage] = useState<string | null>(null);
 
   const slug = user?.slug;
   useEffect(() => {
     if (!slug || !password) return;
-    const credentials = { slug, password };
     let cancelled = false;
-    Promise.all([fetchGuestPassword(credentials), fetchAdminGuests(credentials), fetchAdminEvents(credentials)]).then(
-      ([current, allGuests, allEvents]) => {
+    fetchGuestPassword({ slug, password }).then(
+      (current) => {
         if (cancelled) return;
         setGuestPassword(current.password);
         setDraft(current.password ?? '');
-        setGuests(allGuests);
-        setEvents(allEvents);
+        setLoaded(true);
       },
       (err: unknown) => {
-        if (!cancelled) setError(err instanceof ApiError ? err.message : 'Couldn’t load the admin data.');
+        if (!cancelled) setError(err instanceof ApiError ? err.message : 'Couldn’t load the guest password.');
       },
     );
     return () => {
@@ -47,7 +372,7 @@ export default function Admin() {
     };
   }, [slug, password]);
 
-  async function savePassword(e: FormEvent) {
+  async function saveGuest(e: FormEvent) {
     e.preventDefault();
     if (!slug || !password) return;
     const checked = validatePassword(draft);
@@ -86,58 +411,54 @@ export default function Admin() {
   }
 
   return (
-    <Layout title="Admin">
-      {error && <p role="alert">{error}</p>}
+    <section className="admin admin-passwords" aria-labelledby="admin-passwords">
+      <h2 id="admin-passwords">Passwords</h2>
+      {error && (
+        <p className="admin-form__error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="admin-passwords__grid">
+        <form className="admin-passwords__form" onSubmit={saveGuest}>
+          <h3 className="admin-form__heading">Guest password</h3>
+          {loaded && guestPassword === null && (
+            <p className="admin-form__note">Not set yet: only admins can sign in.</p>
+          )}
+          <label className="admin-field">
+            <span>Everyone signs in with</span>
+            <input value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" spellCheck={false} />
+          </label>
+          <button type="submit" disabled={!loaded || draft.trim() === (guestPassword ?? '')}>
+            Save
+          </button>
+          {message && (
+            <p className="admin-form__note" role="status">
+              {message}
+            </p>
+          )}
+        </form>
 
-      <h2>Guest password</h2>
-      {guestPassword === null && guests && <p>Not set yet: only admins can sign in.</p>}
-      <form onSubmit={savePassword}>
-        <label>
-          Everyone signs in with
-          <input value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" />
-        </label>
-        <button type="submit" disabled={draft.trim() === (guestPassword ?? '')}>
-          Save
-        </button>
-        {message && <span>{message}</span>}
-      </form>
-
-      <h2>Admin password</h2>
-      <form onSubmit={saveAdmin}>
-        <label>
-          New admin password
-          <input
-            type="password"
-            value={adminDraft}
-            onChange={(e) => setAdminDraft(e.target.value)}
-            autoComplete="new-password"
-          />
-        </label>
-        <button type="submit" disabled={adminDraft.trim() === ''}>
-          Save
-        </button>
-        {adminMessage && <span>{adminMessage}</span>}
-      </form>
-
-      <h2>Guests ({guests?.length ?? '…'})</h2>
-      <ul>
-        {guests?.map((guest) => (
-          <li key={guest.slug}>
-            {displayName(guest)}
-            {guest.isAdmin && ' (admin)'}: {statusLabel({ events: guest.events, responses: guest.rsvp.responses })}
-          </li>
-        ))}
-      </ul>
-
-      <h2>Events ({events?.length ?? '…'})</h2>
-      <ul>
-        {events?.map((event) => (
-          <li key={event.slug}>
-            {event.name}: {event.invited.length} invited,{' '}
-            {Object.values(event.responses).filter(Boolean).length} attending
-          </li>
-        ))}
-      </ul>
-    </Layout>
+        <form className="admin-passwords__form" onSubmit={saveAdmin}>
+          <h3 className="admin-form__heading">Admin password</h3>
+          <label className="admin-field">
+            <span>New admin password</span>
+            <input
+              type="password"
+              value={adminDraft}
+              onChange={(e) => setAdminDraft(e.target.value)}
+              autoComplete="new-password"
+            />
+          </label>
+          <button type="submit" disabled={adminDraft.trim() === ''}>
+            Save
+          </button>
+          {adminMessage && (
+            <p className="admin-form__note" role="status">
+              {adminMessage}
+            </p>
+          )}
+        </form>
+      </div>
+    </section>
   );
 }

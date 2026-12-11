@@ -1838,3 +1838,510 @@ html:has(.modal[open]) {
   color: var(--color-muted);
   border-top: 1px solid var(--color-border);
 }
+
+/*
+ * Admin: the guest and event tables (organized like ardenchew/wed's admin page), their add / edit
+ * dialogs, and the password forms. Phones get the tables as stacked cards, one per row, each cell
+ * labelled from its data-label.
+ */
+.page--wide {
+  max-width: 72rem;
+}
+
+.admin + .admin {
+  margin-top: 3rem;
+}
+
+.admin h2 {
+  margin-bottom: 0.25rem;
+}
+
+.admin__summary {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+  color: var(--color-muted);
+}
+
+.admin__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.admin__toolbar .admin-search {
+  flex: 1 1 14rem;
+  max-width: 22rem;
+}
+
+.admin .admin__add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding-left: 1rem;
+}
+
+.admin__message {
+  color: var(--color-muted);
+}
+
+.admin input.admin-search {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  width: 100%;
+  box-sizing: border-box;
+  border-color: var(--color-muted);
+}
+
+/* Text buttons: Edit, Clear search, Invite all… */
+button.admin-link {
+  margin: 0;
+  padding: 0.25rem 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--color-primary);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 0.2em;
+}
+
+button.admin-link:hover:not(:disabled) {
+  color: var(--color-secondary);
+  background: none;
+}
+
+.admin-table__scroll {
+  overflow-x: auto;
+  border-top: 2px solid var(--color-primary);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.admin-table th {
+  padding: 0.6rem 0.75rem;
+  font-family: var(--font-accent);
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: left;
+  color: var(--color-primary);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.admin-table td {
+  padding: 0.7rem 0.75rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.admin-table tbody tr:hover {
+  background: color-mix(in srgb, var(--color-secondary) 6%, transparent);
+}
+
+.admin-table__name {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.admin-table__tag {
+  margin-left: 0.5rem;
+  padding: 0 0.4rem;
+  font-family: var(--font-accent);
+  font-size: 0.95rem;
+  color: var(--color-accent);
+  border: 1px solid var(--color-accent);
+  border-radius: 2px;
+}
+
+.admin-table__meta {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.admin-table__actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* RSVP status chips */
+.admin-chip {
+  display: inline-block;
+  padding: 0.05rem 0.55rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: 999px;
+}
+
+.admin-chip--yes {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+
+.admin-chip--partial {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-secondary) 18%, var(--color-surface));
+  border-color: var(--color-secondary);
+}
+
+.admin-chip--no {
+  color: var(--color-muted);
+  background: var(--color-bg);
+  border-color: var(--color-border);
+}
+
+.admin-chip--pending {
+  color: var(--color-accent);
+  background: var(--color-surface);
+  border-color: var(--color-accent);
+  border-style: dashed;
+}
+
+/* Dialogs */
+.admin-dialog {
+  width: min(44rem, 100vw - 2rem);
+}
+
+.admin-dialog .modal__header h2 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1.6rem;
+}
+
+.admin-form__section {
+  padding: 0.75rem 0 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.admin-form__heading {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font-family: var(--font-accent);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.admin-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1rem;
+}
+
+.admin-form__row--three {
+  grid-template-columns: 1.4fr 1fr 1fr;
+}
+
+.admin-field {
+  margin-bottom: 0.75rem;
+}
+
+.admin-field > span {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.admin-field input,
+.admin-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.4rem;
+}
+
+.admin-field textarea {
+  display: block;
+  margin-top: 0.25rem;
+  padding: 0.4rem;
+  font: inherit;
+  color: inherit;
+  background: var(--color-surface);
+  border: 1px solid var(--color-muted);
+  border-radius: 2px;
+  resize: vertical;
+}
+
+.admin-form__note {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.admin-form__error {
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.75rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
+  border-left: 3px solid var(--color-accent);
+}
+
+.admin-checks {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.admin-checks__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0 1rem;
+  max-height: 14rem;
+  overflow-y: auto;
+  padding: 0.25rem 0.5rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.admin-checks__list--short {
+  max-height: none;
+}
+
+.admin-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.35rem 0;
+  cursor: pointer;
+}
+
+.admin-check input {
+  display: inline-block;
+  flex: none;
+  margin: 0.3rem 0 0;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-primary);
+}
+
+.admin-check__meta {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.admin-invite__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.admin-invite__tools .admin-search {
+  flex: 1 1 12rem;
+  max-width: 18rem;
+}
+
+.admin-image-preview {
+  max-width: 12rem;
+  border: 1px solid var(--color-border);
+}
+
+.admin-rsvp {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-rsvp li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px dotted var(--color-border);
+}
+
+.admin-rsvp__answer {
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.admin-rsvp__answer--true {
+  color: var(--color-primary);
+}
+
+.admin-rsvp__details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.admin-rsvp__details dt {
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.admin-rsvp__details dd {
+  margin: 0;
+}
+
+.admin-dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+}
+
+.admin-dialog__footer button {
+  margin: 0;
+}
+
+/* Secondary and destructive buttons: outlined, so the primary action stays the one fill. */
+button.admin-button {
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border-color: var(--color-primary);
+}
+
+button.admin-button:hover:not(:disabled) {
+  color: var(--color-on-primary);
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
+}
+
+button.admin-button--danger {
+  margin-right: auto;
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+button.admin-button--danger:hover:not(:disabled) {
+  color: var(--color-on-primary);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* Passwords */
+.admin-passwords__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.5rem 2.5rem;
+  padding-top: 0.5rem;
+  border-top: 2px solid var(--color-primary);
+}
+
+.admin-passwords__form {
+  padding-top: 0.75rem;
+}
+
+.admin-passwords__form .admin-field input {
+  max-width: 22rem;
+}
+
+@media (max-width: 40rem) {
+  .admin__toolbar .admin-search {
+    max-width: none;
+  }
+
+  /* Each row becomes a card: name first, then labelled fields, Edit at the top right. */
+  .admin-table__scroll {
+    overflow: visible;
+  }
+
+  .admin-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .admin-table,
+  .admin-table tbody,
+  .admin-table tr,
+  .admin-table td {
+    display: block;
+  }
+
+  .admin-table tr {
+    position: relative;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .admin-table td {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 0.75rem;
+    padding: 0.15rem 0;
+    border: none;
+  }
+
+  .admin-table td .admin-chip {
+    justify-self: start;
+  }
+
+  .admin-table td::before {
+    content: attr(data-label);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+
+  /* The first cell (name and when) reads as the card's heading. */
+  .admin-table td:first-child {
+    display: block;
+    padding-right: 4rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .admin-table td:first-child::before {
+    content: none;
+  }
+
+  .admin-table td.admin-table__actions {
+    position: absolute;
+    top: 0.6rem;
+    right: 0;
+    display: block;
+  }
+
+  .admin-table td.admin-table__actions::before {
+    content: none;
+  }
+
+  .admin-table td.admin-table__actions .admin-link {
+    padding: 0.5rem 0 0.5rem 0.75rem;
+  }
+
+  .admin-form__row,
+  .admin-form__row--three {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-dialog .modal__panel {
+    padding: 1rem;
+  }
+
+  .admin-dialog__footer {
+    justify-content: stretch;
+  }
+
+  .admin-dialog__footer button {
+    flex: 1 1 auto;
+  }
+
+  button.admin-button--danger {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
