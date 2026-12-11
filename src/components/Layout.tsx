@@ -5,18 +5,44 @@ import { useUser } from '../hooks/useUser';
 
 /** Within this many pixels of the top, the menu sits flat over the hero. */
 const TOP_SLACK = 8;
-/** Whether the guest has scrolled off the top, where the menu lifts into a floating card. */
-function useFloating(): boolean {
-  const [floating, setFloating] = useState(() => typeof window !== 'undefined' && window.scrollY > TOP_SLACK);
+/** The section whose arrival tucks the script name away: once it reaches the menu. */
+const TUCK_FROM = 'schedule';
+/** How far down the screen (px) the section's top must come, roughly the floating card's foot. */
+const TUCK_LINE = 120;
+
+interface Chrome {
+  /** The guest has scrolled off the top: the menu floats as a card. */
+  floating: boolean;
+  /** The guest has scrolled down to Schedule or beyond: the card tucks away its script name. */
+  tucked: boolean;
+}
+
+/** Follows the window's scrolling to decide how the menu presents itself. */
+function useScrollChrome(): Chrome {
+  const [chrome, setChrome] = useState<Chrome>(() => ({
+    floating: typeof window !== 'undefined' && window.scrollY > TOP_SLACK,
+    tucked: false,
+  }));
 
   useEffect(() => {
-    // Scroll events come at most once a frame, and React skips the update when nothing changed.
-    const onScroll = () => setFloating(window.scrollY > TOP_SLACK);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    // Scroll events come at most once a frame, and the state only changes at the two thresholds.
+    const update = () => {
+      const floating = window.scrollY > TOP_SLACK;
+      const mark = document.getElementById(TUCK_FROM);
+      const tucked = floating && mark !== null && mark.getBoundingClientRect().top <= TUCK_LINE;
+      setChrome((prev) => (prev.floating === floating && prev.tucked === tucked ? prev : { floating, tucked }));
+    };
+    const first = window.setTimeout(update, 0);
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.clearTimeout(first);
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
   }, []);
 
-  return floating;
+  return chrome;
 }
 
 /** A fine scroll that trails off one side of the script name; CSS mirrors it for the other side. */
@@ -63,8 +89,8 @@ function SignOutIcon({ className }: { className: string }) {
  * The menu is a card centred on the page: "The Fishers" in script over a row of tabs, with a
  * small sign-out icon at its right. At the very top of the one page it lies flat over the hero,
  * just the tabs with no card, name or icon (the hero has the couple's names). Once the guest
- * scrolls it lifts into a floating card with the script name, which stays for as long as it
- * floats. A brass rule with a tennis ball slides under the active tab.
+ * scrolls it lifts into a floating card with the script name, which stays over the hero and
+ * tucks away once Schedule reaches the menu (and comes back above it). A brass rule with a tennis ball slides under the active tab.
  *
  * On phones it is the script name and a "Menu" button that drops a panel of links, ending in
  * "Sign out" spelled out; the panel closes on any navigation, Esc or a tap outside.
@@ -76,13 +102,14 @@ export function Layout({ title, wide, children }: { title?: string; wide?: boole
   const toggleRef = useRef<HTMLButtonElement>(null);
   const linksRef = useRef<HTMLDivElement>(null);
   const inkRef = useRef<HTMLSpanElement>(null);
-  const scrolled = useFloating();
+  const scrolled = useScrollChrome();
   // The panel belongs to the location it was opened on, so any navigation (a link, or the URL
   // following the guest's scrolling) closes it without an effect.
   const [openAt, setOpenAt] = useState<string | null>(null);
   const open = openAt === location.key;
   // A page with its own title has no hero to sit over, so its menu always floats.
-  const floating = scrolled || open || Boolean(title);
+  const floating = scrolled.floating || open || Boolean(title);
+  const tucked = scrolled.tucked && !open;
 
   useEffect(() => {
     if (!open) return;
@@ -136,7 +163,7 @@ export function Layout({ title, wide, children }: { title?: string; wide?: boole
     };
   }, [location.pathname, isAdmin]);
 
-  const navClass = ['nav', floating && 'nav--floating', open && 'nav--open']
+  const navClass = ['nav', floating && 'nav--floating', tucked && 'nav--tucked', open && 'nav--open']
     .filter(Boolean)
     .join(' ');
 
