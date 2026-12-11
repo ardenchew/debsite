@@ -1799,7 +1799,9 @@ html.signin-page body {
   --stripe-soft: 2px;
   --stripe-tint: color-mix(in srgb, var(--color-court) 7%, var(--color-bg));
   background-color: var(--color-bg);
-  background-image: repeating-linear-gradient(
+  /* One light band and one green band, tiled down the section. Tiling (rather than a repeating
+     gradient across the whole box) keeps the bands seamless when the parallax shifts them. */
+  background-image: linear-gradient(
     to bottom,
     var(--color-bg) 0,
     var(--color-bg) calc(var(--stripe) - var(--stripe-soft)),
@@ -1807,6 +1809,10 @@ html.signin-page body {
     var(--stripe-tint) calc(2 * var(--stripe) - var(--stripe-soft)),
     var(--color-bg) calc(2 * var(--stripe))
   );
+  background-size: 100% calc(2 * var(--stripe));
+  /* Parallax: ScheduleSection sets --stripe-shift as the page scrolls, so the stripes drift up
+     slower than the bracket in front of them. Without it (or with reduced motion) they sit still. */
+  background-position: 0 var(--stripe-shift, 0px);
 }
 
 .schedule__inner {

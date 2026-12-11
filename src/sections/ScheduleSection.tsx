@@ -1,10 +1,48 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { AttireModal } from '../components/AttireModal';
 import { WEDDING_DATE } from '../config/wedding';
 import { EVENT_TIME_ZONE, toVenueTime } from '../events/shared';
 import { useEvents } from '../hooks/useEvents';
 import type { Event } from '../types';
 import { cloudinarySrcSet, cloudinaryUrl, isCloudinaryId } from '../utils/cloudinary';
+import { prefersReducedMotion } from '../utils/motion';
+
+/** How fast the stripes scroll, as a share of the page's speed: 0.6 = 60%, so they lag behind. */
+const STRIPE_RATE = 0.6;
+
+/**
+ * Parallax for the section's court stripes: while the section is on screen, sets `--stripe-shift`
+ * so its background moves at `STRIPE_RATE` of the scroll speed while its content moves at full
+ * speed. Does nothing for guests who ask for reduced motion.
+ */
+function useStripeParallax() {
+  const sectionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || prefersReducedMotion()) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const { top, bottom } = section.getBoundingClientRect();
+      if (bottom < 0 || top > window.innerHeight) return;
+      // As the section rises by d, its content rises d and the stripes only STRIPE_RATE * d, so
+      // within the section they slide down by (1 - STRIPE_RATE) * d.
+      section.style.setProperty('--stripe-shift', `${(-top * (1 - STRIPE_RATE)).toFixed(1)}px`);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+  return sectionRef;
+}
 
 const dayFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: EVENT_TIME_ZONE,
@@ -175,7 +213,8 @@ function useBranches(days: Day[], focused: string | undefined) {
  * "Matchday 2", …, numbered from the guest's own events), its events are match slots, and thin
  * branches join each day to the next. Choosing a day (its header, or anywhere in its column)
  * brings its events forward with their details and dims the rest; the branches into and out of it
- * light up. On phones the columns stack, joined by a rail down the left.
+ * light up. On phones the columns stack, joined by a rail down the left. Behind it all, the court
+ * stripes scroll slower than the page.
  */
 export function ScheduleSection() {
   const { events, loading, loadError, reload } = useEvents();
@@ -187,6 +226,7 @@ export function ScheduleSection() {
   const { bracketRef, branches } = useBranches(days, focused);
   const headers = useRef<(HTMLButtonElement | null)[]>([]);
   const [attireFor, setAttireFor] = useState<Event & { attire: string }>();
+  const sectionRef = useStripeParallax();
 
   const onHeaderKey = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const next = {
@@ -204,7 +244,7 @@ export function ScheduleSection() {
   };
 
   return (
-    <section id="schedule" className="section schedule" aria-labelledby="schedule-title">
+    <section ref={sectionRef} id="schedule" className="section schedule" aria-labelledby="schedule-title">
       <div className="schedule__inner">
         <header className="schedule__head">
           <h2 id="schedule-title">Schedule</h2>
