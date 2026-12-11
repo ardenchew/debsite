@@ -29,6 +29,11 @@ Harbor navy on sailcloth, hydrangea blue, a brass cleat.
 | accent     | `#84622A` | 4.95 on bg            |
 | border     | `#D6D0C2` | decorative            |
 | on-primary | `#FFFFFF` | 13.43 on primary, 5.72 on secondary |
+| court      | `#3D6A40` | tint only: the Schedule's 4% stripes |
+
+`court` is grass-court green, used only as a faint tint (the Schedule section's mown stripes,
+4% over `bg`), never for text. On that tint the text colors stay AA: text 13.38, muted 5.88,
+primary 11.33, secondary 4.82, accent 4.71.
 
 Fonts: **Playfair Display** (display, 500/600, italic 500), **Source Sans 3** (body, 400/600,
 italic 400), **Cormorant SC** (small-caps accent, 500), **Pinyon Script**

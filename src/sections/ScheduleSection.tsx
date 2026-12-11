@@ -13,6 +13,29 @@ const dayFormat = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
 });
 
+const monthDayFormat = new Intl.DateTimeFormat('en-US', { timeZone: EVENT_TIME_ZONE, month: 'long', day: 'numeric' });
+const dayOfMonthFormat = new Intl.DateTimeFormat('en-US', { timeZone: EVENT_TIME_ZONE, day: 'numeric' });
+const yearFormat = new Intl.DateTimeFormat('en-US', { timeZone: EVENT_TIME_ZONE, year: 'numeric' });
+
+/** "October 8 – 10, 2027", "September 30 – October 2, 2027", or "October 9, 2027" for one day. */
+function weekendRange(first: Date, last: Date): string {
+  const [a, b] = [toVenueTime(first).date, toVenueTime(last).date];
+  const year = yearFormat.format(last);
+  if (a === b) return `${monthDayFormat.format(first)}, ${year}`;
+  const end = a.slice(0, 7) === b.slice(0, 7) ? dayOfMonthFormat.format(last) : monthDayFormat.format(last);
+  return `${monthDayFormat.format(first)} – ${end}, ${year}`;
+}
+
+/** A tennis ball, the same mark as the menu's active-tab marker. */
+function TennisBall() {
+  return (
+    <svg className="schedule__flourish-ball" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
+      <circle cx="5" cy="5" r="4.5" fill="currentColor" />
+      <path className="schedule__ball-seam" fill="none" strokeWidth="0.8" d="M2 1.9 Q4.4 5 2 8.1 M8 1.9 Q5.6 5 8 8.1" />
+    </svg>
+  );
+}
+
 const timeFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: EVENT_TIME_ZONE,
   hour: 'numeric',
@@ -195,6 +218,14 @@ export function ScheduleSection() {
       <div className="schedule__inner">
         <header className="schedule__head">
           <h2 id="schedule-title">Schedule</h2>
+          <div className="schedule__flourish" aria-hidden="true">
+            <TennisBall />
+          </div>
+          {days.length > 0 && (
+            <p className="schedule__dates">
+              {weekendRange(days[0].events[0].start_time, days[days.length - 1].events[0].start_time)}
+            </p>
+          )}
         </header>
         {loading && !events && <p className="schedule__status">Loading…</p>}
         {loadError && (
