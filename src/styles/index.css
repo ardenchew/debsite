@@ -1074,14 +1074,32 @@ html:has(.modal[open]) {
   }
 }
 
-/* After a successful sign-in the whole page fades out to the page color, then Home opens (as
-   EXIT_TO_HOME_MS in SignIn.tsx). */
-.signin {
-  transition: opacity 400ms ease;
+/* After a successful sign-in the card and the wash over the sky fade away, leaving the painting
+   (as EXIT_TO_HOME_MS in SignIn.tsx). Then Home opens beneath a copy of the painting, which fades
+   to reveal it: one dissolve from the watercolor into Home. */
+.signin--exit .signin__frame {
+  opacity: 0;
+  transform: translateY(-0.5rem);
+  transition-duration: 350ms;
 }
 
-.signin--exit {
+.signin--exit .signin__scrim {
   opacity: 0;
+  transition-duration: 350ms;
+}
+
+.signin-handoff {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  animation: signin-handoff 700ms ease-in-out both;
+}
+
+@keyframes signin-handoff {
+  to {
+    opacity: 0;
+  }
 }
 
 /* Short screens: a more compact card, so it stays in the sky. */
@@ -1111,7 +1129,6 @@ html:has(.modal[open]) {
     animation: none;
   }
 
-  .signin,
   .signin__frame,
   .signin__scrim,
   .signin__step {

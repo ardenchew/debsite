@@ -8,8 +8,26 @@ import type { GuestName } from '../guests/shared';
 import { useUser } from '../hooks/useUser';
 import { resolveAsset } from '../utils/asset';
 
-/** How long the sign-in page fades out after a successful sign-in before Home opens. */
-const EXIT_TO_HOME_MS = 420;
+/** How long the card fades out after a successful sign-in before Home opens beneath the painting. */
+const EXIT_TO_HOME_MS = 360;
+
+/**
+ * Leaves a copy of the painting over the page as Home opens, fading away to reveal it (see
+ * .signin-handoff), so the watercolor dissolves straight into Home with no blank page between.
+ * It lives on <body> because this page unmounts as Home mounts, and removes itself.
+ */
+function handOffPainting(root: HTMLElement) {
+  const overlay = document.createElement('div');
+  overlay.className = 'signin-handoff';
+  overlay.setAttribute('aria-hidden', 'true');
+  const sky = root.style.getPropertyValue('--signin-sky');
+  if (sky) overlay.style.setProperty('--signin-sky', sky);
+  root.querySelectorAll('.signin__backdrop, .signin__painting').forEach((layer) => overlay.append(layer.cloneNode(true)));
+  document.body.append(overlay);
+  const remove = () => overlay.remove();
+  overlay.addEventListener('animationend', remove, { once: true });
+  window.setTimeout(remove, 2000);
+}
 
 /** The venue watercolor, in `public/img/`, at two widths (AVIF with a JPG fallback). */
 const WATERCOLOR = (width: number, ext: 'avif' | 'jpg') => resolveAsset(`img/signin-watercolor-${width}.${ext}`);
@@ -104,10 +122,11 @@ export default function SignIn() {
   }, [revealPassword]);
   useEffect(() => {
     if (!exiting) return;
-    const timer = window.setTimeout(
-      () => navigate(HOME_PATH, { replace: true }),
-      prefersReducedMotion() ? 0 : EXIT_TO_HOME_MS,
-    );
+    const reduced = prefersReducedMotion();
+    const timer = window.setTimeout(() => {
+      if (!reduced && rootRef.current) handOffPainting(rootRef.current);
+      navigate(HOME_PATH, { replace: true });
+    }, reduced ? 0 : EXIT_TO_HOME_MS);
     return () => window.clearTimeout(timer);
   }, [exiting, navigate]);
 
