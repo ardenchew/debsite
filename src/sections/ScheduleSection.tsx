@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { AttireModal } from '../components/AttireModal';
 import { WEDDING_DATE } from '../config/wedding';
 import { EVENT_TIME_ZONE, toVenueTime } from '../events/shared';
 import { useEvents } from '../hooks/useEvents';
@@ -56,6 +57,23 @@ function timeRange(start: Date, end?: Date): string {
 /** A blank location, or a placeholder such as "TBD", means it hasn't been decided yet. */
 const locationToCome = (location: string) =>
   /^\s*(tbd|tba|to be (determined|announced|confirmed))?\.?\s*$/i.test(location);
+
+/**
+ * Where the location links: the event's own map link, or else a map search for the location.
+ */
+function locationHref(event: Event): string {
+  if (event.map_link) return event.map_link;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location)}`;
+}
+
+/** A small "opens in a new tab" mark: a box with an arrow leaving it. */
+function NewTabIcon() {
+  return (
+    <svg className="bracket__newtab" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+      <path d="M6.5 3.5h-3v9h9v-3M9 2.5h4.5V7M13.5 2.5 7.5 8.5" />
+    </svg>
+  );
+}
 
 /**
  * Which day opens focused: the first that is today or later (so Matchday 1 before the weekend),
@@ -155,6 +173,7 @@ export function ScheduleSection() {
   const weddingDay = toVenueTime(WEDDING_DATE).date;
   const { bracketRef, branches } = useBranches(days, focused);
   const headers = useRef<(HTMLButtonElement | null)[]>([]);
+  const [attireFor, setAttireFor] = useState<Event & { attire: string }>();
 
   const onHeaderKey = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const next = {
@@ -175,9 +194,7 @@ export function ScheduleSection() {
     <section id="schedule" className="section schedule" aria-labelledby="schedule-title">
       <div className="schedule__inner">
         <header className="schedule__head">
-          <p className="schedule__eyebrow">Order of Play</p>
           <h2 id="schedule-title">Schedule</h2>
-          {days.length > 1 && <p className="schedule__hint">Choose a matchday to see its details.</p>}
         </header>
         {loading && !events && <p className="schedule__status">Loading…</p>}
         {loadError && (
@@ -270,33 +287,38 @@ export function ScheduleSection() {
                                 />
                               )}
                               <dl className="bracket__facts">
-                                <dt>Where</dt>
+                                <dt>Location</dt>
                                 <dd>
                                   {locationToCome(event.location) ? (
                                     <span className="bracket__tbd">Location to come</span>
                                   ) : (
-                                    event.location
-                                  )}
-                                  {event.map_link && (
-                                    <>
-                                      {' '}
-                                      <a
-                                        href={event.map_link}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="bracket__map"
-                                      >
-                                        Map<span className="sr-only"> for {event.name}</span>
-                                      </a>
-                                    </>
+                                    <a
+                                      href={locationHref(event)}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="bracket__location"
+                                    >
+                                      {event.location}
+                                      <NewTabIcon />
+                                      <span className="sr-only"> (map, opens in a new tab)</span>
+                                    </a>
                                   )}
                                 </dd>
-                                {event.attire && (
-                                  <>
-                                    <dt>Attire</dt>
-                                    <dd>{event.attire}</dd>
-                                  </>
-                                )}
+                                <dt>Attire</dt>
+                                <dd>
+                                  {event.attire ? (
+                                    <button
+                                      type="button"
+                                      className="bracket__attire"
+                                      aria-haspopup="dialog"
+                                      onClick={() => event.attire && setAttireFor({ ...event, attire: event.attire })}
+                                    >
+                                      {event.attire}
+                                    </button>
+                                  ) : (
+                                    <span className="bracket__tbd">To come</span>
+                                  )}
+                                </dd>
                               </dl>
                               {event.description && <p className="bracket__description">{event.description}</p>}
                             </div>
@@ -311,6 +333,7 @@ export function ScheduleSection() {
           </div>
         )}
       </div>
+      {attireFor && <AttireModal event={attireFor} onClose={() => setAttireFor(undefined)} />}
     </section>
   );
 }

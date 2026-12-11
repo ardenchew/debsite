@@ -29,15 +29,15 @@ VALUES
    '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
   ('ceremony', 'Ceremony', '2027-10-09T21:00:00.000Z', NULL,
    'International Tennis Hall of Fame, Newport, RI',
-   'Local test description: the ceremony on the grass courts.', NULL, NULL,
+   'Local test description: the ceremony on the grass courts.', 'Black Tie Optional', NULL,
    'https://www.google.com/maps/search/?api=1&query=International+Tennis+Hall+of+Fame+Newport+RI',
    '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
   ('reception', 'Reception', '2027-10-09T21:30:00.000Z', '2027-10-10T03:00:00.000Z',
    'International Tennis Hall of Fame',
-   'Local test description: dinner and dancing.', NULL, NULL, NULL,
+   'Local test description: dinner and dancing.', 'Black Tie Optional', NULL, NULL,
    '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
   ('goodbye_brunch', 'Goodbye Brunch', '2027-10-10T14:00:00.000Z', NULL, 'TBD',
-   '', NULL, NULL, NULL,
+   '', 'Casual', NULL, NULL,
    '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z');
 
 -- Everyone is invited to all four, except Bernice: only the ceremony and reception, so the

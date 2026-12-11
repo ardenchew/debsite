@@ -1275,19 +1275,6 @@ html:has(.modal[open]) {
   text-align: center;
 }
 
-.schedule__eyebrow {
-  margin: 0 0 0.2rem;
-  font-family: var(--font-accent);
-  font-size: 1.1rem;
-  letter-spacing: 0.2em;
-  color: var(--color-accent);
-}
-
-.schedule__head h2 {
-  margin-bottom: 0.3em;
-}
-
-.schedule__hint,
 .schedule__status {
   margin: 0;
   color: var(--color-muted);
@@ -1558,12 +1545,47 @@ html:has(.modal[open]) {
   color: var(--color-muted);
 }
 
-.bracket__map {
-  margin-left: 0.25rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+/* The location opens its map in a new tab, marked by a small arrow-out-of-a-box. */
+.bracket__location {
+  color: var(--color-text);
+  text-decoration-color: var(--color-accent);
+}
+
+.bracket__location:hover {
+  color: var(--color-secondary);
+}
+
+.bracket__newtab {
+  display: inline-block;
+  margin-left: 0.3em;
+  vertical-align: -0.05em;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The attire opens its pop-up: plain text with a dotted underline, not a filled button. */
+.bracket__attire {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  text-decoration: underline dotted var(--color-accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25em;
+  color: var(--color-text);
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+
+.bracket__attire:hover {
+  color: var(--color-secondary);
+  background: none;
 }
 
 .bracket__description {
@@ -1665,4 +1687,38 @@ html:has(.modal[open]) {
   .bracket__branch--lit {
     animation: none;
   }
+}
+
+/* The attire pop-up: a small modal with the dress code and what it means. */
+.modal--small {
+  width: min(26rem, 100vw - 2rem);
+}
+
+.attire__event {
+  margin: 0;
+  font-family: var(--font-accent);
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+  color: var(--color-accent);
+}
+
+.attire__code {
+  margin: 0.1rem 0 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.2;
+  color: var(--color-primary);
+}
+
+.attire__guidance {
+  margin: 0 0 0.75rem;
+}
+
+.attire__note {
+  margin: 0;
+  padding-top: 0.65rem;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--color-muted);
+  border-top: 1px solid var(--color-border);
 }
