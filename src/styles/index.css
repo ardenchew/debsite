@@ -37,6 +37,10 @@
   --font-accent: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif; /* small caps flourish */
   --font-script: 'Pinyon Script', 'Snell Roundhand', cursive; /* invitation script, display sizes only */
 
+  /* Grass-court green, only as a faint tint (the Schedule's mown stripes), never for text. At 7%
+     over --color-bg every text color above still passes AA. */
+  --color-court: #3d6a40;
+
   --nav-h: 3.5rem; /* the room the signed-in menu holds at the top of the page */
   --nav-float-h: 6rem; /* the floating menu card, script name and tabs */
 
@@ -1033,11 +1037,11 @@ fieldset {
   color: var(--color-on-dark);
 }
 
+/* The signature matches the closing line: the display italic, at the letter's size. */
 .welcome__letter .welcome__signature {
   margin: 0;
-  font-family: var(--font-script);
-  font-size: clamp(2.6rem, 5vw, 3.4rem);
-  line-height: 1.15;
+  font-family: var(--font-display);
+  font-style: italic;
   color: var(--color-on-dark);
 }
 
@@ -2029,14 +2033,91 @@ html.signin-page body {
  * join each day to the next. The focused day is wider, with its slots' details open; the others
  * recede. On phones the columns stack, joined by a rail down the left.
  */
+/*
+ * The section's background: a grass court seen from above, wide mown bands alternating between
+ * sailcloth and a 7% court-green tint, edges just softened so the bands read as mowing lines. 7% is
+ * the most the brass and blue small text can sit on and still pass AA (4.5:1).
+ */
+.schedule {
+  --stripe: 6rem;
+  --stripe-soft: 2px;
+  --stripe-tint: color-mix(in srgb, var(--color-court) 7%, var(--color-bg));
+  background-color: var(--color-bg);
+  /* One light band and one green band, tiled down the section. Tiling (rather than a repeating
+     gradient across the whole box) keeps the bands seamless when the parallax shifts them. */
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-bg) 0,
+    var(--color-bg) calc(var(--stripe) - var(--stripe-soft)),
+    var(--stripe-tint) var(--stripe),
+    var(--stripe-tint) calc(2 * var(--stripe) - var(--stripe-soft)),
+    var(--color-bg) calc(2 * var(--stripe))
+  );
+  background-size: 100% calc(2 * var(--stripe));
+  /* Parallax: ScheduleSection sets --stripe-shift as the page scrolls, so the stripes drift up
+     slower than the bracket in front of them. Without it (or with reduced motion) they sit still. */
+  background-position: 0 var(--stripe-shift, 0px);
+}
+
 .schedule__inner {
   max-width: 76rem;
   margin: 0 auto;
 }
 
+/* The title: "Schedule" in the display face, a fine brass rule with a small diamond at its centre,
+   and the weekend's dates in small caps. */
 .schedule__head {
   margin-bottom: clamp(2rem, 5vh, 3rem);
   text-align: center;
+}
+
+.schedule__head h2 {
+  margin: 0;
+  font-size: clamp(2.25rem, 5vw, 2.75rem);
+  letter-spacing: 0.01em;
+}
+
+.schedule__flourish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0.6rem auto 0.55rem;
+  color: var(--color-accent);
+}
+
+.schedule__flourish::before,
+.schedule__flourish::after {
+  content: '';
+  width: clamp(3.5rem, 12vw, 6.5rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+
+.schedule__flourish::after {
+  background: linear-gradient(90deg, currentColor, transparent);
+}
+
+.schedule__diamond {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.schedule__dates {
+  margin: 0;
+  font-family: var(--font-accent);
+  font-size: 1.15rem;
+  letter-spacing: 0.16em;
+  color: var(--color-accent);
+}
+
+@media (max-width: 44rem) {
+  .schedule {
+    --stripe: 4.5rem;
+  }
 }
 
 .schedule__status {
