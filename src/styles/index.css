@@ -170,7 +170,7 @@ fieldset {
  * - flat (at the very top of the one page): just the tabs over the hero, no card, no name;
  * - .nav--floating: the card lifts off the top edge, with its script name, a fine double rule and
  *   a soft shadow, translucent over whatever section it floats above;
- * - .nav--tucked (from Schedule down): the name folds away, leaving the tabs.
+ * - .nav--tucked (past the hero's photo): the name folds away, leaving the tabs.
  * Phones: nothing at the very top; floating, the script name with a chevron beneath it that drops
  * a panel in the same card style.
  *
