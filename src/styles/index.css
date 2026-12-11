@@ -574,6 +574,15 @@ fieldset {
     visibility: visible;
   }
 
+  /* The whole floating card opens the panel (Layout's onCardClick). */
+  .nav--floating {
+    cursor: pointer;
+  }
+
+  .nav__menu {
+    cursor: auto;
+  }
+
   .nav .nav__toggle:hover {
     color: var(--color-accent);
   }

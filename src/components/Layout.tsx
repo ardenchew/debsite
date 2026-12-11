@@ -1,10 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { ADMIN_PATH, HOME_PATH, NAV_ITEMS } from '../config/nav';
 import { useUser } from '../hooks/useUser';
 
 /** Within this many pixels of the top, the menu sits flat over the hero. */
 const TOP_SLACK = 8;
+/** The phone layout's media query: keep in step with the nav's phone breakpoint in index.css. */
+const PHONE_QUERY = '(max-width: 44rem)';
+
 /** The section whose arrival tucks the script name away: once it reaches the menu. */
 const TUCK_FROM = 'schedule';
 /** How far down the screen (px) the section's top must come, roughly the floating card's foot. */
@@ -90,10 +93,12 @@ function SignOutIcon({ className }: { className: string }) {
  * small sign-out icon at its right. At the very top of the one page it lies flat over the hero,
  * just the tabs with no card, name or icon (the hero has the couple's names). Once the guest
  * scrolls it lifts into a floating card with the script name, which stays over the hero and
- * tucks away once Schedule reaches the menu (and comes back above it). A brass rule with a tennis ball slides under the active tab.
+ * tucks away once Schedule reaches the menu (and comes back above it). A brass rule with a
+ * tennis ball slides under the active tab.
  *
  * On phones nothing shows at the very top. The floating card carries the script name with a small
- * chevron beneath it that drops a panel of links, ending in "Sign out" spelled out; the panel closes on any navigation, Esc or a tap outside.
+ * chevron beneath it; a tap anywhere on the card drops a panel of links, ending in "Sign out"
+ * spelled out. The panel closes on any navigation, Esc or a tap outside.
  */
 export function Layout({ title, wide, children }: { title?: string; wide?: boolean; children: ReactNode }) {
   const { user, signOut } = useUser();
@@ -163,6 +168,16 @@ export function Layout({ title, wide, children }: { title?: string; wide?: boole
     };
   }, [location.pathname, isAdmin]);
 
+  // On phones the whole floating card, the script name included, opens and closes the panel; the
+  // chevron is its keyboard and screen-reader control. Wide screens keep the name as a link home.
+  // It listens in the capture phase so it can cancel the name's link before the router follows it.
+  const onCardClick = (e: MouseEvent<HTMLElement>) => {
+    if (!floating || !window.matchMedia(PHONE_QUERY).matches) return;
+    if ((e.target as Element).closest('.nav__menu')) return;
+    e.preventDefault();
+    setOpenAt(open ? null : location.key);
+  };
+
   const navClass = ['nav', floating && 'nav--floating', tucked && 'nav--tucked', open && 'nav--open']
     .filter(Boolean)
     .join(' ');
@@ -170,7 +185,7 @@ export function Layout({ title, wide, children }: { title?: string; wide?: boole
   return (
     <>
       <header className={title ? 'masthead masthead--page' : 'masthead'}>
-        <nav ref={navRef} className={navClass} aria-label="Main">
+        <nav ref={navRef} className={navClass} aria-label="Main" onClickCapture={onCardClick}>
           <span className="nav__frame" aria-hidden="true" />
           <div className="nav__brand-row">
             <Link to={HOME_PATH} className="nav__brand" tabIndex={floating ? undefined : -1}>
@@ -187,7 +202,6 @@ export function Layout({ title, wide, children }: { title?: string; wide?: boole
             aria-controls="nav-menu"
             aria-label={open ? 'Close menu' : 'Menu'}
             tabIndex={floating ? undefined : -1}
-            onClick={() => setOpenAt(open ? null : location.key)}
           >
             <svg className="nav__chevron" viewBox="0 0 24 12" width="24" height="12" aria-hidden="true">
               <path d="M4 3 L12 9 L20 3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
