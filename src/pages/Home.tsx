@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 import { Layout } from '../components/Layout';
 import { RsvpModal } from '../components/RsvpModal';
 import { HOME_PATH, RSVP_PATH, SECTIONS, sectionForPath, type ScrollNavState, type Section } from '../config/nav';
@@ -142,10 +142,6 @@ export default function Home() {
       <Hero />
       <ScheduleSection />
       <GiftsSection />
-      {/* RSVP, floating over the page wherever the guest is. */}
-      <Link to={RSVP_PATH} className="rsvp-fab">
-        RSVP
-      </Link>
       {rsvpOpen && <RsvpModal onClose={closeRsvp} />}
     </Layout>
   );

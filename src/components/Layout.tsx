@@ -71,19 +71,32 @@ function TennisBall({ className }: { className: string }) {
   );
 }
 
+/** A door ajar with an arrow leaving it, in the same fine line as the menu's ornaments. */
+function SignOutIcon({ className }: { className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M11.5 3.5 H5.5 Q4 3.5 4 5 V15 Q4 16.5 5.5 16.5 H11.5" />
+        <path d="M8.5 10 H17" />
+        <path d="M14 7 L17 10 L14 13" />
+      </g>
+    </svg>
+  );
+}
+
 /**
  * The signed-in frame: the menu, then the page. The one scrolling page passes no title (its
  * sections bring their own headings); a separate page such as Admin passes one, plus `wide` when
  * it needs room for tables.
  *
- * The menu is a card centred on the page: "The Fishers" in script over a row of tabs, with
- * "Sign out" at its right. At the very top of the one page it lies flat over the hero, just the
- * tabs with no card (the hero has the couple's names). Once the guest scrolls it lifts into a
+ * The menu is a card centred on the page: "The Fishers" in script over a row of tabs, with a
+ * small sign-out icon at its right. At the very top of the one page it lies flat over the hero,
+ * just the tabs with no card, name or icon (the hero has the couple's names). Once the guest scrolls it lifts into a
  * floating card with the script name; scrolling on down tucks the name away, and scrolling back
  * up brings it back. A brass rule with a tennis ball slides under the active tab.
  *
- * On phones it is the script name and a "Menu" button that drops a panel of links; the panel
- * closes on any navigation, Esc or a tap outside.
+ * On phones it is the script name and a "Menu" button that drops a panel of links, ending in
+ * "Sign out" spelled out; the panel closes on any navigation, Esc or a tap outside.
  */
 export function Layout({ title, wide, children }: { title?: string; wide?: boolean; children: ReactNode }) {
   const { user, signOut } = useUser();
@@ -193,8 +206,9 @@ export function Layout({ title, wide, children }: { title?: string; wide?: boole
               </span>
             </div>
             <span className="nav__panel-rule" aria-hidden="true" />
-            <button type="button" className="nav__signout" onClick={signOut}>
-              Sign out
+            <button type="button" className="nav__signout" title="Sign out" onClick={signOut}>
+              <SignOutIcon className="nav__signout-icon" />
+              <span className="nav__signout-label">Sign out</span>
             </button>
           </div>
         </nav>

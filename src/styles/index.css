@@ -143,7 +143,7 @@ fieldset {
 
 /*
  * Signed-in menu (the one scrolling page and Admin). A card centred on the page: "The Fishers" in
- * script over a row of tabs, "Sign out" at its right, laid out on a grid whose two side columns
+ * script over a row of tabs, a small sign-out icon at its right, laid out on a grid whose two side columns
  * are equal, so the tabs sit on the page's centre line whatever is beside them.
  *
  * States, set by Layout as the guest scrolls:
@@ -446,10 +446,48 @@ fieldset {
   background: none;
 }
 
+/* Wide screens: a small sign-out icon at the card's right, there only while the card floats. Its
+   label stays for screen readers (and spelled out in the phone panel); the title gives a tooltip. */
 .nav .nav__signout {
   grid-column: 3;
   grid-row: 2;
   justify-self: end;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border-radius: 50%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s,
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.nav--floating .nav__signout {
+  opacity: 1;
+  visibility: visible;
+}
+
+.nav .nav__signout:hover {
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+
+.nav__signout-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.nav__signout-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Only on phones. */
@@ -458,7 +496,7 @@ fieldset {
   display: none;
 }
 
-/* Phones and narrow windows (below 44rem the tabs, with Admin, no longer clear "Sign out"). */
+/* Phones and narrow windows (below 44rem the tabs, with Admin, no longer clear the sign-out icon). */
 @media (max-width: 44rem) {
   .masthead {
     --nav-gap: 0.5rem;
@@ -585,7 +623,29 @@ fieldset {
   }
 
   .nav .nav__signout {
+    width: auto;
+    height: auto;
     min-height: 2.75rem;
+    padding: 0 0.5rem;
+    border-radius: 0;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .nav .nav__signout:hover {
+    background: none;
+  }
+
+  .nav__signout-icon {
+    display: none;
+  }
+
+  .nav__signout-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
   }
 }
 
@@ -608,6 +668,7 @@ fieldset {
   .nav::before,
   .nav__frame,
   .nav__brand-row,
+  .nav .nav__signout,
   .nav__ink--ready,
   .nav__ink--ready .nav__ink-rule,
   .nav__ink--ready .nav__ink-ball {
@@ -855,31 +916,6 @@ fieldset {
 .section--last {
   box-sizing: border-box;
   min-height: calc(100svh - var(--nav-h));
-}
-
-/* The RSVP button floating over the one page, bottom right. */
-.rsvp-fab {
-  position: fixed;
-  right: clamp(1rem, 3vw, 2rem);
-  bottom: clamp(1rem, 3vw, 2rem);
-  z-index: 5;
-  padding: 0.6rem 1.5rem;
-  font-weight: 600;
-  font-size: 0.8rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  text-decoration: none;
-  color: var(--color-on-primary);
-  background: var(--color-primary);
-  border: 1px solid var(--color-primary);
-  border-radius: 2px;
-  box-shadow: 0 0.4rem 1.2rem color-mix(in srgb, var(--color-primary) 30%, transparent);
-}
-
-.rsvp-fab:hover {
-  color: var(--color-on-primary);
-  background: var(--color-secondary);
-  border-color: var(--color-secondary);
 }
 
 /* The RSVP modal over the page. The dialog's box is the panel, so clicks outside it hit the
