@@ -15,10 +15,11 @@
   --color-accent: #84622a; /* brass, 5.0:1 on bg: small text, rules, ornaments */
   --color-border: #d6d0c2; /* decorative only, not for text */
   --color-on-primary: #ffffff;
-  /* Sampled from the sign-in watercolor: the sky at the top of the screen (under its wash) and the
-     court. Only for the sign-in page's browser toolbar and the area past the page, never for text. */
-  --color-painting-sky: #e1e6e7;
-  --color-painting-grass: #bec881;
+  /* Sampled from the sign-in page as drawn on a phone: the top row of its sky (under the wash) and
+     the bottom row of the court. Only for the sign-in page's edge bands, browser bars and the area
+     past the page, never for text. */
+  --color-painting-sky: #d8dfd5;
+  --color-painting-grass: #c4cf94;
 
   /* The dark welcome band under the hero. Text tokens pass AA on --color-ink and --color-primary. */
   --color-ink: #0e1a2e; /* deep harbor at night, darker than primary */
@@ -1404,6 +1405,49 @@ html.signin-page {
 html.signin-page body {
   overscroll-behavior: none;
   background: transparent;
+}
+
+/* Safari 26 on iPhone tints the status bar and the area behind its floating toolbar from a fixed
+   element with a solid background touching that screen edge, or else from the page's background
+   (it no longer reads theme-color). So a thin solid band of the painting's own color touches each
+   edge: sky at the top, court at the bottom. Each is the color the painting already has there, so
+   it doesn't show, and a short fade from it into the painting smooths over any variation across
+   the width. It sits above the painting but below the card, and isn't marked pointer-events: none,
+   since Safari finds it by hit-testing the edge. */
+.signin__edge {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  height: 12px;
+}
+
+.signin__edge::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2rem;
+}
+
+.signin__edge--top {
+  top: 0;
+  background-color: var(--color-painting-sky);
+}
+
+.signin__edge--top::after {
+  top: 100%;
+  background: linear-gradient(to bottom, var(--color-painting-sky), transparent);
+}
+
+.signin__edge--bottom {
+  bottom: 0;
+  background-color: var(--color-painting-grass);
+}
+
+.signin__edge--bottom::after {
+  bottom: 100%;
+  background: linear-gradient(to top, var(--color-painting-grass), transparent);
 }
 
 /* A wash over the sky only, strongest behind the card and gone well above the roofline. */

@@ -41,9 +41,10 @@ const canAutoFocusOnArrival = () =>
   typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 /**
- * While the sign-in page is open: the `signin-page` class on <html> (sky and court colors past the
- * page, no rubber-band scrolling) and a sky-colored browser toolbar where browsers tint it. Both
- * are put back when the page closes.
+ * While the sign-in page is open: the `signin-page` class on <html> (court color past the page, no
+ * rubber-band scrolling) and a sky-colored theme-color, which Safari before 26 and Chrome use for
+ * the status bar or toolbar (Safari 26 reads the .signin__edge bands instead). Both are put back
+ * when the page closes.
  */
 function useSignInPageChrome() {
   useEffect(() => {
@@ -260,6 +261,8 @@ export default function SignIn() {
         {picture('signin__mirror signin__mirror--right')}
       </div>
       <div className="signin__scrim" aria-hidden="true" />
+      <div className="signin__edge signin__edge--top" aria-hidden="true" />
+      <div className="signin__edge signin__edge--bottom" aria-hidden="true" />
 
       <div ref={frameRef} className="signin__frame">
         <FrameCrest className="signin__crest signin__crest--top" emblem="rings" />
