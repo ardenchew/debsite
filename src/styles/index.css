@@ -19,6 +19,7 @@
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-accent: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif; /* small caps flourish */
+  --font-script: 'Pinyon Script', 'Snell Roundhand', cursive; /* invitation script, display sizes only */
 
   font-family: var(--font-body);
   font-size: 1.0625rem;
@@ -154,9 +155,10 @@ fieldset {
 }
 
 /*
- * Sign-in: the venue watercolor fills the screen, pinned to the bottom so the grass court always
- * shows. The card sits up in the sky, which a soft wash of --color-bg (with a light blur) calms so
- * the card reads cleanly; the building and court below are left untouched.
+ * Sign-in: the venue watercolor sits at the bottom of the screen, sized so the whole clubhouse and
+ * the grass court show under a sky that fills at least the top 60% of the screen. On screens wider
+ * than the painting, its feathered edges melt into a soft, blurred copy that fills the rest. The
+ * invitation card hangs in the sky in a Victorian frame.
  */
 .signin {
   position: relative;
@@ -167,95 +169,222 @@ fieldset {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: clamp(1rem, 6vh, 4.5rem) 1rem 2rem;
+  padding: clamp(2.25rem, 7vh, 5rem) 1rem 2.5rem;
 }
 
+.signin__backdrop,
 .signin__painting,
 .signin__scrim {
   position: fixed;
-  inset: 0;
 }
 
+.signin__backdrop {
+  inset: 0;
+  z-index: -3;
+  overflow: hidden;
+}
+
+.signin__backdrop img {
+  /* Only the painting's sky, stretched and softened, so the painting's edges fade into sky. */
+  width: 100%;
+  height: 240%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center top;
+  filter: blur(24px);
+  transform: scale(1.15);
+  transform-origin: center top;
+}
+
+/* 86% of the screen's height: the clubhouse starts 45% of the way up the painting, so the sky
+   above it takes about 61% of the screen. */
 .signin__painting {
+  left: 50%;
+  bottom: 0;
   z-index: -2;
+  transform: translateX(-50%);
 }
 
 .signin__painting img {
-  width: 100%;
-  height: 100%;
+  width: auto;
+  height: 86vh;
+  height: 86svh;
   max-width: none;
-  object-fit: cover;
-  object-position: center bottom;
+  /* Masks use only alpha: any opaque color would do. Feather the sides and the top of the sky. */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, var(--color-text) 9%, var(--color-text) 91%, transparent),
+    linear-gradient(to bottom, transparent, var(--color-text) 22%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, var(--color-text) 9%, var(--color-text) 91%, transparent),
+    linear-gradient(to bottom, transparent, var(--color-text) 22%);
+  mask-composite: intersect;
 }
 
-/* A wash over the sky only: strong at the top, gone well above the roofline. */
+/* A wash over the sky only, strongest behind the card and gone well above the roofline. */
 .signin__scrim {
+  inset: 0;
   z-index: -1;
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--color-bg) 62%, transparent) 0%,
-    color-mix(in srgb, var(--color-bg) 38%, transparent) 30%,
-    transparent 52%
+    color-mix(in srgb, var(--color-bg) 55%, transparent) 0%,
+    color-mix(in srgb, var(--color-bg) 30%, transparent) 32%,
+    transparent 55%
   );
-  -webkit-backdrop-filter: blur(3px) saturate(0.85);
-  backdrop-filter: blur(3px) saturate(0.85);
-  /* The mask uses only alpha (any opaque color would do): it confines the blur to the sky. */
-  -webkit-mask-image: linear-gradient(to bottom, var(--color-text) 28%, transparent 50%);
-  mask-image: linear-gradient(to bottom, var(--color-text) 28%, transparent 50%);
+  -webkit-backdrop-filter: blur(2px) saturate(0.9);
+  backdrop-filter: blur(2px) saturate(0.9);
+  -webkit-mask-image: linear-gradient(to bottom, var(--color-text) 30%, transparent 55%);
+  mask-image: linear-gradient(to bottom, var(--color-text) 30%, transparent 55%);
   transition: opacity 600ms ease;
 }
 
-.signin__card {
-  width: min(100%, 33rem);
-  box-sizing: border-box;
-  padding: clamp(1.75rem, 4vh, 2.5rem) clamp(1.25rem, 5vw, 2.5rem);
-  text-align: center;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 2px;
-  /* A fine inner rule, like the border of a printed invitation. */
-  outline: 1px solid var(--color-accent);
-  outline-offset: -0.5rem;
-  box-shadow: 0 1.25rem 3rem -1.5rem color-mix(in srgb, var(--color-text) 45%, transparent);
+/* The frame: notched corners with scrolls, a double rule, and arched crests top and bottom. The
+   drop shadow sits on this wrapper because the card's mask would clip a box-shadow. */
+.signin__frame {
+  position: relative;
+  width: min(100%, 37rem);
+  filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--color-text) 22%, transparent))
+    drop-shadow(0 1.25rem 1.75rem color-mix(in srgb, var(--color-text) 30%, transparent));
   transition:
     opacity 600ms ease,
     transform 600ms ease;
 }
 
-.signin__flourish {
-  margin: 0 0 0.25rem;
+.signin__card {
+  position: relative;
+  box-sizing: border-box;
+  padding: 3rem clamp(1.75rem, 6vw, 3.5rem); /* top and bottom clear the 48px corners */
+  text-align: center;
+  background: var(--color-surface);
+  /* Notch each corner with a 16px quarter circle (the mask uses only alpha). */
+  -webkit-mask:
+    radial-gradient(circle at 0 0, transparent 16px, var(--color-text) 16.5px) 0 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, transparent 16px, var(--color-text) 16.5px) 100% 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent 16px, var(--color-text) 16.5px) 0 100% / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 16px, var(--color-text) 16.5px) 100% 100% / 51% 51%
+      no-repeat;
+  mask:
+    radial-gradient(circle at 0 0, transparent 16px, var(--color-text) 16.5px) 0 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, transparent 16px, var(--color-text) 16.5px) 100% 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent 16px, var(--color-text) 16.5px) 0 100% / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 16px, var(--color-text) 16.5px) 100% 100% / 51% 51%
+      no-repeat;
+}
+
+/* The double rule; the corner and crest ornaments draw it where it curves. */
+.signin__card::before,
+.signin__card::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.signin__card::before {
+  inset: 4px;
+  border: 1.5px solid var(--color-accent);
+}
+
+.signin__card::after {
+  inset: 10px;
+  border: 1px solid var(--color-accent);
+}
+
+.signin__corner,
+.signin__crest {
+  position: absolute;
+  z-index: 1;
+  color: var(--color-accent);
+  pointer-events: none;
+}
+
+.signin__corner--tl {
+  top: 0;
+  left: 0;
+}
+
+.signin__corner--tr {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.signin__corner--bl {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+
+.signin__corner--br {
+  right: 0;
+  bottom: 0;
+  transform: scale(-1);
+}
+
+.signin__crest {
+  left: 50%;
+  margin-left: -60px;
+}
+
+.signin__crest--top {
+  top: -24px;
+}
+
+.signin__crest--bottom {
+  bottom: -24px;
+}
+
+.ornament-fill {
+  fill: var(--color-surface);
+}
+
+/* The invitation's wording. */
+.signin__request {
+  margin: 0;
   font-family: var(--font-accent);
-  font-size: clamp(1.05rem, 4.6vw, 1.35rem);
-  line-height: 1.2;
-  letter-spacing: 0.04em;
-  color: var(--color-secondary);
+  font-size: clamp(1rem, 4.2vw, 1.2rem);
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  color: var(--color-muted);
+  text-wrap: balance;
 }
 
 .signin__title {
-  margin: 0;
-  font-size: clamp(2.1rem, 8.5vw, 3.1rem);
-  text-wrap: balance;
+  margin: 0.1em 0 0.05em;
+  font-family: var(--font-script);
+  font-size: clamp(2.2rem, 9.4vw, 3.9rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--color-primary);
 }
 
 .signin__venue {
-  margin: 0.6rem 0 0;
+  margin: 0.35rem 0 0;
   font-size: clamp(0.68rem, 2.9vw, 0.75rem);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.12em;
-  text-wrap: balance;
   text-transform: uppercase;
   color: var(--color-muted);
+  text-wrap: balance;
 }
 
 .signin__venue span {
   display: block;
 }
 
-.signin__rule {
-  width: 3rem;
-  height: 1px;
-  margin: 1.25rem auto;
-  background: var(--color-accent);
+.signin__divider {
+  display: block;
+  max-width: 70%;
+  height: auto;
+  margin: 1.1rem auto 1.2rem;
+  color: var(--color-accent);
+}
+
+.signin__prompt {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--color-muted);
 }
 
 .signin__step {
@@ -295,14 +424,15 @@ fieldset {
   border-bottom-color: var(--color-secondary);
 }
 
-.signin__form {
-  text-align: left;
-}
-
 .signin__label {
-  margin: 0 0 0.4rem;
-  font-size: 0.85rem;
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.4;
   color: var(--color-muted);
+  text-wrap: balance;
 }
 
 .signin__row {
@@ -329,7 +459,7 @@ fieldset {
   flex: 0 0 auto;
 }
 
-/* On phones the search button drops below the field: give it the full width. */
+/* On phones the button drops below the field: give it the full width. */
 @media (max-width: 30rem) {
   .signin__row .signin__submit {
     flex-basis: 100%;
@@ -337,11 +467,11 @@ fieldset {
 }
 
 .signin__guest {
-  margin: 0 0 1rem;
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 600;
+  margin: 0 0 0.5rem;
+  font-family: var(--font-script);
+  font-size: clamp(1.8rem, 7vw, 2.6rem);
   line-height: 1.2;
+  text-wrap: balance;
   color: var(--color-primary);
 }
 
@@ -374,11 +504,6 @@ fieldset {
   margin-top: 1.25rem;
 }
 
-.signin__prompt {
-  margin: 0 0 0.5rem;
-  color: var(--color-muted);
-}
-
 .signin__choices ul {
   display: grid;
   gap: 0.4rem;
@@ -394,7 +519,6 @@ fieldset {
   font-weight: 400;
   letter-spacing: normal;
   text-transform: none;
-  text-align: left;
   color: var(--color-text);
   background: var(--color-bg);
   border-color: var(--color-border);
@@ -408,14 +532,14 @@ fieldset {
   margin: 0.75rem 0 0;
   padding-left: 0.6rem;
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 600;
   text-align: left;
   color: var(--color-secondary);
   border-left: 2px solid var(--color-secondary);
 }
 
 /* After a successful sign-in the card and wash fade away, leaving the painting, then Home opens. */
-.signin--exit .signin__card {
+.signin--exit .signin__frame {
   opacity: 0;
   transform: translateY(-0.5rem);
 }
@@ -424,28 +548,23 @@ fieldset {
   opacity: 0;
 }
 
-/* Wide, short screens show less sky: keep the card compact so it stays above the roofline. */
-@media (orientation: landscape) and (max-height: 820px) {
+/* Short screens: a more compact card, so it stays in the sky. */
+@media (max-height: 820px) and (min-width: 30.01rem) {
   .signin {
-    padding-top: clamp(0.75rem, 3vh, 2rem);
+    padding-top: clamp(1.75rem, 5vh, 2.5rem);
   }
 
   .signin__card {
-    width: min(100%, 34rem);
-    padding-top: 1.25rem;
-    padding-bottom: 1.25rem;
-  }
-
-  .signin__flourish {
-    font-size: 1.2rem;
+    padding-top: 2.25rem;
+    padding-bottom: 2rem;
   }
 
   .signin__title {
-    font-size: clamp(2rem, 5.5vh, 2.75rem);
+    font-size: clamp(2.5rem, 7.5vh, 3.6rem);
   }
 
-  .signin__rule {
-    margin: 0.85rem auto;
+  .signin__divider {
+    margin: 0.7rem auto 0.8rem;
   }
 }
 
@@ -454,7 +573,7 @@ fieldset {
     animation: none;
   }
 
-  .signin__card,
+  .signin__frame,
   .signin__scrim,
   .signin__step {
     transition-duration: 1ms;
