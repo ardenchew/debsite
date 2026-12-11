@@ -109,12 +109,12 @@ export function validateGuestInput(
   };
 }
 
-export const GUEST_PASSWORD_LIMITS = { min: 4, max: 100 } as const;
+export const PASSWORD_LIMITS = { min: 4, max: 100 } as const;
 
-/** Checks a new shared guest password; returns it trimmed, or an error message. */
-export function validateGuestPassword(input: unknown): { value: string } | { error: string } {
+/** Checks a new guest or admin password; returns it trimmed, or an error message. */
+export function validatePassword(input: unknown): { value: string } | { error: string } {
   const password = typeof input === 'string' ? input.trim() : '';
-  const L = GUEST_PASSWORD_LIMITS;
+  const L = PASSWORD_LIMITS;
   if (password.length < L.min) return { error: `The password must be at least ${L.min} characters.` };
   if (password.length > L.max) return { error: `The password must be under ${L.max} characters.` };
   if (password.includes(':')) return { error: 'The password can’t contain a colon.' };

@@ -7,11 +7,6 @@ export interface Env {
    * GitHub Pages URL); any http://localhost origin is also allowed for development.
    */
   SITE_ORIGINS: string;
-  /**
-   * Admins' sign-in password. A secret: `npx wrangler secret put ADMIN_PASSWORD` for the live API,
-   * `.dev.vars` locally. When unset, nobody can sign in as an admin.
-   */
-  ADMIN_PASSWORD?: string;
 }
 
 export class HttpError extends Error {

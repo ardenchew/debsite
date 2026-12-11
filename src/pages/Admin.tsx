@@ -2,26 +2,28 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError } from '../api/client';
 import { fetchAdminEvents } from '../api/events';
 import { fetchAdminGuests } from '../api/guests';
-import { fetchGuestPassword, saveGuestPassword } from '../api/settings';
+import { fetchGuestPassword, saveAdminPassword, saveGuestPassword } from '../api/settings';
 import { Layout } from '../components/Layout';
 import type { AdminEvent } from '../events/shared';
-import { displayName, validateGuestPassword, type AdminGuest } from '../guests/shared';
+import { displayName, validatePassword, type AdminGuest } from '../guests/shared';
 import { useUser } from '../hooks/useUser';
 import { statusLabel } from '../rsvp/labels';
 
 /**
- * Placeholder admin page: the shared guest password (the only way to set it besides SQL) and a
- * read-only look at guests and events. Replace with the real design; the /admin/guests and
+ * Placeholder admin page: the guest and admin passwords (the only way to change them besides SQL)
+ * and a read-only look at guests and events. Replace with the real design; the /admin/guests and
  * /admin/events API routes already support adding, editing and removing.
  */
 export default function Admin() {
-  const { user, password } = useUser();
+  const { user, password, signIn } = useUser();
   const [guestPassword, setGuestPassword] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [guests, setGuests] = useState<AdminGuest[] | null>(null);
   const [events, setEvents] = useState<AdminEvent[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [adminDraft, setAdminDraft] = useState('');
+  const [adminMessage, setAdminMessage] = useState<string | null>(null);
 
   const slug = user?.slug;
   useEffect(() => {
@@ -48,7 +50,7 @@ export default function Admin() {
   async function savePassword(e: FormEvent) {
     e.preventDefault();
     if (!slug || !password) return;
-    const checked = validateGuestPassword(draft);
+    const checked = validatePassword(draft);
     if ('error' in checked) {
       setError(checked.error);
       return;
@@ -58,6 +60,26 @@ export default function Admin() {
       const result = await saveGuestPassword({ slug, password }, checked.value);
       setGuestPassword(result.password);
       setMessage('Saved. Guests signed in with the old password will need to sign in again.');
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Couldn’t save the password.');
+    }
+  }
+
+  async function saveAdmin(e: FormEvent) {
+    e.preventDefault();
+    if (!user || !password) return;
+    const checked = validatePassword(adminDraft);
+    if ('error' in checked) {
+      setError(checked.error);
+      return;
+    }
+    setError(null);
+    try {
+      await saveAdminPassword({ slug: user.slug, password }, checked.value);
+      // This session was signed in with the old admin password; keep it signed in with the new one.
+      signIn(user, checked.value);
+      setAdminDraft('');
+      setAdminMessage('Saved. Other admins will need to sign in again with the new password.');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Couldn’t save the password.');
     }
@@ -78,6 +100,23 @@ export default function Admin() {
           Save
         </button>
         {message && <span>{message}</span>}
+      </form>
+
+      <h2>Admin password</h2>
+      <form onSubmit={saveAdmin}>
+        <label>
+          New admin password
+          <input
+            type="password"
+            value={adminDraft}
+            onChange={(e) => setAdminDraft(e.target.value)}
+            autoComplete="new-password"
+          />
+        </label>
+        <button type="submit" disabled={adminDraft.trim() === ''}>
+          Save
+        </button>
+        {adminMessage && <span>{adminMessage}</span>}
       </form>
 
       <h2>Guests ({guests?.length ?? '…'})</h2>

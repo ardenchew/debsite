@@ -8,14 +8,13 @@ don't copy wed's components or styles without asking.
 
 ```bash
 cp .env.example .env   # without it, VITE_CLOUDINARY_CLOUD_NAME is unset and images won't load
-cp .dev.vars.example .dev.vars   # local ADMIN_PASSWORD for the API
 npm install
 npm run api:dev        # API + local database on :8787 (the `debsite-api` launch config)
 npm run dev            # http://localhost:5173/debsite/
 ```
 
-Local test data (guest password `guest123`) is in `seed/local.sql`, which `api:dev` loads into the
-local database only. The local admin password is `admin123`, from `.dev.vars`.
+Local test data (guest password `guest123`, admin password `admin123`) is in `seed/local.sql`,
+which `api:dev` loads into the local database only.
 
 ## Secrets
 
@@ -29,8 +28,10 @@ The API is a Cloudflare Worker (`worker/`, config in `wrangler.jsonc`) using the
 database: guests, events, invitations (`guest_events`), RSVPs and `settings`.
 
 Sign-in: every guest uses one shared guest password (`settings.guest_password`, set on the Admin
-page). Guests with `is_admin = 1` who sign in with the admin password (the `ADMIN_PASSWORD` Worker
-secret) get an admin session; `requireAdmin` checks the session, not just the role.
+page). Guests with `is_admin = 1` who sign in with the admin password (`settings.admin_password`, also
+changed on the Admin page, never returned by the API) get an admin session; `requireAdmin` checks
+the session, not just the role. The two passwords must differ, or any guest could sign in as an
+admin. There are no Worker secrets. `migrations/0001_init.sql`'s comments predate this.
 
 Types and validation shared by the site and the Worker live in `src/*/shared.ts` and must stay free
 of browser- and Worker-only APIs. Schema changes go in a new numbered file in `migrations/`; never edit one that has been

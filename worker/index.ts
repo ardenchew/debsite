@@ -18,9 +18,11 @@
  *
  *   GET    /admin/guest-password → the shared guest password                    (admins only)
  *   PUT    /admin/guest-password → change it; every guest must sign in again   (admins only)
+ *   PUT    /admin/admin-password → change the admin password; every admin must sign in again
+ *                                  (admins only; it is never sent back)
  *
  * Requests authenticate with HTTP Basic auth (`slug:password`): any guest with the shared guest
- * password (the `settings` table), or a guest marked admin with the admin password (a secret).
+ * password, or a guest marked admin with the admin password. Both live in the `settings` table.
  * Events live in the `events` table; a guest only ever sees the ones they (or, in /rsvp, their
  * party) are invited to.
  */
@@ -32,7 +34,7 @@ import { createEvent, deleteEvent, listAdminEvents, loadEvents, updateEvent } fr
 import { authenticate, lookupGuests, toProfile } from './guests';
 import { corsHeaders, errorResponse, HttpError, json, readJson, type Env } from './http';
 import { loadParty, saveParty } from './rsvp';
-import { getGuestPassword, setGuestPassword } from './settings';
+import { getGuestPassword, setAdminPassword, setGuestPassword } from './settings';
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -85,6 +87,13 @@ export default {
           const body = await readJson<{ password?: unknown }>(request);
           return ok({ password: await setGuestPassword(db, body?.password, self.row.slug) });
         }
+      }
+
+      if (pathname === '/admin/admin-password' && method === 'PUT') {
+        requireAdmin(self);
+        const body = await readJson<{ password?: unknown }>(request);
+        await setAdminPassword(db, body?.password, self.row.slug);
+        return ok({ saved: true });
       }
 
       if (pathname === '/admin/events') {

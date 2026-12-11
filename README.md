@@ -18,8 +18,9 @@ Guests sign in by typing their name, picking themselves, and entering a password
 
 - **Guest password**: one password for every guest. It lives in the database (`settings` table)
   and admins change it on the Admin page. Changing it signs every guest out.
-- **Admin password**: a Worker secret (`ADMIN_PASSWORD`). Guests marked `is_admin` who sign in
-  with it get the Admin page; with the guest password they see the site like any guest.
+- **Admin password**: also in the `settings` table (`admin_password`), changed on the Admin page
+  (changing it signs every admin out). It must differ from the guest password. Guests marked
+  `is_admin` who sign in with it get the Admin page; with the guest password they see the site like any guest.
 
 Neither real password belongs anywhere in this repo: it's public.
 
@@ -27,7 +28,6 @@ Neither real password belongs anywhere in this repo: it's public.
 
 ```bash
 cp .env.example .env
-cp .dev.vars.example .dev.vars
 npm install
 npm run api:dev   # API + local database on http://localhost:8787 (no Cloudflare login needed)
 npm run dev       # the site, in a second terminal
@@ -35,7 +35,7 @@ npm run dev       # the site, in a second terminal
 
 Then open http://localhost:5173/debsite/. Sign-in needs the API running. `api:dev` applies
 `migrations/` to a local database under `.wrangler/` and loads the test data in `seed/local.sql`
-(guest password `guest123` for anyone; `admin123` for Debbie or Arden as admins).
+(guest password `guest123` for anyone; admin password `admin123` for any of the four admins).
 
 ## First-time setup (once)
 
@@ -43,15 +43,22 @@ Then open http://localhost:5173/debsite/. Sign-in needs the API running. `api:de
    the source to the `gh-pages` branch.
 2. **Database**: `npx wrangler login`, then `npm run api:migrate` to create the tables in the real
    `debsite` database. It starts empty: nothing in `seed/` ever goes to it.
-3. **API**: `npm run api:deploy` creates the `debsite-api` Worker, then
-   `npx wrangler secret put ADMIN_PASSWORD` sets the admin password (it prompts for it).
+3. **API**: `npm run api:deploy` creates the `debsite-api` Worker.
 4. **First admins**: add them with SQL, e.g.
 
    ```bash
    npx wrangler d1 execute debsite --remote --command "INSERT INTO guests (slug, first, last, is_admin, created_at, updated_at) VALUES ('debbie_kwan', 'Debbie', 'Kwan', 1, datetime('now'), datetime('now'))"
    ```
 
-5. **Guest password**: sign in as an admin with the admin password and set it on the Admin page.
+5. **Admin password**: set it once with SQL. Nobody can sign in as an admin until it exists. Start
+   the command with a space so zsh (with `HIST_IGNORE_SPACE`) leaves it out of your history:
+
+   ```bash
+    npx wrangler d1 execute debsite --remote --command "INSERT INTO settings (key, value, updated_at, updated_by) VALUES ('admin_password', '…', datetime('now'), 'setup') ON CONFLICT (key) DO UPDATE SET value = excluded.value"
+   ```
+
+   The same command resets it if every admin forgets it.
+6. **Guest password**: sign in as an admin with the admin password and set it on the Admin page.
    Until it's set, only admins can sign in. Other guests and events can be added with SQL or the
    API's `/admin/guests` and `/admin/events` routes until the Admin page can edit them.
 

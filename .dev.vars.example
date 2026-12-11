@@ -1,3 +1,0 @@
-# Secrets for the local API (`npm run api:dev`). Copy to .dev.vars, which is gitignored.
-# Local-only value: the live API's admin password is set with `npx wrangler secret put ADMIN_PASSWORD`.
-ADMIN_PASSWORD=admin123

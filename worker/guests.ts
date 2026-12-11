@@ -2,7 +2,7 @@ import type { GuestName, GuestProfile } from '../src/guests/shared';
 import { displayName } from '../src/guests/shared';
 import { matchGuests, MATCH_QUERY_MAX } from '../src/guests/match';
 import { HttpError, placeholders, type Env } from './http';
-import { getGuestPassword } from './settings';
+import { getAdminPassword, getGuestPassword } from './settings';
 
 export interface GuestRow {
   slug: string;
@@ -121,13 +121,14 @@ export async function authenticate(request: Request, env: Env): Promise<Session>
   if (separator < 1) throw signInAgain;
 
   const password = decoded.slice(separator + 1);
-  const [guest, guestPassword] = await Promise.all([
+  const [guest, guestPassword, adminPassword] = await Promise.all([
     loadGuest(db, decoded.slice(0, separator)),
     getGuestPassword(db),
+    getAdminPassword(db),
   ]);
   // Same message for an unknown guest and a wrong password; the sign-in page words it for people.
   if (!guest) throw signInAgain;
-  if (guest.row.is_admin === 1 && env.ADMIN_PASSWORD && sameSecret(password, env.ADMIN_PASSWORD)) {
+  if (guest.row.is_admin === 1 && adminPassword !== null && sameSecret(password, adminPassword)) {
     return { ...guest, isAdmin: true };
   }
   if (guestPassword !== null && sameSecret(password, guestPassword)) return { ...guest, isAdmin: false };
