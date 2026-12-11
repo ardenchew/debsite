@@ -12,15 +12,21 @@ const TAP_SLOP = 10;
 /** After a touch has toggled the menu, ignore the click that follows it for this long (ms). */
 const TAP_CLICK_MS = 800;
 
-/** The section whose arrival tucks the script name away: once it reaches the menu. */
-const TUCK_FROM = 'schedule';
-/** How far down the screen (px) the section's top must come, roughly the floating card's foot. */
+/**
+ * The hero (the couple's photo): once its bottom edge, measured live so it holds at every screen
+ * size, rises past the floating card, the script name tucks away.
+ */
+const TUCK_AFTER = 'home';
+/**
+ * How far down the screen (px) the hero's bottom must rise: the full floating card's foot. Fixed,
+ * not read from the card, because the card shrinks when it tucks and the line must not move with it.
+ */
 const TUCK_LINE = 120;
 
 interface Chrome {
   /** The guest has scrolled off the top: the menu floats as a card. */
   floating: boolean;
-  /** The guest has scrolled down to Schedule or beyond: the card tucks away its script name. */
+  /** The guest has scrolled past the hero's photo: the card tucks away its script name. */
   tucked: boolean;
 }
 
@@ -35,8 +41,8 @@ function useScrollChrome(): Chrome {
     // Scroll events come at most once a frame, and the state only changes at the two thresholds.
     const update = () => {
       const floating = window.scrollY > TOP_SLACK;
-      const mark = document.getElementById(TUCK_FROM);
-      const tucked = floating && mark !== null && mark.getBoundingClientRect().top <= TUCK_LINE;
+      const hero = document.getElementById(TUCK_AFTER);
+      const tucked = floating && hero !== null && hero.getBoundingClientRect().bottom <= TUCK_LINE;
       setChrome((prev) => (prev.floating === floating && prev.tucked === tucked ? prev : { floating, tucked }));
     };
     const first = window.setTimeout(update, 0);
@@ -97,8 +103,8 @@ function SignOutIcon({ className }: { className: string }) {
  * small sign-out icon at its right. At the very top of the one page it lies flat over the hero,
  * just the tabs with no card, name or icon (the hero has the couple's names). Once the guest
  * scrolls it lifts into a floating card with the script name, which stays over the hero and
- * tucks away once Schedule reaches the menu (and comes back above it). A brass rule with a
- * tennis ball slides under the active tab.
+ * tucks away once the hero's photo has scrolled past the menu (and comes back above it). A brass
+ * rule with a tennis ball slides under the active tab.
  *
  * On phones nothing shows at the very top. The floating card carries the script name with a small
  * chevron beneath it; a tap anywhere on the card drops a panel of links, ending in "Sign out"
