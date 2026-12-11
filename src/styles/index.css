@@ -151,7 +151,8 @@ fieldset {
  * - .nav--floating: the card lifts off the top edge, with its script name, a fine double rule and
  *   a soft shadow, translucent over whatever section it floats above;
  * - .nav--tucked (from Schedule down): the name folds away, leaving the tabs.
- * Phones: the script name and a "Menu" button that drops a panel in the same card style.
+ * Phones: nothing at the very top; floating, the script name with a chevron beneath it that drops
+ * a panel in the same card style.
  *
  * The masthead holds the menu's place in the page (--nav-h); the card floats over the page below.
  */
@@ -531,19 +532,51 @@ fieldset {
     width: 2rem;
   }
 
+  /* One column: the name, and under it the chevron that opens the panel. */
   .nav {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: 1fr;
+    row-gap: 0;
+  }
+
+  .nav__brand-row {
+    grid-column: 1;
   }
 
   .nav .nav__toggle {
-    grid-column: 3;
-    grid-row: 1;
-    justify-self: end;
-    display: block;
-    min-height: 2.75rem;
-    padding: 0 0.25rem;
-    font-size: 1.15rem;
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: center;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 1.6rem;
+    margin-top: -0.2rem;
+    padding: 0;
+    color: var(--color-accent);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s;
+  }
+
+  .nav--floating .nav__toggle {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .nav .nav__toggle:hover {
     color: var(--color-primary);
+  }
+
+  .nav__chevron {
+    width: 1.5rem;
+    height: 0.75rem;
+    transition: transform 0.3s var(--nav-ease);
+  }
+
+  .nav--open .nav__chevron {
+    transform: rotate(180deg);
   }
 
   /* The panel drops from under the card, in the same card style. */
@@ -649,13 +682,6 @@ fieldset {
   }
 }
 
-/* Small phones: the scrolls give way so the name stays centred clear of "Menu". */
-@media (max-width: 26rem) {
-  .nav__flourish {
-    display: none;
-  }
-}
-
 @keyframes nav-drop {
   from {
     opacity: 0;
@@ -669,6 +695,8 @@ fieldset {
   .nav__frame,
   .nav__brand-row,
   .nav .nav__signout,
+  .nav .nav__toggle,
+  .nav__chevron,
   .nav__ink--ready,
   .nav__ink--ready .nav__ink-rule,
   .nav__ink--ready .nav__ink-ball {

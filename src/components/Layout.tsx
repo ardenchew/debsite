@@ -92,8 +92,8 @@ function SignOutIcon({ className }: { className: string }) {
  * scrolls it lifts into a floating card with the script name, which stays over the hero and
  * tucks away once Schedule reaches the menu (and comes back above it). A brass rule with a tennis ball slides under the active tab.
  *
- * On phones it is the script name and a "Menu" button that drops a panel of links, ending in
- * "Sign out" spelled out; the panel closes on any navigation, Esc or a tap outside.
+ * On phones nothing shows at the very top. The floating card carries the script name with a small
+ * chevron beneath it that drops a panel of links, ending in "Sign out" spelled out; the panel closes on any navigation, Esc or a tap outside.
  */
 export function Layout({ title, wide, children }: { title?: string; wide?: boolean; children: ReactNode }) {
   const { user, signOut } = useUser();
@@ -185,9 +185,13 @@ export function Layout({ title, wide, children }: { title?: string; wide?: boole
             className="nav__toggle"
             aria-expanded={open}
             aria-controls="nav-menu"
+            aria-label={open ? 'Close menu' : 'Menu'}
+            tabIndex={floating ? undefined : -1}
             onClick={() => setOpenAt(open ? null : location.key)}
           >
-            {open ? 'Close' : 'Menu'}
+            <svg className="nav__chevron" viewBox="0 0 24 12" width="24" height="12" aria-hidden="true">
+              <path d="M5 3.5 L12 9 L19 3.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
           <div id="nav-menu" className="nav__menu">
             <div ref={linksRef} className="nav__links">
