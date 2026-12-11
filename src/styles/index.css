@@ -16,7 +16,7 @@
   --color-border: #d6d0c2; /* decorative only, not for text */
   --color-on-primary: #ffffff;
   /* Sampled from the sign-in watercolor: the sky at the top of the screen (under its wash) and the
-     court. Only for the sign-in page's overscroll and browser chrome, never for text. */
+     court. Only for the sign-in page's browser toolbar and the area past the page, never for text. */
   --color-painting-sky: #e1e6e7;
   --color-painting-grass: #bec881;
 
@@ -720,12 +720,13 @@ html:has(.modal[open]) {
   mask-composite: intersect;
 }
 
-/* On the sign-in page only (SignIn.tsx sets the class): no rubber-band scrolling, and where a
-   browser shows past the page anyway, sky above and court below rather than a white strip. */
+/* On the sign-in page only (SignIn.tsx sets the class): no rubber-band scrolling, and wherever a
+   phone shows past the page anyway, court green rather than a white strip. That's mostly below
+   it: behind the keyboard's bar while the name field is in use, and a bounce at the bottom. The
+   painting covers the page itself, so this color only shows outside it. */
 html.signin-page {
   overscroll-behavior: none;
-  background: linear-gradient(to bottom, var(--color-painting-sky) 50%, var(--color-painting-grass) 50%);
-  background-color: var(--color-painting-sky);
+  background: var(--color-painting-grass);
 }
 
 html.signin-page body {
