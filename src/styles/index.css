@@ -1545,14 +1545,18 @@ html:has(.modal[open]) {
   color: var(--color-muted);
 }
 
-/* The location opens its map in a new tab, marked by a small arrow-out-of-a-box. */
+/* The location opens its map in a new tab, marked by a small arrow-out-of-a-box. It has no
+   underline until hovered; the icon says it's a link. */
 .bracket__location {
   color: var(--color-text);
-  text-decoration-color: var(--color-accent);
+  text-decoration: none;
 }
 
+/* Underlined only on hover. */
 .bracket__location:hover {
   color: var(--color-secondary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
 }
 
 .bracket__newtab {
