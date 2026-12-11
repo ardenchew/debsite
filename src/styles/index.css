@@ -476,11 +476,6 @@ fieldset {
   opacity: 0.45;
 }
 
-/* Wide enough for both labels ("Find my invitation" / "Searching…"), so nothing shifts. */
-.signin__submit--find {
-  min-width: 13.5rem;
-}
-
 .signin__submit--sign-in {
   min-width: 7.5rem;
 }
@@ -506,6 +501,12 @@ fieldset {
   border-bottom-color: var(--color-accent);
 }
 
+/* The name field stands alone, centered. */
+.signin__input--name {
+  flex: none;
+  width: min(100%, 19rem);
+}
+
 /* Reserved space for an error, empty until one appears. */
 .signin__message {
   min-height: 2.7em;
@@ -515,6 +516,12 @@ fieldset {
   line-height: 1.35;
   color: var(--color-secondary);
   text-wrap: balance;
+}
+
+.signin__message--pending {
+  font-weight: 400;
+  font-style: italic;
+  color: var(--color-muted);
 }
 
 .signin__guest {
@@ -575,7 +582,7 @@ fieldset {
     height: 10.5rem;
   }
 
-  .signin__input {
+  .signin__row .signin__input {
     flex-basis: 100%;
   }
 

@@ -151,22 +151,19 @@ export default function SignIn() {
                 <label className="signin__label" htmlFor="signin-name">
                   Kindly enter your name to find your invitation
                 </label>
-                <div className="signin__row">
-                  <input
-                    id="signin-name"
-                    className="signin__input"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Your full name"
-                    autoComplete="name"
-                    readOnly={busy}
-                    autoFocus
-                  />
-                  <button type="submit" className="signin__submit signin__submit--find" disabled={busy || !name.trim()}>
-                    {loading ? 'Searching…' : 'Find my invitation'}
-                  </button>
-                </div>
-                {message}
+                {/* No button: Enter (or the phone keyboard's Search key) submits the name. */}
+                <input
+                  id="signin-name"
+                  className="signin__input signin__input--name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your full name"
+                  autoComplete="name"
+                  enterKeyHint="search"
+                  readOnly={busy}
+                  autoFocus
+                />
+                {loading ? <p className="signin__message signin__message--pending">Searching…</p> : message}
               </form>
             )}
 
