@@ -226,8 +226,9 @@ fieldset {
   grid-template-rows: 0fr auto;
 }
 
-/* Keyboard focus anywhere in the menu brings the whole card back. */
-.nav--tucked:focus-within {
+/* Keyboard focus anywhere in the menu brings the whole card back. :focus-visible, not
+   :focus-within, so a tab clicked or tapped (which keeps focus) doesn't hold the name open. */
+.nav--tucked:has(:focus-visible) {
   grid-template-rows: 1fr auto;
 }
 
@@ -307,7 +308,7 @@ fieldset {
 }
 
 .nav--floating:not(.nav--tucked) .nav__brand-row,
-.nav--tucked:focus-within .nav__brand-row {
+.nav--tucked:has(:focus-visible) .nav__brand-row {
   opacity: 1;
   transform: none;
 }
@@ -527,7 +528,7 @@ fieldset {
   .nav,
   .nav--floating,
   .nav--tucked,
-  .nav--tucked:focus-within {
+  .nav--tucked:has(:focus-visible) {
     width: calc(100% - 1rem);
     padding: 0.3rem 0.75rem;
     grid-template-rows: auto;
