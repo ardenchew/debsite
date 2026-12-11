@@ -22,6 +22,7 @@ type Direction = {
   palette: Palette;
   display: string;
   body: string;
+  /** Accent face: a script or small caps, for an occasional flourish line. */
   script: string;
   /** Google Fonts css2 `family=` values for this direction. */
   families: string[];
@@ -46,7 +47,6 @@ const DIRECTIONS: Direction[] = [
     body: 'Lato',
     script: 'Pinyon Script',
     families: ['Cormorant+Garamond:ital,wght@0,500;0,600;1,500', 'Lato:ital,wght@0,400;0,700;1,400', 'Pinyon+Script'],
-    recommended: true,
   },
   {
     name: 'Harbor Regatta',
@@ -64,6 +64,7 @@ const DIRECTIONS: Direction[] = [
     display: 'Playfair Display',
     body: 'Source Sans 3',
     script: 'Cormorant SC',
+    recommended: true,
     families: ['Playfair+Display:ital,wght@0,500;0,600;1,500', 'Source+Sans+3:ital,wght@0,400;0,600;1,400', 'Cormorant+SC:wght@500'],
   },
   {
@@ -128,7 +129,7 @@ function tokens(d: Direction): CSSProperties {
     '--color-border': p.border,
     '--font-display': `'${d.display}', Georgia, serif`,
     '--font-body': `'${d.body}', system-ui, sans-serif`,
-    '--font-script': `'${d.script}', cursive`,
+    '--font-accent': `'${d.script}', cursive`,
   } as CSSProperties;
 }
 
@@ -222,7 +223,7 @@ export default function ThemePreview() {
   return (
     <div className="theme-preview">
       <p className="theme-preview__intro">
-        Theme candidates for the wedding site. The site currently uses <strong>Center Court</strong>.
+        Theme candidates for the wedding site. The site currently uses <strong>Harbor Regatta</strong>. All three are written up in docs/themes.md.
       </p>
       <div className="theme-grid">
         {DIRECTIONS.map((d) => (

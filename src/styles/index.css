@@ -1,23 +1,24 @@
 /*
- * Theme: "Center Court". Clubhouse green and ivory (the Newport Casino's trim), a touch of tennis
- * purple, and brass for early fall. Build on these tokens rather than hard-coding colors or fonts.
- * The fonts are loaded in index.html. Every text color passes WCAG AA (4.5:1) on --color-bg and
- * --color-surface, and --color-on-primary passes on --color-primary and --color-secondary.
+ * Theme: "Harbor Regatta". Harbor navy on sailcloth, hydrangea blue, a brass cleat. The other
+ * candidate themes are in docs/themes.md. Build on these tokens rather than hard-coding colors or
+ * fonts. The fonts are loaded in index.html. Every text color passes WCAG AA (4.5:1) on
+ * --color-bg and --color-surface, and --color-on-primary passes on --color-primary and
+ * --color-secondary.
  */
 :root {
-  --color-bg: #f7f3e8; /* ivory */
-  --color-surface: #fffdf7; /* cards, inputs */
-  --color-text: #1e2b22; /* 13.3:1 on bg */
-  --color-muted: #56604f; /* 5.9:1 on bg */
-  --color-primary: #1f4d36; /* clubhouse green, 8.7:1 on bg */
-  --color-secondary: #4b2a5c; /* tennis purple, 10.6:1 on bg */
-  --color-accent: #8a6324; /* brass, 4.9:1 on bg: small text, rules, ornaments */
-  --color-border: #dcd3be; /* decorative only, not for text */
-  --color-on-primary: #fffdf7;
+  --color-bg: #f4f1ea; /* sailcloth */
+  --color-surface: #ffffff; /* cards, inputs */
+  --color-text: #15223b; /* 14.1:1 on bg */
+  --color-muted: #4e5a6e; /* 6.2:1 on bg */
+  --color-primary: #1b2f4e; /* harbor navy, 11.9:1 on bg */
+  --color-secondary: #46698e; /* hydrangea blue, 5.1:1 on bg */
+  --color-accent: #84622a; /* brass, 5.0:1 on bg: small text, rules, ornaments */
+  --color-border: #d6d0c2; /* decorative only, not for text */
+  --color-on-primary: #ffffff;
 
-  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --font-body: 'Lato', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-script: 'Pinyon Script', 'Snell Roundhand', cursive;
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-accent: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif; /* small caps flourish */
 
   font-family: var(--font-body);
   font-size: 1.0625rem;
@@ -172,7 +173,7 @@ fieldset {
 }
 
 .signin__card {
-  background: rgb(255 253 247 / 0.92); /* --color-surface */
+  background: rgb(255 255 255 / 0.92); /* --color-surface */
   border-radius: 0.5rem;
 }
 
@@ -275,7 +276,7 @@ fieldset {
 
 .theme-script {
   margin: 0;
-  font-family: var(--font-script);
+  font-family: var(--font-accent);
   font-size: 1.9rem;
   color: var(--color-secondary);
 }

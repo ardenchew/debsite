@@ -59,17 +59,20 @@ hard-code a color or font family elsewhere:
   `--color-secondary`, `--color-accent`, `--color-border`, `--color-on-primary` (text on primary
   or secondary fills). `--color-border` is decorative only, never for text. `--color-accent` is
   for small text, rules and ornaments, not large fills.
-- Fonts: `--font-display` (headings), `--font-body` (everything else), `--font-script` (an
-  occasional flourish line, never body copy). They load from Google Fonts via the `<link>` in
+- Fonts: `--font-display` (headings), `--font-body` (everything else), `--font-accent` (a
+  small-caps or script face for an occasional flourish line, never body copy). They load from Google Fonts via the `<link>` in
   `index.html`; changing a font means changing both.
 
-Applied theme, "Center Court": bg `#F7F3E8`, surface `#FFFDF7`, text `#1E2B22`, muted `#56604F`,
-primary (clubhouse green) `#1F4D36`, secondary (tennis purple) `#4B2A5C`, accent (brass)
-`#8A6324`, border `#DCD3BE`; Cormorant Garamond / Lato / Pinyon Script. Two alternatives,
-"Harbor Regatta" (navy and sailcloth) and "Shingle & Rust" (green, rust and wheat), are on the
-temporary `#/theme` page (`src/pages/ThemePreview.tsx`, `.theme-*` styles), which is not in the
-menu. Once the couple picks a theme, apply it to the tokens and delete that page, its route and
-its styles. Any new text and background pairing must pass WCAG AA (4.5:1, or 3:1 for large text).
+Current theme, "Harbor Regatta" (a provisional pick; the user may switch): bg `#F4F1EA`, surface
+`#FFFFFF`, text `#15223B`, muted `#4E5A6E`, primary (harbor navy) `#1B2F4E`, secondary (hydrangea
+blue) `#46698E`, accent (brass) `#84622A`, border `#D6D0C2`; Playfair Display / Source Sans 3 /
+Cormorant SC. All three candidate themes, with hex values, fonts, Google Fonts URLs and contrast
+ratios, are kept in `docs/themes.md`: keep that file in step when the theme changes. The other
+two are "Center Court" (green, ivory, tennis purple, brass) and "Shingle & Rust" (green, rust,
+wheat). The temporary `#/theme` page (`src/pages/ThemePreview.tsx`, `.theme-*` styles, not in the
+menu) shows them side by side; once the theme is final, delete that page, its route and its
+styles, but keep `docs/themes.md`. Any new text and background pairing must pass WCAG AA (4.5:1,
+or 3:1 for large text).
 
 ## Hosting
 
