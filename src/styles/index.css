@@ -25,7 +25,7 @@
   --font-accent: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif; /* small caps flourish */
   --font-script: 'Pinyon Script', 'Snell Roundhand', cursive; /* invitation script, display sizes only */
 
-  /* Grass-court green, only as a faint tint (the Schedule's mown stripes), never for text. At 4%
+  /* Grass-court green, only as a faint tint (the Schedule's mown stripes), never for text. At 7%
      over --color-bg every text color above still passes AA. */
   --color-court: #3d6a40;
 
@@ -1791,12 +1791,13 @@ html.signin-page body {
  */
 /*
  * The section's background: a grass court seen from above, wide mown bands alternating between
- * sailcloth and a 4% court-green tint, with soft edges so it reads as texture, not as a table.
+ * sailcloth and a 7% court-green tint, edges just softened so the bands read as mowing lines. 7% is
+ * the most the brass and blue small text can sit on and still pass AA (4.5:1).
  */
 .schedule {
   --stripe: 6rem;
-  --stripe-soft: 0.75rem;
-  --stripe-tint: color-mix(in srgb, var(--color-court) 4%, var(--color-bg));
+  --stripe-soft: 2px;
+  --stripe-tint: color-mix(in srgb, var(--color-court) 7%, var(--color-bg));
   background-color: var(--color-bg);
   background-image: repeating-linear-gradient(
     to bottom,
