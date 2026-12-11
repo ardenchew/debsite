@@ -1218,6 +1218,135 @@ fieldset {
   min-height: calc(100svh - var(--nav-h));
 }
 
+/* Gifts: the brass script title over the note and registry button, with the two Honey Deuces to
+   their right (between the title and the note on phones). Plain background. */
+.gifts__inner {
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.gifts__body {
+  display: grid;
+  grid-template-columns: minmax(0, 26rem) minmax(0, 9.6rem);
+  grid-template-areas:
+    'title art'
+    'text art';
+  grid-template-rows: auto 1fr;
+  justify-content: center;
+  align-items: center;
+  column-gap: clamp(2rem, 6vw, 4rem);
+}
+
+.gifts__title {
+  grid-area: title;
+  align-self: end;
+  margin: 0 0 0.75rem;
+  text-align: center;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(3rem, 7vw, 3.75rem);
+  line-height: 1.1;
+  color: var(--color-accent);
+}
+
+.gifts__art {
+  grid-area: art;
+  position: relative;
+  display: block;
+  isolation: isolate;
+}
+
+.gifts__art img {
+  width: 100%;
+  height: auto;
+}
+
+/* A soft pool of shadow on the "table" under each glass's base. */
+.gifts__art::after {
+  --shade: color-mix(in srgb, var(--color-text) 38%, transparent);
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  bottom: -4.5%;
+  height: 10%;
+  background:
+    radial-gradient(closest-side, var(--shade), transparent) 4% 50% / 46% 100% no-repeat,
+    radial-gradient(closest-side, var(--shade), transparent) 96% 50% / 46% 100% no-repeat;
+  filter: blur(2.5px);
+}
+
+.gifts__text {
+  grid-area: text;
+  align-self: start;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.gifts__text--ready {
+  opacity: 1;
+}
+
+.gifts__text p {
+  margin: 0 0 1em;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+a.gifts__button {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.7rem 1.6rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: 2px;
+}
+
+a.gifts__button:hover {
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
+}
+
+.gifts__text p.gifts__soon {
+  margin-top: 0.5rem;
+  font-family: var(--font-accent);
+  font-size: 1.15rem;
+  letter-spacing: 0.12em;
+  color: var(--color-accent);
+}
+
+@media (max-width: 44rem) {
+  .gifts__body {
+    grid-template-columns: minmax(0, 26rem);
+    grid-template-areas: 'title' 'art' 'text';
+    grid-template-rows: none;
+    row-gap: 1.5rem;
+    text-align: center;
+  }
+
+  .gifts__title {
+    margin: 0;
+  }
+
+  .gifts__art {
+    justify-self: center;
+    width: min(100%, 8rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gifts__text {
+    transition: none;
+  }
+}
+
 /* The RSVP modal over the page. The dialog's box is the panel, so clicks outside it hit the
    backdrop. The page behind it stays put. */
 html:has(.modal[open]) {

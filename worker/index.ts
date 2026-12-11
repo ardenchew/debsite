@@ -8,6 +8,7 @@
  *                                  the details of those events
  *   PUT    /rsvp                → save answers (plus phone and dietary restrictions) for that party
  *   GET    /welcome             → the welcome letter under the hero (the placeholder until saved)
+ *   GET    /gifts               → the Gifts section's note and registry link (defaults until saved)
  *   GET    /admin/guests        → every guest, with party and RSVP              (admins only)
  *   POST   /admin/guests        → add a guest                                   (admins only)
  *   PUT    /admin/guests/:slug  → edit a guest                                  (admins only)
@@ -22,6 +23,7 @@
  *   PUT    /admin/admin-password → change the admin password; every admin must sign in again
  *                                  (admins only; it is never sent back)
  *   PUT    /admin/welcome       → save the welcome letter                      (admins only)
+ *   PUT    /admin/gifts         → save the gifts note and registry link        (admins only)
  *
  * Requests authenticate with HTTP Basic auth (`slug:password`): any guest with the shared guest
  * password, or a guest marked admin with the admin password. Both live in the `settings` table.
@@ -36,7 +38,7 @@ import { createEvent, deleteEvent, listAdminEvents, loadEvents, updateEvent } fr
 import { authenticate, lookupGuests, toProfile } from './guests';
 import { corsHeaders, errorResponse, HttpError, json, readJson, type Env } from './http';
 import { loadParty, saveParty } from './rsvp';
-import { getGuestPassword, getWelcome, setAdminPassword, setGuestPassword, setWelcome } from './settings';
+import { getGifts, getGuestPassword, getWelcome, setAdminPassword, setGifts, setGuestPassword, setWelcome } from './settings';
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -56,6 +58,7 @@ export default {
       if (pathname === '/me' && method === 'GET') return ok(toProfile(self, self.isAdmin));
       if (pathname === '/events' && method === 'GET') return ok(await loadEvents(db, self.events));
       if (pathname === '/welcome' && method === 'GET') return ok(await getWelcome(db));
+      if (pathname === '/gifts' && method === 'GET') return ok(await getGifts(db));
 
       if (pathname === '/rsvp') {
         if (method === 'GET') return ok(await loadParty(db, self));
@@ -102,6 +105,11 @@ export default {
       if (pathname === '/admin/welcome' && method === 'PUT') {
         requireAdmin(self);
         return ok(await setWelcome(db, await readJson(request), self.row.slug));
+      }
+
+      if (pathname === '/admin/gifts' && method === 'PUT') {
+        requireAdmin(self);
+        return ok(await setGifts(db, await readJson(request), self.row.slug));
       }
 
       if (pathname === '/admin/events') {

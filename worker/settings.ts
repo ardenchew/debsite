@@ -1,4 +1,5 @@
 import { validatePassword } from '../src/guests/shared';
+import { DEFAULT_GIFTS, validateGifts, type GiftsInfo } from '../src/gifts/shared';
 import { DEFAULT_WELCOME, validateWelcome, type WelcomeLetter } from '../src/welcome/shared';
 import { HttpError } from './http';
 
@@ -85,4 +86,36 @@ export async function setWelcome(db: D1Database, input: unknown, by: string): Pr
     await putSetting(db, WELCOME_KEYS[field], letter[field], by);
   }
   return letter;
+}
+
+/** The Gifts section's settings keys, one per field. */
+const GIFTS_KEYS = {
+  note: 'gifts_note',
+  registryUrl: 'gifts_registry_url',
+  registryLabel: 'gifts_registry_label',
+} as const satisfies Record<keyof GiftsInfo, string>;
+
+/** The Gifts section's note and registry button; each field falls back to its default until saved. */
+export async function getGifts(db: D1Database): Promise<GiftsInfo> {
+  const { results } = await db
+    .prepare('SELECT key, value FROM settings WHERE key IN (?, ?, ?)')
+    .bind(GIFTS_KEYS.note, GIFTS_KEYS.registryUrl, GIFTS_KEYS.registryLabel)
+    .all<{ key: string; value: string }>();
+  const saved = new Map(results.map((row) => [row.key, row.value]));
+  return {
+    note: saved.get(GIFTS_KEYS.note) ?? DEFAULT_GIFTS.note,
+    registryUrl: saved.get(GIFTS_KEYS.registryUrl) ?? DEFAULT_GIFTS.registryUrl,
+    registryLabel: saved.get(GIFTS_KEYS.registryLabel) ?? DEFAULT_GIFTS.registryLabel,
+  };
+}
+
+/** Saves the Gifts section (all three fields together). */
+export async function setGifts(db: D1Database, input: unknown, by: string): Promise<GiftsInfo> {
+  const result = validateGifts(input);
+  if ('error' in result) throw new HttpError(400, result.error);
+  const gifts = result.value;
+  for (const field of Object.keys(GIFTS_KEYS) as (keyof GiftsInfo)[]) {
+    await putSetting(db, GIFTS_KEYS[field], gifts[field], by);
+  }
+  return gifts;
 }
