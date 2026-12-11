@@ -11,6 +11,7 @@ import Home from './pages/Home';
 import Rsvp from './pages/Rsvp';
 import Schedule from './pages/Schedule';
 import SignIn from './pages/SignIn';
+import ThemePreview from './pages/ThemePreview';
 import './styles/index.css';
 
 /** Signed-in guests only; everyone else goes to sign-in. */
@@ -45,6 +46,8 @@ function AppRoutes() {
           </AdminRoute>
         }
       />
+      {/* Temporary theme comparison, not in the menu: remove once a theme is chosen. */}
+      <Route path="/theme" element={<ThemePreview />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

@@ -45,6 +45,32 @@ the live site.
 When a change needs both a new API and a new site, they deploy in this order: `npm run api:migrate`,
 then `npm run api:deploy`, then `npm run deploy`.
 
+## Visual design
+
+The venue is the International Tennis Hall of Fame (the old Newport Casino) in Newport, Rhode
+Island. The vibe: Wimbledon, classy, late summer into fall, Newport coastal, old-money resort town.
+It should read as an elegant invitation, not a themed party: grass-court greens, cream and ivory,
+a touch of tennis purple, harbor navy, and warm fall accents (brass, rust, hydrangea) used sparingly.
+
+The theme lives in design tokens at the top of `src/styles/index.css`. Style with them; never
+hard-code a color or font family elsewhere:
+
+- Colors: `--color-bg`, `--color-surface`, `--color-text`, `--color-muted`, `--color-primary`,
+  `--color-secondary`, `--color-accent`, `--color-border`, `--color-on-primary` (text on primary
+  or secondary fills). `--color-border` is decorative only, never for text. `--color-accent` is
+  for small text, rules and ornaments, not large fills.
+- Fonts: `--font-display` (headings), `--font-body` (everything else), `--font-script` (an
+  occasional flourish line, never body copy). They load from Google Fonts via the `<link>` in
+  `index.html`; changing a font means changing both.
+
+Applied theme, "Center Court": bg `#F7F3E8`, surface `#FFFDF7`, text `#1E2B22`, muted `#56604F`,
+primary (clubhouse green) `#1F4D36`, secondary (tennis purple) `#4B2A5C`, accent (brass)
+`#8A6324`, border `#DCD3BE`; Cormorant Garamond / Lato / Pinyon Script. Two alternatives,
+"Harbor Regatta" (navy and sailcloth) and "Shingle & Rust" (green, rust and wheat), are on the
+temporary `#/theme` page (`src/pages/ThemePreview.tsx`, `.theme-*` styles), which is not in the
+menu. Once the couple picks a theme, apply it to the tokens and delete that page, its route and
+its styles. Any new text and background pairing must pass WCAG AA (4.5:1, or 3:1 for large text).
+
 ## Hosting
 
 GitHub Pages at ardenchew.github.io/debsite/, so Vite's `base` is `/debsite/` and the router uses
