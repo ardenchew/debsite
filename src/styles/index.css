@@ -169,7 +169,7 @@ fieldset {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: clamp(2.25rem, 7vh, 5rem) 1rem 2.5rem;
+  padding: clamp(1.75rem, 5vh, 3.5rem) 1rem 2.5rem;
 }
 
 .signin__backdrop,
@@ -242,7 +242,7 @@ fieldset {
    drop shadow sits on this wrapper because the card's mask would clip a box-shadow. */
 .signin__frame {
   position: relative;
-  width: min(100%, 37rem);
+  width: min(100%, 31rem);
   filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--color-text) 22%, transparent))
     drop-shadow(0 1.25rem 1.75rem color-mix(in srgb, var(--color-text) 30%, transparent));
   transition:
@@ -253,7 +253,7 @@ fieldset {
 .signin__card {
   position: relative;
   box-sizing: border-box;
-  padding: 3rem clamp(1.75rem, 6vw, 3.5rem); /* top and bottom clear the 48px corners */
+  padding: 2.4rem clamp(1.5rem, 5vw, 2.75rem) 2.2rem;
   text-align: center;
   background: var(--color-surface);
   /* Notch each corner with a 16px quarter circle (the mask uses only alpha). */
@@ -341,7 +341,7 @@ fieldset {
 .signin__request {
   margin: 0.35rem 0 0;
   font-family: var(--font-accent);
-  font-size: clamp(0.95rem, 3.9vw, 1.15rem);
+  font-size: clamp(0.88rem, 3.6vw, 1rem);
   line-height: 1.3;
   letter-spacing: 0.03em;
   color: var(--color-muted);
@@ -351,7 +351,7 @@ fieldset {
 .signin__title {
   margin: 0;
   font-family: var(--font-script);
-  font-size: clamp(2.2rem, 9.4vw, 3.9rem);
+  font-size: clamp(2.1rem, 8.6vw, 3.2rem);
   font-weight: 400;
   line-height: 1.15;
   color: var(--color-primary);
@@ -373,16 +373,16 @@ fieldset {
 
 .signin__divider {
   display: block;
-  max-width: 70%;
+  max-width: 55%;
   height: auto;
-  margin: 1.1rem auto 1.2rem;
+  margin: 0.7rem auto 0.75rem;
   color: var(--color-accent);
 }
 
 /* Each step (name, choose a guest, password) fills the same fixed-height area, so the card keeps
    one size whatever happens: a search, an error, a longer name. */
 .signin__steps {
-  height: 8.25rem;
+  height: 7.2rem;
 }
 
 .signin__step {
@@ -401,7 +401,7 @@ fieldset {
 }
 
 .signin__label {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.25rem;
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
@@ -411,73 +411,96 @@ fieldset {
   text-wrap: balance;
 }
 
-/* The field and its button on one line, both drawn with a fine underline only. */
-.signin__row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 0.5rem 1.25rem;
-  width: 100%;
+/* A field drawn as a fine brass underline, with room either side for the submit arrow, so the
+   centered text stays centered. */
+.signin__field {
+  position: relative;
+  width: min(100%, 20rem);
 }
 
 .signin__input {
-  flex: 1 1 10rem;
-  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
   margin: 0;
-  padding: 0.4rem 0.25rem;
+  padding: 0.3rem 2.25rem;
   font-family: var(--font-display);
   font-size: 1.1rem;
   text-align: center;
   color: var(--color-text);
   background: none;
   border: 0;
-  border-bottom: 1px solid var(--color-muted);
+  border-bottom: 1px solid var(--color-accent);
   border-radius: 0;
 }
 
 .signin__input::placeholder {
   font-style: italic;
-  color: var(--color-muted);
-  opacity: 0.8;
+  color: var(--color-accent);
+  opacity: 1;
 }
 
 /* Focus thickens the underline (a box-shadow, so nothing moves). */
 .signin__input:focus,
 .signin__input:focus-visible {
   outline: none;
-  box-shadow: 0 1px 0 0 var(--color-primary);
-  border-bottom-color: var(--color-primary);
+  box-shadow: 0 1px 0 0 var(--color-accent);
+}
+
+.signin__go {
+  position: absolute;
+  right: 0.15rem;
+  bottom: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--color-accent);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  animation: signin-fade 200ms ease both;
+}
+
+.signin__reveal {
+  position: absolute;
+  left: 0.15rem;
+  bottom: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--color-accent);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  animation: signin-fade 200ms ease both;
+}
+
+.signin__reveal:hover {
+  color: var(--color-primary);
+  background: none;
+}
+
+.signin__go:hover {
+  color: var(--color-primary);
+  background: none;
+}
+
+.signin__go:disabled {
+  opacity: 0.45;
+}
+
+@keyframes signin-fade {
+  from {
+    opacity: 0;
+    transform: translateX(-0.25rem);
+  }
 }
 
 .signin__card button {
   margin: 0;
-}
-
-.signin__submit {
-  flex: 0 0 auto;
-  padding: 0.4rem 0.25rem 0.3rem;
-  font-size: 0.9rem;
-  letter-spacing: 0.25em;
-  color: var(--color-primary);
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--color-accent);
-  border-radius: 0;
-}
-
-.signin__submit:hover {
-  color: var(--color-secondary);
-  background: none;
-  border-bottom-color: var(--color-secondary);
-}
-
-.signin__submit:disabled {
-  opacity: 0.45;
-}
-
-.signin__submit--sign-in {
-  min-width: 7.5rem;
 }
 
 .signin__link {
@@ -501,16 +524,10 @@ fieldset {
   border-bottom-color: var(--color-accent);
 }
 
-/* The name field stands alone, centered. */
-.signin__input--name {
-  flex: none;
-  width: min(100%, 19rem);
-}
-
 /* Reserved space for an error, empty until one appears. */
 .signin__message {
-  min-height: 2.7em;
-  margin: 0.6rem 0 0;
+  min-height: 2.6em;
+  margin: 0.4rem 0 0;
   font-size: 0.9rem;
   font-weight: 600;
   line-height: 1.35;
@@ -534,9 +551,11 @@ fieldset {
 }
 
 .signin__guest-name {
-  font-family: var(--font-script);
-  font-size: clamp(1.8rem, 7vw, 2.3rem);
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.2rem, 5vw, 1.4rem);
+  line-height: 1.3;
   color: var(--color-primary);
 }
 
@@ -546,20 +565,21 @@ fieldset {
   flex-wrap: wrap;
   justify-content: center;
   align-content: flex-start;
-  gap: 0.35rem 1.4rem;
+  gap: 0.1rem 1.1rem;
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
-  margin: 0.15rem 0 0.5rem;
+  margin: 0.1rem 0 0.2rem;
   padding: 0;
   overflow-y: auto;
   list-style: none;
 }
 
 .signin__choice {
-  padding: 0.15rem 0 0.1rem;
+  padding: 0.05rem 0 0;
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: 1rem;
+  line-height: 1.4;
   font-weight: 500;
   letter-spacing: normal;
   text-transform: none;
@@ -576,27 +596,23 @@ fieldset {
   border-bottom-color: var(--color-secondary);
 }
 
-/* Phones: the button drops below the field, so the area is a little taller. */
+/* Phones: the name prompt wraps to two lines, so the area is a little taller. */
 @media (max-width: 30rem) {
   .signin__steps {
-    height: 10.5rem;
-  }
-
-  .signin__row .signin__input {
-    flex-basis: 100%;
+    height: 8rem;
   }
 
   .signin {
-    padding-top: 1.75rem;
+    padding-top: 1.5rem;
   }
 
   .signin__card {
-    padding-top: 2.5rem;
-    padding-bottom: 2.25rem;
+    padding-top: 2.25rem;
+    padding-bottom: 2rem;
   }
 
   .signin__divider {
-    margin: 0.8rem auto 0.9rem;
+    margin: 0.6rem auto 0.65rem;
   }
 }
 
@@ -617,21 +633,23 @@ fieldset {
   }
 
   .signin__card {
-    padding-top: 2.25rem;
-    padding-bottom: 2rem;
+    padding-top: 2rem;
+    padding-bottom: 1.75rem;
   }
 
   .signin__title {
-    font-size: clamp(2.5rem, 7.5vh, 3.6rem);
+    font-size: clamp(2.1rem, 6.5vh, 3rem);
   }
 
   .signin__divider {
-    margin: 0.7rem auto 0.8rem;
+    margin: 0.55rem auto 0.6rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .signin__step {
+  .signin__step,
+  .signin__go,
+  .signin__reveal {
     animation: none;
   }
 

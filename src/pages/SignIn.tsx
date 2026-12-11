@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { fetchMe, lookupGuests } from '../api/guests';
@@ -18,6 +18,41 @@ const srcSet = (ext: 'avif' | 'jpg') => `${WATERCOLOR(1200, ext)} 1200w, ${WATER
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** The small arrow that appears inside a field once something is typed, to submit it. */
+function SubmitArrow({ label, disabled }: { label: string; disabled: boolean }) {
+  return (
+    <button type="submit" className="signin__go" aria-label={label} title={label} disabled={disabled}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M4 12 H19 M13.5 6.5 L19 12 L13.5 17.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
+}
+
+/**
+ * The eye that shows or hides the password, as on wed: it appears once something is typed, and a
+ * click leaves focus (and the caret) in the field rather than moving it to the eye.
+ */
+function RevealToggle({ shown, onToggle, disabled }: { shown: boolean; onToggle: () => void; disabled: boolean }) {
+  return (
+    <button
+      type="button"
+      className="signin__reveal"
+      aria-label={shown ? 'Hide password' : 'Show password'}
+      aria-pressed={shown}
+      onPointerDown={(e) => e.preventDefault()}
+      onClick={onToggle}
+      disabled={disabled}
+    >
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+        <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" />
+        <circle cx="12" cy="12" r="2.75" />
+        {shown && <path d="M4 20 20 4" />}
+      </svg>
+    </button>
+  );
+}
+
 /**
  * Sign-in, following wed's landing page (without its "Enter" step: the name field shows at once).
  * The guest types their name (or picks themself if several guests match), then enters the
@@ -35,6 +70,19 @@ export default function SignIn() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [exiting, setExiting] = useState(false);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const [revealPassword, setRevealPassword] = useState(false);
+  // Where the caret was when the eye was pressed: swapping the field's type can move it to the start.
+  const caretRef = useRef<[number | null, number | null] | null>(null);
+
+  useLayoutEffect(() => {
+    const input = passwordRef.current;
+    const caret = caretRef.current;
+    caretRef.current = null;
+    if (!input || !caret) return;
+    input.focus();
+    input.setSelectionRange(caret[0] ?? input.value.length, caret[1] ?? input.value.length);
+  }, [revealPassword]);
   useEffect(() => {
     if (!exiting) return;
     const timer = window.setTimeout(
@@ -87,6 +135,8 @@ export default function SignIn() {
       if (err instanceof ApiError && err.status === 401) {
         setError('Incorrect password. Please try again.');
         setPassword('');
+        // Clearing the field hides the arrow; if it had focus, put the guest back in the field.
+        passwordRef.current?.focus();
       } else {
         setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
       }
@@ -96,6 +146,7 @@ export default function SignIn() {
   }
 
   function startOver() {
+    setRevealPassword(false);
     setName('');
     setMatches(null);
     setChosen(null);
@@ -151,18 +202,20 @@ export default function SignIn() {
                 <label className="signin__label" htmlFor="signin-name">
                   Kindly enter your name to find your invitation
                 </label>
-                {/* No button: Enter (or the phone keyboard's Search key) submits the name. */}
-                <input
-                  id="signin-name"
-                  className="signin__input signin__input--name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Your full name"
-                  autoComplete="name"
-                  enterKeyHint="search"
-                  readOnly={busy}
-                  autoFocus
-                />
+                <div className="signin__field">
+                  <input
+                    id="signin-name"
+                    className="signin__input"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name"
+                    autoComplete="name"
+                    enterKeyHint="search"
+                    readOnly={busy}
+                    autoFocus
+                  />
+                  {name.trim() && <SubmitArrow label="Find my invitation" disabled={busy} />}
+                </div>
                 {loading ? <p className="signin__message signin__message--pending">Searching…</p> : message}
               </form>
             )}
@@ -193,24 +246,38 @@ export default function SignIn() {
                     Not you?
                   </button>
                 </p>
-                <div className="signin__row">
+                <div className="signin__field">
                   <input
                     id="signin-password"
+                    ref={passwordRef}
                     className="signin__input"
-                    type="password"
+                    type={revealPassword ? 'text' : 'password'}
                     aria-label="Password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Password from your invitation"
+                    placeholder="Password"
                     autoComplete="current-password"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="go"
                     readOnly={busy}
                     autoFocus
                   />
-                  <button type="submit" className="signin__submit signin__submit--sign-in" disabled={busy}>
-                    {loading ? 'Signing in…' : 'Sign in'}
-                  </button>
+                  {password && (
+                    <RevealToggle
+                      shown={revealPassword}
+                      onToggle={() => {
+                        const input = passwordRef.current;
+                        if (input) caretRef.current = [input.selectionStart, input.selectionEnd];
+                        setRevealPassword((shown) => !shown);
+                      }}
+                      disabled={busy}
+                    />
+                  )}
+                  {password && <SubmitArrow label="Sign in" disabled={busy} />}
                 </div>
-                {message}
+                {loading ? <p className="signin__message signin__message--pending">Signing in…</p> : message}
               </form>
             )}
           </div>
