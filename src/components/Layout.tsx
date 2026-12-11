@@ -5,12 +5,13 @@ import { useUser } from '../hooks/useUser';
 
 /**
  * The signed-in frame: a sticky menu, then the page. The one scrolling page passes no title (its
- * sections bring their own headings); a separate page such as Admin passes one.
+ * sections bring their own headings); a separate page such as Admin passes one, plus `wide` when
+ * it needs room for tables.
  *
  * On wide screens the menu is one centered row. On phones it is the couple's names and a "Menu"
  * button that drops a panel of links; the panel closes on any navigation, Esc or a tap outside.
  */
-export function Layout({ title, children }: { title?: string; children: ReactNode }) {
+export function Layout({ title, wide, children }: { title?: string; wide?: boolean; children: ReactNode }) {
   const { user, signOut } = useUser();
   const location = useLocation();
   const navRef = useRef<HTMLElement>(null);
@@ -70,7 +71,7 @@ export function Layout({ title, children }: { title?: string; children: ReactNod
         </div>
       </nav>
       {title ? (
-        <main className="page">
+        <main className={wide ? 'page page--wide' : 'page'}>
           <h1>{title}</h1>
           {children}
         </main>
