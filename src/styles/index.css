@@ -1251,11 +1251,30 @@ fieldset {
 
 .gifts__art {
   grid-area: art;
+  position: relative;
+  display: block;
+  isolation: isolate;
 }
 
 .gifts__art img {
   width: 100%;
   height: auto;
+}
+
+/* A soft pool of shadow on the "table" under each glass's base. */
+.gifts__art::after {
+  --shade: color-mix(in srgb, var(--color-text) 38%, transparent);
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  bottom: -4.5%;
+  height: 10%;
+  background:
+    radial-gradient(closest-side, var(--shade), transparent) 4% 50% / 46% 100% no-repeat,
+    radial-gradient(closest-side, var(--shade), transparent) 96% 50% / 46% 100% no-repeat;
+  filter: blur(2.5px);
 }
 
 .gifts__text {
