@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { fetchMe, lookupGuests } from '../api/guests';
@@ -8,8 +8,15 @@ import type { GuestName } from '../guests/shared';
 import { useUser } from '../hooks/useUser';
 import { resolveAsset } from '../utils/asset';
 
-/** How long the page fades out after a successful sign-in before Home opens. */
-const EXIT_TO_HOME_MS = 620;
+/**
+ * How long the toss plays after a successful sign-in before Home opens: the ball leaves the card's
+ * emblem and rises while the view follows it up into the sky, then everything fades to the page.
+ * Keep in step with the `signin-toss-*` animations.
+ */
+const EXIT_TO_HOME_MS = 2300;
+/** The class on <html> that fades Home in after the toss, and how long it stays. */
+const HOME_ENTRANCE_CLASS = 'signin-entrance';
+const HOME_ENTRANCE_MS = 1000;
 
 /** The venue watercolor, in `public/img/`, at two widths (AVIF with a JPG fallback). */
 const WATERCOLOR = (width: number, ext: 'avif' | 'jpg') => resolveAsset(`img/signin-watercolor-${width}.${ext}`);
@@ -53,6 +60,23 @@ function RevealToggle({ shown, onToggle, disabled }: { shown: boolean; onToggle:
   );
 }
 
+/** The tossed tennis ball, drawn like the emblem it leaves but at full size. */
+function TossedBall({ from }: { from: { x: number; y: number } }) {
+  const style = { '--ball-x': `${from.x}px`, '--ball-y': `${from.y}px` } as CSSProperties;
+  return (
+    <div className="signin__toss" style={style} aria-hidden="true">
+      <svg className="signin__ball" viewBox="0 0 32 32" width="48" height="48" focusable="false">
+        <circle className="signin__ball-fill" cx="16" cy="16" r="14" />
+        <g fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round">
+          <circle cx="16" cy="16" r="14" />
+          <path d="M6.3 5.9 Q13.9 16 6.3 26.1" />
+          <path d="M25.7 5.9 Q18.1 16 25.7 26.1" />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 /**
  * Sign-in, following wed's landing page (without its "Enter" step: the name field shows at once).
  * The guest types their name (or picks themself if several guests match), then enters the
@@ -70,10 +94,31 @@ export default function SignIn() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [exiting, setExiting] = useState(false);
+  /** Where the card's tennis-ball emblem was when sign-in succeeded: the toss starts there. */
+  const [tossFrom, setTossFrom] = useState<{ x: number; y: number } | null>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const [revealPassword, setRevealPassword] = useState(false);
   // Where the caret was when the eye was pressed: swapping the field's type can move it to the start.
   const caretRef = useRef<[number | null, number | null] | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+
+  // Where the card ends (plus a little air), so the painting can grow on wide screens without the
+  // clubhouse reaching the card. See .signin__painting.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const frame = frameRef.current;
+    if (!root || !frame) return;
+    const measure = () => {
+      const bottom = frame.offsetTop + frame.offsetHeight;
+      root.style.setProperty('--signin-sky', `${Math.round(bottom + 12)}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
 
   useLayoutEffect(() => {
     const input = passwordRef.current;
@@ -85,10 +130,16 @@ export default function SignIn() {
   }, [revealPassword]);
   useEffect(() => {
     if (!exiting) return;
-    const timer = window.setTimeout(
-      () => navigate(HOME_PATH, { replace: true }),
-      prefersReducedMotion() ? 40 : EXIT_TO_HOME_MS,
-    );
+    const reduced = prefersReducedMotion();
+    const timer = window.setTimeout(() => {
+      if (!reduced) {
+        // Home fades in from the color the toss ended on. The class outlives this page on purpose.
+        const root = document.documentElement;
+        root.classList.add(HOME_ENTRANCE_CLASS);
+        window.setTimeout(() => root.classList.remove(HOME_ENTRANCE_CLASS), HOME_ENTRANCE_MS);
+      }
+      navigate(HOME_PATH, { replace: true });
+    }, reduced ? 40 : EXIT_TO_HOME_MS);
     return () => window.clearTimeout(timer);
   }, [exiting, navigate]);
 
@@ -129,6 +180,11 @@ export default function SignIn() {
     setLoading(true);
     try {
       const profile = await fetchMe({ slug: chosen.slug, password });
+      // The emblem sits at (60, 21) in the bottom crest's 120 × 44 drawing.
+      const crest = frameRef.current?.querySelector('.signin__crest--bottom')?.getBoundingClientRect();
+      if (crest && !prefersReducedMotion()) {
+        setTossFrom({ x: crest.left + crest.width / 2, y: crest.top + (crest.height * 21) / 44 });
+      }
       signIn(profile, password);
       setExiting(true);
     } catch (err) {
@@ -174,13 +230,13 @@ export default function SignIn() {
   );
 
   return (
-    <div className={`signin${exiting ? ' signin--exit' : ''}`}>
+    <div ref={rootRef} className={`signin${exiting ? ' signin--exit' : ''}`}>
       {/* A soft, blurred copy fills the screen; the painting itself sits in front, edges feathered. */}
       {painting('signin__backdrop')}
       {painting('signin__painting')}
       <div className="signin__scrim" aria-hidden="true" />
 
-      <div className="signin__frame">
+      <div ref={frameRef} className="signin__frame">
         <FrameCrest className="signin__crest signin__crest--top" emblem="rings" />
         <main className="signin__card" aria-label="Sign in">
           <FrameCorner className="signin__corner signin__corner--tl" />
@@ -284,6 +340,8 @@ export default function SignIn() {
         </main>
         <FrameCrest className="signin__crest signin__crest--bottom" emblem="tennis-ball" flip />
       </div>
+      {exiting && tossFrom && <TossedBall from={tossFrom} />}
+      {exiting && <div className="signin__veil" aria-hidden="true" />}
     </div>
   );
 }

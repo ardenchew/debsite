@@ -56,7 +56,7 @@ export function FrameCrest({ className, emblem, flip = false }: { className?: st
         </g>
       ) : (
         // A tennis ball in outline, kept faint: its two seams curve in from either side.
-        <g fill="none" stroke="currentColor" strokeWidth="0.9" opacity="0.75" transform={`translate(0 ${flip ? 0 : 2})`}>
+        <g className="frame-emblem" fill="none" stroke="currentColor" strokeWidth="0.9" opacity="0.75" transform={`translate(0 ${flip ? 0 : 2})`}>
           <circle cx="60" cy="21" r="5.5" />
           <path d="M56.2 17 Q59.2 21 56.2 25" />
           <path d="M63.8 17 Q60.8 21 63.8 25" />
