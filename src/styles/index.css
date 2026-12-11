@@ -149,8 +149,7 @@ fieldset {
  * States, set by Layout as the guest scrolls:
  * - flat (at the very top of the one page): just the tabs over the hero, no card, no name;
  * - .nav--floating: the card lifts off the top edge, with its script name, a fine double rule and
- *   a soft shadow, translucent over whatever section it floats above;
- * - .nav--tucked (scrolling down, well into the page): the name folds away, leaving the tabs.
+ *   a soft shadow, translucent over whatever section it floats above.
  * Phones: the script name and a "Menu" button that drops a panel in the same card style.
  *
  * The masthead holds the menu's place in the page (--nav-h); the card floats over the page below.
@@ -199,15 +198,6 @@ fieldset {
   padding-top: 0.3rem;
   padding-bottom: 0.3rem;
   transform: translateY(var(--nav-gap));
-}
-
-.nav--tucked {
-  grid-template-rows: 0fr auto;
-}
-
-/* Keyboard focus anywhere in the menu brings the whole card back. */
-.nav--tucked:focus-within {
-  grid-template-rows: 1fr auto;
 }
 
 /* The card itself: sailcloth, a little translucent and blurred over the page, with a soft shadow.
@@ -270,7 +260,7 @@ fieldset {
   transform: none;
 }
 
-/* "The Fishers" between two fine scrolls. Folded away (0fr) when flat or tucked. */
+/* "The Fishers" between two fine scrolls. Folded away (0fr) while the menu lies flat. */
 .nav__brand-row {
   grid-column: 2;
   grid-row: 1;
@@ -285,8 +275,7 @@ fieldset {
     transform 0.45s var(--nav-ease);
 }
 
-.nav--floating:not(.nav--tucked) .nav__brand-row,
-.nav--tucked:focus-within .nav__brand-row {
+.nav--floating .nav__brand-row {
   opacity: 1;
   transform: none;
 }
@@ -504,9 +493,7 @@ fieldset {
   }
 
   .nav,
-  .nav--floating,
-  .nav--tucked,
-  .nav--tucked:focus-within {
+  .nav--floating {
     width: calc(100% - 1rem);
     padding: 0.3rem 0.75rem;
     grid-template-rows: auto;
