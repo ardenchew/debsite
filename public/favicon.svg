@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
   <!-- The sign-in crest's outline tennis ball (FrameCrest's 'tennis-ball' emblem), on a sailcloth
-       disc so it reads on dark tabs too. Colors: Harbor Regatta navy #1B2F4E on #F4F1EA. -->
+       disc so it reads on dark tabs too. Colors: Harbor Regatta brass #84622A (the crest's accent color) on #F4F1EA. -->
   <circle cx="16" cy="16" r="16" fill="#F4F1EA" />
-  <g fill="none" stroke="#1B2F4E" stroke-width="2.6" stroke-linecap="round">
+  <g fill="none" stroke="#84622A" stroke-width="2.6" stroke-linecap="round">
     <circle cx="16" cy="16" r="11.2" />
     <path d="M8.4 8 Q14.4 16 8.4 24" />
     <path d="M23.6 8 Q17.6 16 23.6 24" />
