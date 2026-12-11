@@ -190,7 +190,7 @@ export function Layout({ title, wide, children }: { title?: string; wide?: boole
             onClick={() => setOpenAt(open ? null : location.key)}
           >
             <svg className="nav__chevron" viewBox="0 0 24 12" width="24" height="12" aria-hidden="true">
-              <path d="M5 3.5 L12 9 L19 3.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M4 3 L12 9 L20 3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
           <div id="nav-menu" className="nav__menu">
