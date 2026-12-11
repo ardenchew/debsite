@@ -15,6 +15,10 @@
   --color-accent: #84622a; /* brass, 5.0:1 on bg: small text, rules, ornaments */
   --color-border: #d6d0c2; /* decorative only, not for text */
   --color-on-primary: #ffffff;
+  /* Sampled from the sign-in watercolor: the sky at the top of the screen (under its wash) and the
+     court. Only for the sign-in page's overscroll and browser chrome, never for text. */
+  --color-painting-sky: #e1e6e7;
+  --color-painting-grass: #bec881;
 
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -641,9 +645,6 @@ html:has(.modal[open]) {
    screen's bottom when the painting has sunk its full 5%. */
 .signin__painting {
   --painting-h: max(86svh, min(81.28vw, (100svh - var(--signin-sky, 30rem)) / 0.42));
-  /* The painting's width, and the feather each side: none once it spans the screen. */
-  --painting-w: calc(var(--painting-h) * 1.2303);
-  --painting-feather: max(0px, min(9%, (100vw - var(--painting-w)) / 2));
   left: 50%;
   bottom: calc(-1 * min(0.05 * var(--painting-h), var(--painting-h) - 86svh));
   z-index: -2;
@@ -651,30 +652,85 @@ html:has(.modal[open]) {
 }
 
 .signin__painting img {
+  display: block;
   width: auto;
   height: var(--painting-h);
   max-width: none;
-  /* Masks use only alpha: any opaque color would do. Feather the sides and the top of the sky. */
+}
+
+/* Masks use only alpha: any opaque color would do. The painting's own edges melt into its mirrored
+   copies either side, and the top of its sky into the backdrop. */
+.signin__canvas img {
   -webkit-mask-image:
-    linear-gradient(
-      to right,
-      transparent,
-      var(--color-text) var(--painting-feather),
-      var(--color-text) calc(100% - var(--painting-feather)),
-      transparent
-    ),
+    linear-gradient(to right, transparent 0.5%, var(--color-text) 3%, var(--color-text) 97%, transparent 99.5%),
     linear-gradient(to bottom, transparent, var(--color-text) 22%);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(
-      to right,
-      transparent,
-      var(--color-text) var(--painting-feather),
-      var(--color-text) calc(100% - var(--painting-feather)),
-      transparent
-    ),
+    linear-gradient(to right, transparent 0.5%, var(--color-text) 3%, var(--color-text) 97%, transparent 99.5%),
     linear-gradient(to bottom, transparent, var(--color-text) 22%);
   mask-composite: intersect;
+}
+
+/* Where the screen is wider than the painting, mirror images of it carry on from each side, softened
+   so they read as more of the same wash rather than a repeat: one continuous painting, no blue
+   margins. Mirrored, the pixels either side of each seam match. */
+.signin__mirror {
+  position: absolute;
+  top: 0;
+}
+
+/* The painting's outermost 1% is paler, like the edge of the paper, so each mirror tucks 3% under
+   it, hiding both its own pale edge and the blur's soft one, while the painting fades out over
+   that same 3% to show the mirror instead. */
+.signin__mirror--left {
+  right: 97%;
+}
+
+.signin__mirror--right {
+  left: 97%;
+}
+
+.signin__mirror img {
+  /* Flipped, and a touch taller so the blur's soft edge sits below the screen. The masks below
+     are flipped with it, so each is drawn fading toward the seam's far side as seen unflipped. */
+  transform: scale(-1, 1.015);
+  transform-origin: top;
+  filter: blur(5px) saturate(0.9);
+}
+
+.signin__mirror--left img {
+  -webkit-mask-image:
+    linear-gradient(to right, var(--color-text) 40%, transparent),
+    linear-gradient(to bottom, transparent, var(--color-text) 22%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, var(--color-text) 40%, transparent),
+    linear-gradient(to bottom, transparent, var(--color-text) 22%);
+  mask-composite: intersect;
+}
+
+.signin__mirror--right img {
+  -webkit-mask-image:
+    linear-gradient(to left, var(--color-text) 40%, transparent),
+    linear-gradient(to bottom, transparent, var(--color-text) 22%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to left, var(--color-text) 40%, transparent),
+    linear-gradient(to bottom, transparent, var(--color-text) 22%);
+  mask-composite: intersect;
+}
+
+/* On the sign-in page only (SignIn.tsx sets the class): no rubber-band scrolling, and where a
+   browser shows past the page anyway, sky above and court below rather than a white strip. */
+html.signin-page {
+  overscroll-behavior: none;
+  background: linear-gradient(to bottom, var(--color-painting-sky) 50%, var(--color-painting-grass) 50%);
+  background-color: var(--color-painting-sky);
+}
+
+html.signin-page body {
+  overscroll-behavior: none;
+  background: transparent;
 }
 
 /* A wash over the sky only, strongest behind the card and gone well above the roofline. */

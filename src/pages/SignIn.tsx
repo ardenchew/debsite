@@ -33,6 +33,40 @@ function handOffPainting(root: HTMLElement) {
 const WATERCOLOR = (width: number, ext: 'avif' | 'jpg') => resolveAsset(`img/signin-watercolor-${width}.${ext}`);
 const srcSet = (ext: 'avif' | 'jpg') => `${WATERCOLOR(1200, ext)} 1200w, ${WATERCOLOR(2244, ext)} 2244w`;
 
+/**
+ * Whether to put the cursor in the name field on arrival: only with a mouse or trackpad. On a phone
+ * that would open the keyboard over the watercolor before the guest has seen it.
+ */
+const canAutoFocusOnArrival = () =>
+  typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+/**
+ * While the sign-in page is open: the `signin-page` class on <html> (sky and court colors past the
+ * page, no rubber-band scrolling) and a sky-colored browser toolbar where browsers tint it. Both
+ * are put back when the page closes.
+ */
+function useSignInPageChrome() {
+  useEffect(() => {
+    const html = document.documentElement;
+    html.classList.add('signin-page');
+    const sky = getComputedStyle(html).getPropertyValue('--color-painting-sky').trim();
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const previous = meta?.content ?? null;
+    const created = !meta;
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      document.head.append(meta);
+    }
+    if (sky) meta.content = sky;
+    return () => {
+      html.classList.remove('signin-page');
+      if (created) meta.remove();
+      else if (previous !== null) meta.content = previous;
+    };
+  }, []);
+}
+
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -82,6 +116,9 @@ export default function SignIn() {
   const { user, signIn } = useUser();
   const navigate = useNavigate();
   const [name, setName] = useState('');
+  // The name field takes focus on arrival with a mouse, or once the guest asks for it again.
+  const [focusName, setFocusName] = useState(canAutoFocusOnArrival);
+  useSignInPageChrome();
   const [matches, setMatches] = useState<GuestName[] | null>(null);
   const [chosen, setChosen] = useState<GuestName | null>(null);
   const [password, setPassword] = useState('');
@@ -184,6 +221,7 @@ export default function SignIn() {
   }
 
   function startOver() {
+    setFocusName(true);
     setRevealPassword(false);
     setName('');
     setMatches(null);
@@ -193,6 +231,7 @@ export default function SignIn() {
   }
 
   function searchAgain() {
+    setFocusName(true);
     setMatches(null);
     setError('');
   }
@@ -204,7 +243,7 @@ export default function SignIn() {
     </p>
   );
 
-  const painting = (className: string) => (
+  const picture = (className: string) => (
     <picture className={className} aria-hidden="true">
       <source type="image/avif" srcSet={srcSet('avif')} sizes="100vw" />
       <img src={WATERCOLOR(2244, 'jpg')} srcSet={srcSet('jpg')} sizes="100vw" alt="" />
@@ -214,8 +253,12 @@ export default function SignIn() {
   return (
     <div ref={rootRef} className={`signin${exiting ? ' signin--exit' : ''}`}>
       {/* A soft, blurred copy fills the screen; the painting itself sits in front, edges feathered. */}
-      {painting('signin__backdrop')}
-      {painting('signin__painting')}
+      {picture('signin__backdrop')}
+      <div className="signin__painting" aria-hidden="true">
+        {picture('signin__mirror signin__mirror--left')}
+        {picture('signin__canvas')}
+        {picture('signin__mirror signin__mirror--right')}
+      </div>
       <div className="signin__scrim" aria-hidden="true" />
 
       <div ref={frameRef} className="signin__frame">
@@ -250,7 +293,7 @@ export default function SignIn() {
                     autoComplete="name"
                     enterKeyHint="search"
                     readOnly={busy}
-                    autoFocus
+                    autoFocus={focusName}
                   />
                   {name.trim() && <SubmitArrow label="Find my invitation" disabled={busy} />}
                 </div>
