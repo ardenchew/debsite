@@ -1,15 +1,12 @@
 import type { ReactElement } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router';
-import { ADMIN_PATH, GIFTS_PATH, HOME_PATH, RSVP_PATH, SCHEDULE_PATH } from './config/nav';
+import { ADMIN_PATH, HOME_PATH } from './config/nav';
 import { EventsProvider } from './context/EventsProvider';
 import { RsvpProvider } from './context/RsvpProvider';
 import { UserProvider } from './context/UserProvider';
 import { useUser } from './hooks/useUser';
 import Admin from './pages/Admin';
-import Gifts from './pages/Gifts';
 import Home from './pages/Home';
-import Rsvp from './pages/Rsvp';
-import Schedule from './pages/Schedule';
 import SignIn from './pages/SignIn';
 import ThemePreview from './pages/ThemePreview';
 import './styles/index.css';
@@ -29,15 +26,10 @@ function AdminRoute({ children }: { children: ReactElement }) {
 }
 
 function AppRoutes() {
-  const guestPage = (page: ReactElement) => <ProtectedRoute>{page}</ProtectedRoute>;
   return (
     <Routes>
       {/* Sign-in sends signed-in guests to Home itself, after its exit fade on a fresh sign-in. */}
       <Route path="/" element={<SignIn />} />
-      <Route path={HOME_PATH} element={guestPage(<Home />)} />
-      <Route path={SCHEDULE_PATH} element={guestPage(<Schedule />)} />
-      <Route path={RSVP_PATH} element={guestPage(<Rsvp />)} />
-      <Route path={GIFTS_PATH} element={guestPage(<Gifts />)} />
       <Route
         path={ADMIN_PATH}
         element={
@@ -48,6 +40,19 @@ function AppRoutes() {
       />
       {/* Temporary theme comparison, not in the menu: remove once a theme is chosen. */}
       <Route path="/theme" element={<ThemePreview />} />
+      {/*
+        The one scrolling page: #/home, #/schedule and #/gifts scroll it to that section, and
+        #/rsvp opens the RSVP modal over it. One route, so moving between them keeps the page
+        mounted; Home sends any other path to sign-in.
+      */}
+      <Route
+        path="/:section"
+        element={
+          <ProtectedRoute>
+            <Home />
+          </ProtectedRoute>
+        }
+      />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

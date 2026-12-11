@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../api/client';
-import { Layout } from '../components/Layout';
 import { displayName } from '../guests/shared';
 import { useRsvp } from '../hooks/useRsvp';
 import { statusLabel } from '../rsvp/labels';
@@ -20,8 +19,9 @@ const toDraft = (member: PartyMemberRsvp): Draft => ({
 });
 
 /**
- * Placeholder RSVP page: one plain form for the whole party, saved with PUT /rsvp. The data flow
- * is the real one; the form is a stand-in to replace with the real design.
+ * Placeholder RSVP form: one plain form for the whole party, saved with PUT /rsvp. It shows in
+ * RsvpModal over the page. The data flow is the real one; the form is a stand-in to replace with
+ * the real design.
  */
 export default function Rsvp() {
   const { data, loading, loadError, reload, save } = useRsvp();
@@ -66,7 +66,7 @@ export default function Rsvp() {
   const eventName = (slug: string) => data?.events.find((event) => event.slug === slug)?.name ?? slug;
 
   return (
-    <Layout title="RSVP">
+    <>
       {loading && !data && <p>Loading…</p>}
       {loadError && (
         <p role="alert">
@@ -128,10 +128,10 @@ export default function Rsvp() {
           <button type="submit" disabled={busy}>
             Save
           </button>
-          {saved && <span>Saved!</span>}
+          {saved && <span role="status">Saved!</span>}
           {error && <p role="alert">{error}</p>}
         </form>
       )}
-    </Layout>
+    </>
   );
 }
