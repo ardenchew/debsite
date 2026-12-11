@@ -1218,6 +1218,128 @@ fieldset {
   min-height: calc(100svh - var(--nav-h));
 }
 
+/* Gifts: a script title over a brass rule with a tennis ball at its centre, then the two Honey
+   Deuces beside the note and registry button (above them on phones). Plain background. */
+.gifts__inner {
+  max-width: 54rem;
+  margin: 0 auto;
+}
+
+.gifts__head {
+  margin-bottom: clamp(1.75rem, 4vh, 2.5rem);
+  text-align: center;
+}
+
+.gifts__head h2 {
+  margin: 0;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(3rem, 7vw, 3.75rem);
+  line-height: 1.1;
+  color: var(--color-primary);
+}
+
+.gifts__flourish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0.4rem auto 0;
+  color: var(--color-accent);
+}
+
+.gifts__flourish::before,
+.gifts__flourish::after {
+  content: '';
+  width: clamp(3.5rem, 12vw, 6.5rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+
+.gifts__flourish::after {
+  background: linear-gradient(90deg, currentColor, transparent);
+}
+
+.gifts__ball {
+  flex: none;
+  display: block;
+}
+
+.gifts__body {
+  display: grid;
+  grid-template-columns: minmax(0, 18rem) minmax(0, 26rem);
+  justify-content: center;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 3.5rem);
+}
+
+.gifts__art img {
+  width: 100%;
+  height: auto;
+}
+
+.gifts__text {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.gifts__text--ready {
+  opacity: 1;
+}
+
+.gifts__text p {
+  margin: 0 0 1em;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+a.gifts__button {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.7rem 1.6rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: 2px;
+}
+
+a.gifts__button:hover {
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
+}
+
+.gifts__text p.gifts__soon {
+  margin-top: 0.5rem;
+  font-family: var(--font-accent);
+  font-size: 1.15rem;
+  letter-spacing: 0.12em;
+  color: var(--color-accent);
+}
+
+@media (max-width: 44rem) {
+  .gifts__body {
+    grid-template-columns: minmax(0, 26rem);
+    gap: 1.75rem;
+    text-align: center;
+  }
+
+  .gifts__art {
+    justify-self: center;
+    width: min(100%, 15rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gifts__text {
+    transition: none;
+  }
+}
+
 /* The RSVP modal over the page. The dialog's box is the panel, so clicks outside it hit the
    backdrop. The page behind it stays put. */
 html:has(.modal[open]) {
