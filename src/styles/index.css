@@ -21,6 +21,8 @@
   --font-accent: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif; /* small caps flourish */
   --font-script: 'Pinyon Script', 'Snell Roundhand', cursive; /* invitation script, display sizes only */
 
+  --nav-h: 3.5rem; /* the sticky signed-in menu */
+
   font-family: var(--font-body);
   font-size: 1.0625rem;
   line-height: 1.6;
@@ -138,20 +140,390 @@ fieldset {
   margin-bottom: 1rem;
 }
 
+/* Signed-in menu: sticky over the one scrolling page (and Admin). */
 .nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: var(--nav-h);
+  box-sizing: border-box;
   display: flex;
-  gap: 1rem;
   align-items: center;
-  padding: 1rem;
+  gap: 1rem;
+  padding: 0 1rem;
+  background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--color-border);
 }
 
-.nav a.active {
-  font-weight: bold;
+.nav__links {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: clamp(0.85rem, 4vw, 2.5rem);
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
 }
 
-.nav button {
+.nav__links a {
+  font-family: var(--font-accent);
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+  color: var(--color-text);
+  text-decoration: none;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid transparent;
+}
+
+/* Centered while it fits; scrolls from its start (not clipped on the left) when it doesn't. */
+.nav__links > :first-child {
   margin-left: auto;
+}
+
+.nav__links > :last-child {
+  margin-right: auto;
+}
+
+@media (max-width: 30rem) {
+  .nav__links a {
+    font-size: 1.02rem;
+  }
+}
+
+.nav__links a:hover {
+  color: var(--color-secondary);
+}
+
+.nav__links a.active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-accent);
+}
+
+.nav .nav__signout {
+  margin: 0;
+  padding: 0.3rem 0;
+  font-size: 0.72rem;
+  color: var(--color-muted);
+  background: none;
+  border: none;
+}
+
+.nav .nav__signout:hover {
+  color: var(--color-primary);
+  background: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/*
+ * Hero, the Home section. The couple's photo (2400 x 1300) sits low: the bottom of the screen cuts
+ * it 55% of the way down, at their waists, and the rest (their legs) lies below the fold, fading
+ * out at its foot. Above the photo, a haze made from its own top rows carries the overcast sky up
+ * the screen and fades softly into the page; the text sits in that open space.
+ */
+.hero {
+  --photo-w: max(100vw, min(300vw, 180svh)); /* keep in step with PHOTO_SIZES in Hero.tsx */
+  --photo-h: calc(var(--photo-w) * 1300 / 2400);
+  --photo-above-fold: calc(var(--photo-h) * 0.55);
+  --sky-overlap: calc(var(--photo-h) * 0.05);
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero__content {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(100svh - var(--nav-h) - var(--photo-above-fold));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.75rem, 2vh, 1.75rem) 1rem clamp(0.5rem, 1.5vh, 1.25rem);
+  text-align: center;
+}
+
+:where(.hero__content) p {
+  margin: 0;
+}
+
+.hero__names {
+  margin: 0;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(3.25rem, min(9vw, 9.5svh), 6rem);
+  line-height: 1.1;
+  color: var(--color-primary);
+}
+
+.hero__amp {
+  font-size: 0.8em;
+  color: var(--color-secondary);
+}
+
+.hero__place {
+  margin-top: 0.35rem;
+  font-family: var(--font-accent);
+  font-size: clamp(1.1rem, 2.4vw, 1.4rem);
+  letter-spacing: 0.16em;
+  color: var(--color-text);
+}
+
+.hero__date {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+  color: var(--color-text);
+}
+
+.hero__date::before {
+  content: '';
+  display: block;
+  width: 3rem;
+  height: 1px;
+  margin: 0.5rem auto 0.55rem;
+  background: var(--color-accent);
+}
+
+.hero__media {
+  position: relative;
+  flex: none;
+  width: var(--photo-w);
+  height: var(--photo-h);
+}
+
+.hero__photo {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  /* Masks use only alpha: a feathered top into the haze behind it, and a long fade at the foot. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 4.5%, #000 72%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 4.5%, #000 72%, transparent);
+}
+
+/* The haze: from the top of the hero down to just inside the photo's top, fading out upwards. */
+.hero__sky {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - var(--sky-overlap));
+  height: calc(100svh - var(--nav-h) - var(--photo-above-fold) + var(--sky-overlap));
+  min-height: var(--sky-overlap);
+  /* An eased fade (alpha only), so there is no visible edge where the haze ends. */
+  -webkit-mask-image: linear-gradient(
+    to top,
+    #000 0%,
+    rgb(0 0 0 / 0.8) 14%,
+    rgb(0 0 0 / 0.55) 30%,
+    rgb(0 0 0 / 0.3) 48%,
+    rgb(0 0 0 / 0.12) 66%,
+    rgb(0 0 0 / 0.03) 82%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to top,
+    #000 0%,
+    rgb(0 0 0 / 0.8) 14%,
+    rgb(0 0 0 / 0.55) 30%,
+    rgb(0 0 0 / 0.3) 48%,
+    rgb(0 0 0 / 0.12) 66%,
+    rgb(0 0 0 / 0.03) 82%,
+    transparent 100%
+  );
+}
+
+/* The photo's top 4% stretched to fill the haze and flipped, so its bottom edge is the photo's
+   top row; it overhangs the haze box so the blur has no soft edge inside it. */
+.hero__sky-fill {
+  position: absolute;
+  inset: -48px;
+  background-size: 100% 2500%;
+  background-position: center top;
+  background-repeat: no-repeat;
+  transform: scaleY(-1);
+  filter: blur(26px);
+}
+
+/* Countdown to the wedding, under the hero text. */
+.countdown {
+  margin-top: clamp(0.75rem, 2.2vh, 1.5rem);
+}
+
+.countdown__label {
+  font-family: var(--font-accent);
+  font-size: clamp(1rem, 2vw, 1.15rem);
+  letter-spacing: 0.14em;
+  color: var(--color-primary);
+}
+
+.countdown__units {
+  display: flex;
+  justify-content: center;
+  gap: clamp(1.1rem, 4.5vw, 2.5rem);
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.countdown__unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 3ch;
+}
+
+.countdown__value {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 5vw, 2.75rem);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--color-primary);
+  animation: countdown-tick 0.3s ease-out;
+}
+
+.countdown__unit-label {
+  margin-top: 0.15rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.countdown__done {
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--color-primary);
+}
+
+@keyframes countdown-tick {
+  from {
+    opacity: 0.5;
+    transform: translateY(-0.08em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown__value {
+    animation: none;
+  }
+}
+
+/* Sections after the hero. scroll-margin keeps their tops clear of the sticky menu. */
+.section {
+  scroll-margin-top: var(--nav-h);
+  padding: clamp(3rem, 8vh, 5rem) 1rem;
+}
+
+.section + .section {
+  border-top: 1px solid var(--color-border);
+}
+
+.section__inner {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+/* The last section fills the screen below the menu, so the page can scroll it to the top. */
+.section--last {
+  box-sizing: border-box;
+  min-height: calc(100svh - var(--nav-h));
+}
+
+/* The RSVP button floating over the one page, bottom right. */
+.rsvp-fab {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 2rem);
+  z-index: 5;
+  padding: 0.6rem 1.5rem;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: 2px;
+  box-shadow: 0 0.4rem 1.2rem color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+.rsvp-fab:hover {
+  color: var(--color-on-primary);
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
+}
+
+/* The RSVP modal over the page. The dialog's box is the panel, so clicks outside it hit the
+   backdrop. The page behind it stays put. */
+html:has(.modal[open]) {
+  overflow: hidden;
+}
+
+.modal {
+  box-sizing: border-box;
+  width: min(40rem, 100vw - 2rem);
+  max-width: none;
+  max-height: calc(100svh - 2rem);
+  padding: 0;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  overscroll-behavior: contain;
+}
+
+.modal::backdrop {
+  background: color-mix(in srgb, var(--color-primary) 55%, transparent);
+}
+
+.modal__panel {
+  padding: 1.25rem 1.5rem 1.75rem;
+}
+
+.modal__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.modal .modal__close {
+  margin: 0;
+  padding: 0.3rem 0;
+  color: var(--color-muted);
+  background: none;
+  border: none;
+}
+
+.modal .modal__close:hover {
+  color: var(--color-primary);
+  background: none;
 }
 
 /*
