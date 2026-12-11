@@ -13,10 +13,10 @@ import { resolveAsset } from '../utils/asset';
  * emblem and rises while the view follows it up into the sky, then everything fades to the page.
  * Keep in step with the `signin-toss-*` animations.
  */
-const EXIT_TO_HOME_MS = 1800;
+const EXIT_TO_HOME_MS = 2300;
 /** The class on <html> that fades Home in after the toss, and how long it stays. */
 const HOME_ENTRANCE_CLASS = 'signin-entrance';
-const HOME_ENTRANCE_MS = 900;
+const HOME_ENTRANCE_MS = 1000;
 
 /** The venue watercolor, in `public/img/`, at two widths (AVIF with a JPG fallback). */
 const WATERCOLOR = (width: number, ext: 'avif' | 'jpg') => resolveAsset(`img/signin-watercolor-${width}.${ext}`);

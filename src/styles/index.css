@@ -1076,14 +1076,14 @@ html:has(.modal[open]) {
 
 /* After a successful sign-in the ball is tossed from the card's emblem. The view follows it up into
    the sky: the card and the painting sink away below while the ball rises and slows, as at the top
-   of a toss. Then a veil in the page's color fades in, and Home fades in from it. 1.8s in all, as
+   of a toss. Then a veil in the page's color fades in, and Home fades in from it. 2.3s in all, as
    EXIT_TO_HOME_MS in SignIn.tsx. */
 .signin--exit .signin__frame {
-  animation: signin-toss-sink-card 700ms cubic-bezier(0.5, 0, 0.75, 0) 80ms both;
+  animation: signin-toss-sink-card 900ms cubic-bezier(0.5, 0, 0.75, 0) 100ms both;
 }
 
 .signin--exit .signin__painting {
-  animation: signin-toss-pan 1400ms cubic-bezier(0.45, 0, 0.2, 1) 120ms both;
+  animation: signin-toss-pan 1800ms cubic-bezier(0.45, 0, 0.2, 1) 150ms both;
 }
 
 .signin--exit .signin__scrim {
@@ -1097,14 +1097,14 @@ html:has(.modal[open]) {
   z-index: 2;
   color: var(--color-accent);
   pointer-events: none;
-  animation: signin-toss-rise 1300ms cubic-bezier(0.15, 0.6, 0.3, 1) 120ms both;
+  animation: signin-toss-rise 1700ms cubic-bezier(0.15, 0.6, 0.3, 1) both;
 }
 
 .signin__ball {
   display: block;
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 0.4rem 0.6rem color-mix(in srgb, var(--color-text) 25%, transparent));
-  animation: signin-toss-spin 1700ms cubic-bezier(0.2, 0.6, 0.35, 1) both;
+  animation: signin-toss-spin 1700ms cubic-bezier(0.15, 0.6, 0.3, 1) both;
 }
 
 .signin__veil {
@@ -1113,7 +1113,12 @@ html:has(.modal[open]) {
   z-index: 3;
   background: var(--color-bg);
   pointer-events: none;
-  animation: signin-toss-veil 600ms ease-in-out 1150ms both;
+  animation: signin-toss-veil 700ms ease-in-out 1600ms both;
+}
+
+/* The ball replaces the emblem it leaves, so there is only ever one. */
+.signin--exit .signin__crest--bottom .frame-emblem {
+  opacity: 0;
 }
 
 .signin__ball-fill {
@@ -1140,25 +1145,14 @@ html:has(.modal[open]) {
   }
 }
 
-/* Out of the emblem (its size), a slight dip as it's thrown, then spinning away, smaller. */
+/* The ball takes the emblem's place at the emblem's size, then grows as it rises, spinning. */
 @keyframes signin-toss-spin {
-  0% {
-    opacity: 0;
+  from {
     transform: translate(-50%, -50%) scale(0.26);
   }
 
-  8% {
-    opacity: 1;
-    transform: translate(-50%, -50%) translateY(4px) scale(1);
-  }
-
-  75% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0.9;
-    transform: translate(-50%, -50%) scale(0.8) rotate(620deg);
+  to {
+    transform: translate(-50%, -50%) scale(1.35) rotate(620deg);
   }
 }
 
@@ -1174,7 +1168,7 @@ html:has(.modal[open]) {
 
 /* Home, just after the toss, fades in from the veil's color. */
 .signin-entrance #root {
-  animation: signin-toss-veil 700ms ease-out both;
+  animation: signin-toss-veil 800ms ease-out both;
 }
 
 /* Short screens: a more compact card, so it stays in the sky. */
