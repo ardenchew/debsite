@@ -13,7 +13,7 @@ npm run api:dev        # API + local database on :8787 (the `debsite-api` launch
 npm run dev            # http://localhost:5173/debsite/
 ```
 
-Local test data (guest password `guest123`, admin password `admin123`) is in `seed/local.sql`,
+Local test data (guest password `guest123`, admin password `DeezNups`) is in `seed/local.sql`,
 which `api:dev` loads into the local database only.
 
 ## Secrets

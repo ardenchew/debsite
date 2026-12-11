@@ -35,7 +35,7 @@ npm run dev       # the site, in a second terminal
 
 Then open http://localhost:5173/debsite/. Sign-in needs the API running. `api:dev` applies
 `migrations/` to a local database under `.wrangler/` and loads the test data in `seed/local.sql`
-(guest password `guest123` for anyone; admin password `admin123` for any of the four admins).
+(guest password `guest123` for anyone; admin password `DeezNups` for any of the four admins).
 
 ## First-time setup (once)
 
