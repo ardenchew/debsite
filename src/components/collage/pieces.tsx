@@ -45,17 +45,33 @@ const mix = (a: string, pct: number, b: string) => `color-mix(in srgb, var(${a})
 const fill = (color: string): CSSProperties => ({ fill: color });
 
 /* ----------------------------------------------------------------------------------------------
- * Photographs, cut out and optimized for the dark ground: a Georgian silver tea tray and a dried
- * wildflower bouquet (sources in public/img/collage/SOURCES.md).
+ * Photographs, cut out and optimized for the dark ground: a Georgian silver tea tray and a calla-lily
+ * and orchid bridal bouquet (sources in public/img/collage/SOURCES.md).
  * -------------------------------------------------------------------------------------------- */
 
-function Cutout({ name, width, height }: { name: string; width: number; height: number }) {
+/**
+ * A cut-out photo as AVIF, then WebP; with `png`, a PNG is the last fallback for browsers that read
+ * neither.
+ */
+function Cutout({
+  name,
+  width,
+  height,
+  png = false,
+}: {
+  name: string;
+  width: number;
+  height: number;
+  png?: boolean;
+}) {
+  const src = (ext: string) => resolveAsset(`img/collage/${name}.${ext}`);
   return (
     <picture>
-      <source srcSet={resolveAsset(`img/collage/${name}.avif`)} type="image/avif" />
+      <source srcSet={src('avif')} type="image/avif" />
+      {png && <source srcSet={src('webp')} type="image/webp" />}
       <img
         className="collage__cutout"
-        src={resolveAsset(`img/collage/${name}.webp`)}
+        src={src(png ? 'png' : 'webp')}
         alt=""
         width={width}
         height={height}
@@ -69,8 +85,11 @@ function Cutout({ name, width, height }: { name: string; width: number; height: 
 /** A silver oval tea tray with two handles, seen from above and stood on end. */
 export const SilverTray = () => <Cutout name="tray" width={858} height={1400} />;
 
-/** A dried wildflower bouquet (statice, yarrow, billy buttons, grasses), its stems bound in twine. */
-export const Bouquet = () => <Cutout name="bouquet" width={867} height={1100} />;
+/**
+ * A bridal bouquet: pink calla lilies, magenta cymbidium orchids, pale green anthuriums and greenery,
+ * with deep-red amaranthus trailing down and the stems tied in ivory silk ribbon.
+ */
+export const Bouquet = () => <Cutout name="bouquet-calla" width={560} height={665} png />;
 
 /* ----------------------------------------------------------------------------------------------
  * The couple's photo on letterpress stock: a deckled edge, paper grain, a pressed inner line and a
