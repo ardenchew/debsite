@@ -211,10 +211,23 @@ pink page turned grey in testing, which is why the page is white rather than blu
 The Admin page has a **Themes** tab (`#/admin?tab=themes`) that draws Chambord (the site's theme),
 Harbor Regatta and a **Custom** palette side by side on desktop (stacked on phones), each as a small
 sample of the site (menu, hero, the dark band, the Schedule's stripes, buttons) in its own colors and
-fonts, with swatches, the font names and contrast checks. It is for looking only: nothing there
-changes the site. In the Custom card each color square is a color picker; **Save selection** stores
-it (`settings.theme_custom`, JSON) so every admin, Debbie included, sees the same one. Saving never
-applies it to the site. Custom is drawn in the site's fonts and starts from **Center Court** (above,
-plus stripes `#3D6A40` at 5% and a deep green band `#12301F`). Strawberry Matcha was dropped from the
-tab at the user's request; it is still previewable with `?theme=matcha`. The presets live in
-`src/themes/shared.ts`: keep them in step with the tokens in `src/styles/index.css`.
+fonts, with swatches, the font names and contrast checks. Nothing there changes the site for guests.
+
+- **Custom colors:** each color square is a color picker.
+- **Custom fonts:** a dropdown per role (headings, body, small capitals, script). Each option is drawn
+  in its own face with a sample line, and hovering or arrowing onto one shows it on the Custom sample
+  before it's picked. The offered fonts are `FONT_OPTIONS` in `src/themes/fonts.ts`; the Worker only
+  accepts those.
+- **Save selection** stores colors and fonts (`settings.theme_custom`, JSON) so every admin, Debbie
+  included, sees the same Custom card. It never applies it to the site. Palettes saved before fonts
+  existed keep Center Court's fonts.
+- **See it on the site** (Harbor Regatta and Custom) opens the whole site in that theme in a new tab,
+  only in that browser: `?theme=harbor`, or `?theme=custom&palette=…` with the current, even unsaved,
+  colors and fonts in the URL (`encodePalette`). Nothing is written to the database; the browser
+  remembers the preview until the banner's "Back to Chambord" link (`?theme=default`). Anyone with
+  such a link sees the same preview in their own browser only.
+
+Custom starts from **Center Court** (above, plus stripes `#3D6A40` at 5% and a deep green band
+`#12301F`; fonts Cormorant Garamond, Lato, Cormorant SC, Pinyon Script). Strawberry Matcha was
+dropped from the tab at the user's request; it is still previewable with `?theme=matcha`. The presets
+live in `src/themes/shared.ts`: keep them in step with the tokens in `src/styles/index.css`.

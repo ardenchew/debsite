@@ -1,11 +1,23 @@
 /**
  * Theme palettes for the Admin page's Themes tab, where Debbie can compare them. Looking only: none
  * of these is applied to the site from here. The site's own colors are the tokens in
- * src/styles/index.css (Harbor Regatta, and Strawberry Matcha behind ?theme=matcha); keep the two
- * presets below in step with them. The custom palette is edited by admins and stored in `settings`
+ * src/styles/index.css (Chambord, with Harbor Regatta and Strawberry Matcha behind ?theme=); keep
+ * the presets below in step with them. The custom palette is edited by admins and stored in `settings`
  * (`theme_custom`, as JSON). Shared by the site and the Worker, so it stays free of browser- and
  * Worker-only APIs.
  */
+
+import {
+  CENTER_COURT_FONTS,
+  CHAMBORD_FONTS,
+  FONT_ROLES,
+  fontStacks,
+  HARBOR_FONTS,
+  validateFonts,
+  type ThemeFonts,
+} from './fonts';
+
+export * from './fonts';
 
 /** The colors a palette sets, by the site's token roles. Text on primary fills uses `surface`. */
 export const PALETTE_COLORS = [
@@ -26,6 +38,8 @@ export type PaletteColor = (typeof PALETTE_COLORS)[number];
 export type Palette = Record<PaletteColor, string> & {
   /** How strongly `court` tints the Schedule's stripes over `bg`, in percent. */
   courtTint: number;
+  /** The four faces (Google Fonts from FONT_OPTIONS). */
+  fonts: ThemeFonts;
 };
 
 /** What each color is for, as the Themes tab labels it. */
@@ -58,6 +72,7 @@ export const HARBOR_REGATTA: Palette = {
   courtTint: 7,
   ink: '#0E1A2E',
   bandAccent: '#F4F1EA',
+  fonts: HARBOR_FONTS,
 };
 
 export const STRAWBERRY_MATCHA: Palette = {
@@ -73,6 +88,7 @@ export const STRAWBERRY_MATCHA: Palette = {
   courtTint: 14,
   ink: '#1C2519',
   bandAccent: '#ECC4C3',
+  fonts: HARBOR_FONTS,
 };
 
 /** Debbie's brief: hunter green and white stripes, chartreuse, Chambord red and pink. */
@@ -89,6 +105,7 @@ export const CHAMBORD: Palette = {
   courtTint: 22,
   ink: '#1F3B26',
   bandAccent: '#C8D64F',
+  fonts: CHAMBORD_FONTS,
 };
 
 /**
@@ -108,10 +125,11 @@ export const CENTER_COURT: Palette = {
   courtTint: 5,
   ink: '#12301F',
   bandAccent: '#C9A45C',
+  fonts: CENTER_COURT_FONTS,
 };
 
 /** The custom palette until an admin saves one: Center Court, to start from. */
-export const DEFAULT_CUSTOM_PALETTE: Palette = { ...CENTER_COURT };
+export const DEFAULT_CUSTOM_PALETTE: Palette = { ...CENTER_COURT, fonts: { ...CENTER_COURT_FONTS } };
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -132,6 +150,12 @@ export function validatePalette(input: unknown): { value: Palette } | { error: s
     return { error: `Stripe strength must be a whole number from ${min} to ${max}.` };
   }
   value.courtTint = tint;
+  // Palettes saved before fonts could be picked keep the default fonts.
+  if (raw.fonts !== undefined) {
+    const fonts = validateFonts(raw.fonts);
+    if ('error' in fonts) return fonts;
+    value.fonts = fonts.value;
+  }
   return { value };
 }
 
@@ -164,46 +188,62 @@ export function contrastRatio(a: string, b: string): number {
 /** The color of the Schedule's tinted stripe for a palette. */
 export const stripeColor = (palette: Palette) => mixColors(palette.court, palette.courtTint, palette.bg);
 
-/** A theme's four faces, by the site's --font-* roles, as Google Fonts family names. */
-export interface ThemeFonts {
-  display: string;
-  body: string;
-  accent: string;
-  script: string;
+/**
+ * A palette as a short URL value: its colors' hex digits in PALETTE_COLORS order, then the stripe
+ * strength, joined by dashes, then `_` and its four font names joined by `~`
+ * (e.g. F7F3E8-FFFDF7-…-5_Cormorant Garamond~Lato~Cormorant SC~Pinyon Script). Used by
+ * ?theme=custom&palette=… so an admin can see a palette on the site without saving anything.
+ * URL-encode it in a link.
+ */
+export function encodePalette(p: Palette): string {
+  const colors = [...PALETTE_COLORS.map((key) => p[key].replace('#', '')), String(p.courtTint)].join('-');
+  return `${colors}_${FONT_ROLES.map((role) => p.fonts[role]).join('~')}`;
 }
 
-/** Harbor Regatta's fonts (the previous default). Strawberry Matcha uses them too. */
-export const HARBOR_FONTS: ThemeFonts = {
-  display: 'Playfair Display',
-  body: 'Source Sans 3',
-  accent: 'Cormorant SC',
-  script: 'Pinyon Script',
-};
+/** The palette in a ?palette= value, or null if it isn't a valid one. */
+export function decodePalette(value: string): Palette | null {
+  const [colors, fonts] = value.split('_');
+  const parts = colors.split('-');
+  if (parts.length !== PALETTE_COLORS.length + 1) return null;
+  const raw: Record<string, unknown> = { courtTint: Number(parts[PALETTE_COLORS.length]) };
+  PALETTE_COLORS.forEach((key, i) => {
+    raw[key] = `#${parts[i]}`;
+  });
+  if (fonts) {
+    const names = fonts.split('~');
+    raw.fonts = Object.fromEntries(FONT_ROLES.map((role, i) => [role, names[i]]));
+  }
+  const checked = validatePalette(raw);
+  return 'error' in checked ? null : checked.value;
+}
 
-/** Chambord's fonts, the site's own (loaded by index.html): a high-contrast Didone, airy capitals
- *  and a looser script. */
-export const CHAMBORD_FONTS: ThemeFonts = {
-  display: 'Bodoni Moda',
-  body: 'Source Sans 3',
-  accent: 'Italiana',
-  script: 'Great Vibes',
-};
-
-const HARBOR_FONTS_URL =
-  'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Cormorant+SC:wght@500&family=Pinyon+Script&display=swap';
-
-/** Stylesheets for preview themes whose fonts differ from the site's (keyed by data-theme value). */
-export const THEME_FONTS: Partial<Record<string, string>> = {
-  harbor: HARBOR_FONTS_URL,
-  matcha: HARBOR_FONTS_URL,
-};
-
-/** The --font-* stacks for a set of faces (fallbacks match index.css). */
-export function fontStacks(f: ThemeFonts): Record<'--font-display' | '--font-body' | '--font-accent' | '--font-script', string> {
+/**
+ * Every --color-* and --font-* token the site uses, derived from a palette, for showing a custom palette on the
+ * site. Tokens the palette doesn't name are mixed from the ones it does: text on fills and on the
+ * dark band uses surface, the band's muted text is surface softened toward ink, and the collage's
+ * grass is the court color.
+ */
+export function paletteSiteTokens(p: Palette): Record<string, string> {
   return {
-    '--font-display': `'${f.display}', Georgia, serif`,
-    '--font-body': `'${f.body}', system-ui, sans-serif`,
-    '--font-accent': `'${f.accent}', Georgia, serif`,
-    '--font-script': `'${f.script}', cursive`,
+    '--color-bg': p.bg,
+    '--color-surface': p.surface,
+    '--color-text': p.text,
+    '--color-muted': p.muted,
+    '--color-primary': p.primary,
+    '--color-secondary': p.secondary,
+    '--color-accent': p.accent,
+    '--color-border': p.border,
+    '--color-on-primary': p.surface,
+    '--color-ink': p.ink,
+    '--color-ink-glow': mixColors(p.ink, 55, p.primary),
+    '--color-on-dark': p.surface,
+    '--color-on-dark-muted': mixColors(p.surface, 80, p.ink),
+    '--color-accent-on-dark': p.bandAccent,
+    '--color-shadow': mixColors(p.ink, 40, '#000000'),
+    '--color-paper': mixColors(p.bg, 60, p.surface),
+    '--color-grass': p.court,
+    '--color-court': p.court,
+    '--court-tint': `${p.courtTint}%`,
+    ...fontStacks(p.fonts),
   };
 }

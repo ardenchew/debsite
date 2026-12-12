@@ -3,21 +3,23 @@ import { ApiError } from '../api/client';
 import { fetchCustomPalette, saveCustomPalette } from '../api/themes';
 import { useUser } from '../hooks/useUser';
 import { loadFonts } from '../themes/loadFonts';
+import { FontPicker } from './FontPicker';
 import {
   CENTER_COURT,
   CHAMBORD,
-  CHAMBORD_FONTS,
   COLOR_LABELS,
   contrastRatio,
   COURT_TINT_RANGE,
   DEFAULT_CUSTOM_PALETTE,
+  encodePalette,
+  FONT_ROLES,
+  fontsHref,
   fontStacks,
-  HARBOR_FONTS,
   HARBOR_REGATTA,
   PALETTE_COLORS,
   stripeColor,
-  THEME_FONTS,
   validatePalette,
+  type FontRole,
   type Palette,
   type ThemeFonts,
 } from '../themes/shared';
@@ -31,8 +33,11 @@ const STARTS: { name: string; palette: Palette }[] = [
 /**
  * The Admin page's Themes tab: Chambord (the site's theme), Harbor Regatta and a custom palette side
  * by side, each drawn as a small sample of the site in its colors and fonts, for Debbie to compare.
- * Looking only: nothing here changes the site. In the custom card each color square opens a color picker; Save
- * keeps the selection for every admin.
+ * Looking only: nothing here changes the site for anyone else. Each card except the site's own
+ * theme links to the whole site in that palette (?theme=…, src/theme.ts), in a new tab, only for
+ * this browser; Custom's link carries the current, even unsaved, colors and fonts in the URL. In
+ * the custom card each color square opens a color picker and each font has a dropdown that previews
+ * its options; Save keeps the selection for every admin.
  */
 export function AdminThemes() {
   const { user, password } = useUser();
@@ -41,12 +46,16 @@ export function AdminThemes() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // A font being looked at in a dropdown, shown on the custom sample until the list closes.
+  const [fontPreview, setFontPreview] = useState<{ role: FontRole; name: string } | null>(null);
 
-  // Harbor Regatta's fonts, for its sample (the site loads only its own, Chambord's).
+  // Faces the samples need that the site doesn't load itself (it loads Chambord's).
+  const custom = draft ?? DEFAULT_CUSTOM_PALETTE;
+  const neededFonts = [...Object.values(HARBOR_REGATTA.fonts), ...Object.values(custom.fonts)].join('|');
   useEffect(() => {
-    const href = THEME_FONTS.harbor;
-    if (href) loadFonts(href);
-  }, []);
+    loadFonts(fontsHref(neededFonts.split('|')));
+  }, [neededFonts]);
+  const customFonts: ThemeFonts = fontPreview ? { ...custom.fonts, [fontPreview.role]: fontPreview.name } : custom.fonts;
 
   const slug = user?.slug;
   useEffect(() => {
@@ -86,7 +95,7 @@ export function AdminThemes() {
       const palette = await saveCustomPalette({ slug, password }, checked.value);
       setSaved(palette);
       setDraft(palette);
-      setMessage('Saved as the custom selection. Other admins see it here too; the site itself doesn’t change.');
+      setMessage('Saved as the custom selection. Other admins see it here too; guests still see Chambord.');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Couldn’t save the custom palette.');
     } finally {
@@ -100,8 +109,9 @@ export function AdminThemes() {
     <section className="admin admin-themes" aria-labelledby="admin-themes">
       <h2 id="admin-themes">Themes</h2>
       <p className="admin-form__note">
-        Color palettes and fonts to compare, each shown as a small sample of the site. This is for looking only: nothing
-        on this tab changes the site, which uses Chambord.
+        Color palettes and fonts to compare, each shown as a small sample of the site. Nothing on this tab changes the
+        site, which uses Chambord. “See it on the site” opens the whole site in that theme, only in your browser, until
+        you click “Back to Chambord”.
       </p>
 
       <div className="admin-themes__grid">
@@ -110,19 +120,21 @@ export function AdminThemes() {
           badge="On the site now"
           description="Debbie’s brief: hunter green and white stripes, chartreuse, Chambord red and pink, with airier, girlier type."
           palette={CHAMBORD}
-          fonts={CHAMBORD_FONTS}
+          fonts={CHAMBORD.fonts}
         />
         <ThemeCard
           name="Harbor Regatta"
           description="Harbor navy on sailcloth, hydrangea blue and a brass cleat. The site’s previous theme."
           palette={HARBOR_REGATTA}
-          fonts={HARBOR_FONTS}
+          fonts={HARBOR_REGATTA.fonts}
+          previewHref={previewHref('theme=harbor')}
         />
         <ThemeCard
           name="Custom"
-          description="Your own mix. Click a color square to pick a new color, then save the selection."
-          palette={draft ?? DEFAULT_CUSTOM_PALETTE}
-          fonts={CHAMBORD_FONTS}
+          description="Your own mix. Click a color square to pick a new color, choose fonts below, then save the selection."
+          palette={custom}
+          fonts={customFonts}
+          previewHref={draft ? previewHref(`theme=custom&palette=${encodeURIComponent(encodePalette(draft))}`) : undefined}
           onColor={draft ? (key, hex) => change({ ...draft, [key]: hex }) : undefined}
         >
           {error && (
@@ -135,9 +147,25 @@ export function AdminThemes() {
               <div className="admin-themes__starts">
                 <span>Start from</span>
                 {STARTS.map(({ name, palette }) => (
-                  <button key={name} type="button" className="admin-link" onClick={() => change({ ...palette })}>
+                  <button
+                    key={name}
+                    type="button"
+                    className="admin-link"
+                    onClick={() => change({ ...palette, fonts: { ...palette.fonts } })}
+                  >
                     {name}
                   </button>
+                ))}
+              </div>
+              <div className="admin-themes__fonts">
+                {FONT_ROLES.map((role) => (
+                  <FontPicker
+                    key={role}
+                    role={role}
+                    value={draft.fonts[role]}
+                    onChange={(name) => change({ ...draft, fonts: { ...draft.fonts, [role]: name } })}
+                    onPreview={(name) => setFontPreview(name ? { role, name } : null)}
+                  />
                 ))}
               </div>
               <label className="admin-themes__field admin-themes__field--range">
@@ -174,6 +202,11 @@ export function AdminThemes() {
   );
 }
 
+/** The home page with a theme preview query (see src/theme.ts). */
+function previewHref(query: string) {
+  return `${window.location.pathname}?${query}#/home`;
+}
+
 /** The site's tokens for a palette and fonts, set on the sample so everything inside follows. */
 function sampleTokens(p: Palette, fonts: ThemeFonts): CSSProperties {
   return {
@@ -199,6 +232,7 @@ function ThemeCard({
   description,
   palette,
   fonts,
+  previewHref,
   onColor,
   children,
 }: {
@@ -207,6 +241,8 @@ function ThemeCard({
   description: string;
   palette: Palette;
   fonts: ThemeFonts;
+  /** Opens the whole site in this theme (not for the site's own theme). */
+  previewHref?: string;
   /** Makes the color squares pickers (the custom card only). */
   onColor?: (key: keyof Palette, hex: string) => void;
   children?: ReactNode;
@@ -233,6 +269,11 @@ function ThemeCard({
           {badge && <span className="theme-card-admin__badge">{badge}</span>}
         </h3>
         <p>{description}</p>
+        {previewHref && (
+          <a className="theme-card-admin__preview" href={previewHref} target="_blank" rel="noopener">
+            See it on the site ↗
+          </a>
+        )}
       </header>
 
       <div className="theme-sample" style={tokens} aria-hidden="true">

@@ -83,8 +83,10 @@ styles, but keep `docs/themes.md`. A candidate can be previewed on the real site
 default: `?theme=harbor` or `?theme=matcha` sets `<html data-theme="…">` (`src/theme.ts`, which
 also loads a preview theme's own fonts), whose overrides follow `:root` in `src/styles/index.css`.
 Style through the tokens and a preview theme works everywhere.
-The Admin page's Themes tab compares palettes for Debbie without applying them (presets in
-`src/themes/shared.ts`, keep them in step with the CSS; an editable custom one in `settings`). Any new text and background pairing must pass WCAG AA (4.5:1,
+The Admin page's Themes tab compares palettes and fonts for Debbie without applying them for guests
+(presets in `src/themes/shared.ts`, keep them in step with the CSS; an editable custom one, colors and
+fonts, in `settings`); its "See it on the site" links preview a theme, Custom included, in the
+admin's own browser only (`?theme=custom&palette=…`). Any new text and background pairing must pass WCAG AA (4.5:1,
 or 3:1 for large text).
 
 ## Hosting

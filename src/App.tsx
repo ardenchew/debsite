@@ -9,6 +9,7 @@ import Admin from './pages/Admin';
 import Home from './pages/Home';
 import SignIn from './pages/SignIn';
 import ThemePreview from './pages/ThemePreview';
+import { ThemePreviewBanner } from './components/ThemePreviewBanner';
 import './styles/index.css';
 
 /** Signed-in guests only; everyone else goes to sign-in. */
@@ -67,6 +68,7 @@ function App() {
           <HashRouter>
             <AppRoutes />
           </HashRouter>
+          <ThemePreviewBanner />
         </RsvpProvider>
       </EventsProvider>
     </UserProvider>
