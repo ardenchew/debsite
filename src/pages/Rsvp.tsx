@@ -179,6 +179,7 @@ function AcceptDecline({
             invalid={invalid}
             className={`reply-pill reply-pill--${option ? 'yes' : 'no'}`}
           >
+            <AnswerIcon attending={option} />
             <span className="reply-pill__text">{option ? 'Accepts' : 'Declines'}</span>
           </ChoiceInput>
         ))}
@@ -187,16 +188,35 @@ function AcceptDecline({
   );
 }
 
-/** A guest's answer in a word: one answer covers all their events (older replies may differ). */
-function answerLabel(member: PartyMemberRsvp): { label: string; tone: string } {
-  const choice = allChoice({ responses: member.responses, phone: '', meal: null }, member.events);
-  if (choice === true) return { label: 'Accepts', tone: 'true' };
-  if (choice === false) return { label: 'Declines', tone: 'false' };
-  if (attendsAny(member.events, member.responses)) return { label: 'Accepts in part', tone: 'true' };
-  return { label: 'Awaiting reply', tone: 'undefined' };
+/** A tick or a cross, so accepting and declining differ by more than color. */
+function AnswerIcon({ attending }: { attending: boolean }) {
+  return (
+    <svg className="reply-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path
+        d={attending ? 'M3 8.5 L6.5 12 L13 4.5' : 'M4 4 L12 12 M12 4 L4 12'}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
-/** What each guest has said, as it stands: their answer, then their dinner and mobile. */
+type Tone = 'yes' | 'partial' | 'no' | 'pending';
+
+/** A guest's answer in a word: one answer covers all their events (older replies may differ). */
+function answerOf(member: PartyMemberRsvp): { label: string; tone: Tone } {
+  if (member.events.length === 0) return { label: 'No events yet', tone: 'pending' };
+  const choice = allChoice({ responses: member.responses, phone: '', meal: null }, member.events);
+  if (choice === true) return { label: 'Accepts', tone: 'yes' };
+  if (choice === false) return { label: 'Declines', tone: 'no' };
+  if (attendsAny(member.events, member.responses)) return { label: 'Accepts in part', tone: 'partial' };
+  return { label: 'Awaiting reply', tone: 'pending' };
+}
+
+/** Each guest as a small card: their name and answer, then their dinner and mobile. */
 function ReplySummary({ members, data }: { members: PartyMemberRsvp[]; data: PartyRsvpResponse }) {
   return (
     <ul className="reply-summary">
@@ -205,19 +225,22 @@ function ReplySummary({ members, data }: { members: PartyMemberRsvp[]; data: Par
         const dinner = attendsDinner(data.menu, member.events, (slug) => member.responses[slug] === true)
           ? dishName(data.menu, member.meal)
           : null;
-        const answer = answerLabel(member);
+        const phone = coming && member.phone ? formatPhone(member.phone) : null;
+        const answer = answerOf(member);
         return (
-          <li key={member.slug} className="reply-summary__guest">
-            <p className="reply-summary__row">
+          <li key={member.slug} className={`reply-summary__guest reply-summary__guest--${answer.tone}`}>
+            <div className="reply-summary__top">
               <span className="reply-summary__name">
                 {displayName(member)}
                 {data.party.length > 1 && member.slug === data.self && <span className="reply-you"> (you)</span>}
               </span>
-              <span className={`reply-summary__answer reply-summary__answer--${answer.tone}`}>
-                {member.events.length === 0 ? 'No events yet' : answer.label}
+              <span className={`reply-badge reply-badge--${answer.tone}`}>
+                {(answer.tone === 'yes' || answer.tone === 'partial') && <AnswerIcon attending />}
+                {answer.tone === 'no' && <AnswerIcon attending={false} />}
+                {answer.label}
               </span>
-            </p>
-            {(dinner || (member.phone && coming)) && (
+            </div>
+            {(dinner || phone) && (
               <dl className="reply-summary__details">
                 {dinner && (
                   <div>
@@ -225,10 +248,10 @@ function ReplySummary({ members, data }: { members: PartyMemberRsvp[]; data: Par
                     <dd>{dinner}</dd>
                   </div>
                 )}
-                {member.phone && coming && (
+                {phone && (
                   <div>
                     <dt>Mobile</dt>
-                    <dd>{formatPhone(member.phone)}</dd>
+                    <dd>{phone}</dd>
                   </div>
                 )}
               </dl>
@@ -387,15 +410,10 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
     return (
       <div className="reply-step" key="review">
         <ReplyHeader titleRef={titleRef} title="Your Reply" showReplyBy={pending.length > 0} />
-        <p className="reply-lead">
-          {pending.length === 0
-            ? party.length === 1
-              ? 'Thank you for replying. Here is what we have for you.'
-              : 'Thank you for replying. Here is what we have for your party.'
-            : 'Some of your party have yet to reply.'}
-        </p>
         <ReplySummary members={party} data={data} />
-        <p className="reply-hint">You may change your reply at any time{RSVP_REPLY_BY ? ` before ${replyByFormat.format(RSVP_REPLY_BY)}` : ''}.</p>
+        {pending.length === 0 && RSVP_REPLY_BY && (
+          <p className="reply-hint">You can change this until {replyByFormat.format(RSVP_REPLY_BY)}.</p>
+        )}
         <div className="reply-actions">
           <button type="button" className="reply-button" onClick={startChanging}>
             {pending.length > 0 ? 'Finish replying' : 'Change reply'}
@@ -477,11 +495,19 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
           <button type="button" className="reply-button" onClick={goToRespond}>
             Continue
           </button>
-          {answered && (
-            <button type="button" className="reply-link" onClick={backToReview}>
-              Back
+          <span className="reply-links">
+            {answered && (
+              <>
+                <button type="button" className="reply-link" onClick={backToReview}>
+                  Back
+                </button>
+                <span aria-hidden="true">·</span>
+              </>
+            )}
+            <button type="button" className="reply-link" onClick={onClose}>
+              Close
             </button>
-          )}
+          </span>
         </div>
       </div>
     );
@@ -587,16 +613,24 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
         <button type="submit" className="reply-button" disabled={saving}>
           {saving ? 'Sending…' : 'Send reply'}
         </button>
-        {(party.length > 1 || answered) && (
-          <button
-            type="button"
-            className="reply-link"
-            disabled={saving}
-            onClick={() => (party.length > 1 ? go('who') : backToReview())}
-          >
-            Back
+        <span className="reply-links">
+          {(party.length > 1 || answered) && (
+            <>
+              <button
+                type="button"
+                className="reply-link"
+                disabled={saving}
+                onClick={() => (party.length > 1 ? go('who') : backToReview())}
+              >
+                Back
+              </button>
+              <span aria-hidden="true">·</span>
+            </>
+          )}
+          <button type="button" className="reply-link" disabled={saving} onClick={onClose}>
+            Close
           </button>
-        )}
+        </span>
       </div>
     </form>
   );
@@ -624,6 +658,11 @@ export default function Rsvp({ onClose, onBusyChange }: { onClose: () => void; o
           {loading ? 'Finding your invitation…' : 'Preparing your reply card…'}
         </p>
       )}
+      <div className="reply-actions">
+        <button type="button" className="reply-link" onClick={onClose}>
+          Close
+        </button>
+      </div>
     </div>
   );
 }

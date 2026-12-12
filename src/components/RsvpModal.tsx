@@ -9,9 +9,9 @@ const CLOSE_MS = 220;
 /**
  * The RSVP reply card in a modal dialog over the page: a lighter version of the sign-in card's
  * frame (notched corners, a brass double rule, crests above and below on larger screens), over a
- * soft, blurred backdrop. A native modal <dialog> keeps focus inside it (the rest of the page is
- * inert) and turns Esc into a "cancel"; closing fades the card out, then returns focus to whatever
- * opened it. `onClose` changes the route, which unmounts this. Nothing closes it mid-save.
+ * soft, blurred backdrop. Each step has its own Close link (there is no corner ×). A native modal
+ * <dialog> keeps focus inside it (the rest of the page is inert) and turns Esc into a "cancel";
+ * closing fades the card out, then returns focus to whatever opened it. `onClose` changes the route, which unmounts this. Nothing closes it mid-save.
  */
 export function RsvpModal({ onClose }: { onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -69,11 +69,6 @@ export function RsvpModal({ onClose }: { onClose: () => void }) {
           <FrameCorner className="rsvp-corner rsvp-corner--tr" />
           <FrameCorner className="rsvp-corner rsvp-corner--bl" />
           <FrameCorner className="rsvp-corner rsvp-corner--br" />
-          <button type="button" className="rsvp-card__close" onClick={requestClose} aria-label="Close RSVP">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-            </svg>
-          </button>
           <div className="rsvp-card__scroll">
             <Rsvp onClose={requestClose} onBusyChange={setBusy} />
           </div>
