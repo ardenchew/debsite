@@ -7,8 +7,9 @@
   "workers_dev": true,
   "observability": { "enabled": true },
   "vars": {
-    // Comma-separated. Add the custom domain here (and redeploy) when the site moves to one.
-    "SITE_ORIGINS": "https://ardenchew.github.io"
+    // Comma-separated. The custom domain (with and without www) plus the old GitHub Pages origin,
+    // which redirects to the domain but is kept so a stale tab still works.
+    "SITE_ORIGINS": "https://meetthefishers.com,https://www.meetthefishers.com,https://ardenchew.github.io"
   },
   "d1_databases": [
     {
