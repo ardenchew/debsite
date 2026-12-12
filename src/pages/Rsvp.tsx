@@ -314,7 +314,7 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
 
   const goToRespond = () => {
     if (selected.size === 0) {
-      setProblem({ message: 'Kindly choose at least one guest to reply for.' });
+      setProblem({ message: 'Please choose at least one guest.' });
       return;
     }
     go('respond');
@@ -330,7 +330,7 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
       const name = member.first;
       const choice = allChoice(draft, member.events);
       if (choice === undefined) {
-        setProblem({ guest: member.slug, field: 'answer', message: `Kindly let us know whether ${name} will join us.` });
+        setProblem({ guest: member.slug, field: 'answer', message: `Please choose Accepts or Declines for ${name}.` });
         return;
       }
       // One answer for every event the guest is invited to.
@@ -338,16 +338,16 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
       const coming = choice;
       const phone = draft.phone.trim();
       if (coming && !phone) {
-        setProblem({ guest: member.slug, field: 'phone', message: `A mobile number for ${name}, please, so we can reach you that weekend.` });
+        setProblem({ guest: member.slug, field: 'phone', message: `Please add a mobile number for ${name}.` });
         return;
       }
       if (phone && !normalizePhone(phone)) {
-        setProblem({ guest: member.slug, field: 'phone', message: 'That number doesn’t look quite right. Try one like 401 555 0123.' });
+        setProblem({ guest: member.slug, field: 'phone', message: `Please enter a valid mobile number for ${name}, e.g. 401 555 0123.` });
         return;
       }
       const dinner = needsMeal(menu, member, { ...draft, responses });
       if (dinner && !draft.meal) {
-        setProblem({ guest: member.slug, field: 'meal', message: `Kindly choose ${name}’s dinner.` });
+        setProblem({ guest: member.slug, field: 'meal', message: `Please choose a dinner for ${name}.` });
         return;
       }
       guests.push({
