@@ -18,12 +18,9 @@ export type Section = (typeof SECTIONS)[number];
 
 /**
  * Unlabeled stretches of the page that belong to a section for the menu, by element id: scrolling
- * through the welcome letter and the collage band under the hero keeps Home highlighted.
+ * through the welcome letter under the hero keeps Home highlighted.
  */
-export const SECTION_PARTS: Readonly<Record<string, Section['id']>> = {
-  welcome: 'home',
-  'welcome-collage': 'home',
-};
+export const SECTION_PARTS: Readonly<Record<string, Section['id']>> = { welcome: 'home' };
 
 export const sectionForPath = (pathname: string): Section | undefined =>
   SECTIONS.find((section) => section.path === pathname);
