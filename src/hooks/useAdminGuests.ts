@@ -4,9 +4,12 @@ import {
   createGuest as apiCreateGuest,
   deleteGuest as apiDeleteGuest,
   fetchAdminGuests,
+  removeGuestRsvp,
   updateGuest as apiUpdateGuest,
+  updateGuestRsvp,
 } from '../api/guests';
 import type { AdminGuest, GuestInput } from '../guests/shared';
+import type { AdminRsvpInput } from '../rsvp/shared';
 import { useUser } from './useUser';
 
 interface Result {
@@ -19,7 +22,7 @@ const byName = (a: AdminGuest, b: AdminGuest) =>
   a.last.localeCompare(b.last, undefined, { sensitivity: 'base' }) ||
   a.first.localeCompare(b.first, undefined, { sensitivity: 'base' });
 
-/** Every guest with their RSVP, plus add / edit / remove, for the admin page. */
+/** Every guest with their RSVP, plus add / edit / remove (guests and RSVPs), for the admin page. */
 export function useAdminGuests() {
   const { user, password } = useUser();
   const slug = user?.slug;
@@ -82,6 +85,24 @@ export function useAdminGuests() {
     [slug, password, afterWrite],
   );
 
+  const updateRsvp = useCallback(
+    async (guestSlug: string, input: AdminRsvpInput) => {
+      if (!slug || !password) throw new Error('Not signed in');
+      await updateGuestRsvp({ slug, password }, guestSlug, input);
+      await afterWrite();
+    },
+    [slug, password, afterWrite],
+  );
+
+  const removeRsvp = useCallback(
+    async (guestSlug: string) => {
+      if (!slug || !password) throw new Error('Not signed in');
+      await removeGuestRsvp({ slug, password }, guestSlug);
+      await afterWrite();
+    },
+    [slug, password, afterWrite],
+  );
+
   const guests = useMemo(() => (result?.guests ? [...result.guests].sort(byName) : null), [result]);
 
   return {
@@ -94,5 +115,7 @@ export function useAdminGuests() {
     create,
     update,
     remove,
+    updateRsvp,
+    removeRsvp,
   };
 }

@@ -103,7 +103,8 @@ function PlusIcon() {
  * the admin password. Admin sessions only (see AdminRoute); the API checks too.
  */
 export default function Admin() {
-  const { guests, loading, error, reload, refresh: refreshGuests, create, update, remove } = useAdminGuests();
+  const { guests, loading, error, reload, refresh: refreshGuests, create, update, remove, updateRsvp, removeRsvp } =
+    useAdminGuests();
   const adminEvents = useAdminEvents();
   const { events, refresh: refreshEvents } = adminEvents;
   // The admin's own schedule, so it shows their edits without a page reload.
@@ -161,9 +162,8 @@ export default function Admin() {
         <h2 id="admin-guests">Guests</h2>
         {guests && (
           <p className="admin__summary">
-            {guests.length} guests · {summary.yes + summary.partial} attending
-            {summary.partial > 0 ? ` (${summary.partial} partly)` : ''} · {summary.no} not attending ·{' '}
-            {summary.pending} no response
+            {guests.length} guests · {summary.yes} accept · {summary.no} decline · {summary.pending} no response
+            {summary.partial > 0 ? ` · ${summary.partial} mixed (older replies)` : ''}
           </p>
         )}
 
@@ -358,6 +358,8 @@ export default function Admin() {
           events={events}
           menu={menu.value ?? DEFAULT_MENU}
           onSave={saveGuest}
+          onSaveRsvp={(input) => (editingGuest ? afterGuestWrite(updateRsvp(editingGuest.slug, input)) : Promise.resolve())}
+          onRemoveRsvp={() => (editingGuest ? afterGuestWrite(removeRsvp(editingGuest.slug)) : Promise.resolve())}
           onDelete={() => (editingGuest ? afterGuestWrite(remove(editingGuest.slug)) : Promise.resolve())}
           onClose={() => setEditing(null)}
         />

@@ -14,6 +14,8 @@
  *   POST   /admin/guests        → add a guest                                   (admins only)
  *   PUT    /admin/guests/:slug  → edit a guest                                  (admins only)
  *   DELETE /admin/guests/:slug  → remove a guest and their RSVP                 (admins only)
+ *   PUT    /admin/rsvps/:slug   → change a guest's RSVP (one answer for all events) (admins only)
+ *   DELETE /admin/rsvps/:slug   → remove a guest's RSVP                        (admins only)
  *   GET    /admin/events        → every event, with who's invited and their answers (admins only)
  *   POST   /admin/events        → add an event                                  (admins only)
  *   PUT    /admin/events/:slug  → edit an event and who's invited               (admins only)
@@ -35,7 +37,7 @@
 import type { EventInput } from '../src/events/shared';
 import type { GuestInput } from '../src/guests/shared';
 import type { RsvpUpdateRequest } from '../src/rsvp/shared';
-import { createGuest, deleteGuest, listAdminGuests, requireAdmin, updateGuest } from './admin';
+import { createGuest, deleteGuest, listAdminGuests, removeRsvp, requireAdmin, updateGuest, updateRsvp } from './admin';
 import { createEvent, deleteEvent, eventSlugs, listAdminEvents, loadEvents, updateEvent } from './events';
 import { authenticate, lookupGuests, toProfile } from './guests';
 import { corsHeaders, errorResponse, HttpError, json, readJson, type Env } from './http';
@@ -95,6 +97,17 @@ export default {
         if (method === 'DELETE') {
           if (slug === self.row.slug) throw new HttpError(400, 'You can’t remove yourself.');
           await deleteGuest(db, slug);
+          return ok({ deleted: slug });
+        }
+      }
+
+      const adminRsvp = /^\/admin\/rsvps\/([a-z0-9_]+)$/.exec(pathname);
+      if (adminRsvp) {
+        requireAdmin(self);
+        const slug = adminRsvp[1];
+        if (method === 'PUT') return ok(await updateRsvp(db, slug, await readJson(request), self.row.slug));
+        if (method === 'DELETE') {
+          await removeRsvp(db, slug);
           return ok({ deleted: slug });
         }
       }

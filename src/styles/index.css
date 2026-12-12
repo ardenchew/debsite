@@ -3968,43 +3968,33 @@ button.admin-link:hover:not(:disabled) {
   border: 1px solid var(--color-border);
 }
 
-.admin-rsvp {
+.admin-rsvp__answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
   margin: 0 0 0.75rem;
   padding: 0;
-  list-style: none;
+  border: 0;
 }
 
-.admin-rsvp li {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.3rem 0;
-  border-bottom: 1px dotted var(--color-border);
-}
-
-.admin-rsvp__answer {
-  font-weight: 600;
-  color: var(--color-muted);
-}
-
-.admin-rsvp__answer--true {
-  color: var(--color-primary);
-}
-
-.admin-rsvp__details {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.25rem 1rem;
+.admin-rsvp__answer .admin-check {
   margin: 0;
-  font-size: 0.95rem;
 }
 
-.admin-rsvp__details dt {
-  font-weight: 600;
-  color: var(--color-muted);
+.admin-rsvp__answer .admin-form__note {
+  margin: 0;
 }
 
-.admin-rsvp__details dd {
+.admin-rsvp__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.admin-rsvp__footer .admin-form__note {
   margin: 0;
 }
 
