@@ -1,16 +1,17 @@
 /**
  * Preview themes on the live site without changing the default. Open the site with
- * `?theme=matcha` or `?theme=chambord` (before or after the `#`, e.g. /debsite/?theme=matcha#/home
+ * `?theme=harbor` or `?theme=matcha` (before or after the `#`, e.g. /debsite/?theme=matcha#/home
  * or /debsite/#/home?theme=matcha): it sets <html data-theme="…">, whose tokens in index.css
  * override the default theme, loads that theme's fonts if it has its own, and remembers the choice
  * in this browser. `?theme=default` goes back.
- * Everyone who never opens such a link sees the default (Harbor Regatta).
+ * Everyone who never opens such a link sees the default (Chambord). An old `chambord` choice in
+ * localStorage is no longer a preview theme, so it simply falls back to the default.
  */
 
 import { THEME_FONTS } from './themes/shared';
 import { loadFonts } from './themes/loadFonts';
 
-const THEMES = ['matcha', 'chambord'] as const;
+const THEMES = ['harbor', 'matcha'] as const;
 type Theme = (typeof THEMES)[number];
 
 const STORAGE_KEY = 'debsite-theme';

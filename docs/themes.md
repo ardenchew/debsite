@@ -1,8 +1,9 @@
 # Theme directions
 
-Four candidate themes for the site, drawn up for the venue: the International Tennis Hall of
+Five candidate themes for the site, drawn up for the venue: the International Tennis Hall of
 Fame (the old Newport Casino) in Newport, Rhode Island, with a Wimbledon, late-summer-into-fall,
-Newport-coastal feel. The site currently uses **Harbor Regatta**.
+Newport-coastal feel. The site currently uses **Chambord** (from 2026-12-12, Debbie's brief);
+before that it used Harbor Regatta.
 
 To switch themes, change the `--color-*` and `--font-*` values at the top of
 `src/styles/index.css` and the Google Fonts `<link>` in `index.html`. Every pairing listed below
@@ -10,16 +11,16 @@ was checked against WCAG AA (4.5:1 for normal text). While it exists, the `#/the
 (`src/pages/ThemePreview.tsx`) shows them side by side.
 
 To try a theme on the real site without changing it for anyone else, open the site with
-`?theme=<name>` (only `matcha` so far): for example `/debsite/?theme=matcha#/home`. It sets
-`<html data-theme="matcha">`, whose token overrides live in `src/styles/index.css`, and remembers
-the choice in that browser (`src/theme.ts`). `?theme=default` goes back to the default.
+`?theme=<name>` (`harbor` or `matcha`): for example `/debsite/?theme=harbor#/home`. It sets
+`<html data-theme="harbor">`, whose token overrides live in `src/styles/index.css`, loads that
+theme's fonts, and remembers the choice in that browser (`src/theme.ts`). `?theme=default` goes back to the default.
 
 Token roles: `bg` is the page background, `surface` cards and inputs, `text` body copy, `muted`
 secondary text, `primary` headings, links and button fills, `secondary` hover and secondary
 buttons, `accent` small text, rules and ornaments (not large fills), `border` decorative lines
 only (never text). `on-primary` is text on a primary or secondary fill.
 
-## Harbor Regatta (current)
+## Harbor Regatta (previous default; preview: `?theme=harbor`)
 
 Harbor navy on sailcloth, hydrangea blue, a brass cleat.
 
@@ -171,14 +172,14 @@ What clashes or needs a decision:
 - **Fonts.** The references use a thin, high-contrast serif in caps for titles plus a flowing
   script (for example Bodoni Moda or Italiana in caps with Pinyon Script). Not applied.
 
-## Chambord (preview: `?theme=chambord`)
+## Chambord (current)
 
 Debbie's brief: "hunter green and white stripes, chartreuse, chambord red and pink", and a slightly
 more girly vibe than Strawberry Matcha. The page is white so the Schedule's stripes are true hunter
 and white; the pink lives in blush cards, pink borders and a raspberry accent; Chambord red is the
 secondary (headings' ampersand, outline buttons, event rules); chartreuse shows on the dark band (the
 sign-off) and the collage's grass-court scrap, never as text on a light ground (it fails there). It
-has its own fonts, loaded only while it's on (`THEME_FONTS` in `src/themes/shared.ts`).
+fonts load from `index.html`.
 
 | Role           | Hex       | Notes                                   | Contrast                                  |
 | -------------- | --------- | --------------------------------------- | ----------------------------------------- |
@@ -207,12 +208,13 @@ pink page turned grey in testing, which is why the page is white rather than blu
 
 ## Comparing themes on the Admin page
 
-The Admin page has a **Themes** tab (`#/admin?tab=themes`) that draws Harbor Regatta, Chambord
-and a **Custom** palette as small samples of the site (menu, hero, the dark band,
-the Schedule's stripes, buttons) in their own colors and fonts, with swatches, the font names and
-contrast checks. It is for looking only: nothing there changes the site. In the Custom card each color
-square is a color picker; **Save selection** stores it (`settings.theme_custom`, JSON) so every admin,
-Debbie included, sees the same one. Saving never applies it to the site. (Strawberry Matcha was dropped from the tab at the user's
-request; it is still previewable on the site with `?theme=matcha`.) It starts from **Center Court**
-(above, plus stripes `#3D6A40` at 5% and a deep green band `#12301F`). The presets live in
+The Admin page has a **Themes** tab (`#/admin?tab=themes`) that draws Chambord (the site's theme),
+Harbor Regatta and a **Custom** palette side by side on desktop (stacked on phones), each as a small
+sample of the site (menu, hero, the dark band, the Schedule's stripes, buttons) in its own colors and
+fonts, with swatches, the font names and contrast checks. It is for looking only: nothing there
+changes the site. In the Custom card each color square is a color picker; **Save selection** stores
+it (`settings.theme_custom`, JSON) so every admin, Debbie included, sees the same one. Saving never
+applies it to the site. Custom is drawn in the site's fonts and starts from **Center Court** (above,
+plus stripes `#3D6A40` at 5% and a deep green band `#12301F`). Strawberry Matcha was dropped from the
+tab at the user's request; it is still previewable with `?theme=matcha`. The presets live in
 `src/themes/shared.ts`: keep them in step with the tokens in `src/styles/index.css`.

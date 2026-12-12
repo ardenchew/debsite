@@ -64,7 +64,6 @@ const DIRECTIONS: Direction[] = [
     display: 'Playfair Display',
     body: 'Source Sans 3',
     script: 'Cormorant SC',
-    recommended: true,
     families: ['Playfair+Display:ital,wght@0,500;0,600;1,500', 'Source+Sans+3:ital,wght@0,400;0,600;1,400', 'Cormorant+SC:wght@500'],
   },
   {
@@ -107,7 +106,8 @@ const DIRECTIONS: Direction[] = [
   {
     name: 'Chambord',
     tagline:
-      'Debbie’s brief: hunter green and white stripes, chartreuse, Chambord red and pink, a little more girly. Try it on the real site with ?theme=chambord.',
+      'Debbie’s brief: hunter green and white stripes, chartreuse, Chambord red and pink, a little more girly. The site’s theme now.',
+    recommended: true,
     palette: {
       bg: '#FFFFFF',
       surface: '#FFF4F6',
@@ -261,7 +261,7 @@ export default function ThemePreview() {
   return (
     <div className="theme-preview">
       <p className="theme-preview__intro">
-        Theme candidates for the wedding site. The site currently uses <strong>Harbor Regatta</strong>. All of them are written up in docs/themes.md.
+        Theme candidates for the wedding site. The site currently uses <strong>Chambord</strong>. All of them are written up in docs/themes.md.
       </p>
       <div className="theme-grid">
         {DIRECTIONS.map((d) => (

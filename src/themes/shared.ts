@@ -172,15 +172,16 @@ export interface ThemeFonts {
   script: string;
 }
 
-/** Harbor Regatta's fonts: the site's own (loaded by index.html). Matcha and Custom use them too. */
-export const SITE_FONTS: ThemeFonts = {
+/** Harbor Regatta's fonts (the previous default). Strawberry Matcha uses them too. */
+export const HARBOR_FONTS: ThemeFonts = {
   display: 'Playfair Display',
   body: 'Source Sans 3',
   accent: 'Cormorant SC',
   script: 'Pinyon Script',
 };
 
-/** Chambord's fonts: a high-contrast Didone, airy capitals and a looser script. */
+/** Chambord's fonts, the site's own (loaded by index.html): a high-contrast Didone, airy capitals
+ *  and a looser script. */
 export const CHAMBORD_FONTS: ThemeFonts = {
   display: 'Bodoni Moda',
   body: 'Source Sans 3',
@@ -188,10 +189,13 @@ export const CHAMBORD_FONTS: ThemeFonts = {
   script: 'Great Vibes',
 };
 
-/** Stylesheets for preview themes with fonts of their own (keyed by data-theme value). */
+const HARBOR_FONTS_URL =
+  'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Cormorant+SC:wght@500&family=Pinyon+Script&display=swap';
+
+/** Stylesheets for preview themes whose fonts differ from the site's (keyed by data-theme value). */
 export const THEME_FONTS: Partial<Record<string, string>> = {
-  chambord:
-    'https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Italiana&family=Great+Vibes&display=swap',
+  harbor: HARBOR_FONTS_URL,
+  matcha: HARBOR_FONTS_URL,
 };
 
 /** The --font-* stacks for a set of faces (fallbacks match index.css). */

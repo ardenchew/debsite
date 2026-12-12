@@ -12,9 +12,9 @@ import {
   COURT_TINT_RANGE,
   DEFAULT_CUSTOM_PALETTE,
   fontStacks,
+  HARBOR_FONTS,
   HARBOR_REGATTA,
   PALETTE_COLORS,
-  SITE_FONTS,
   stripeColor,
   THEME_FONTS,
   validatePalette,
@@ -29,9 +29,9 @@ const STARTS: { name: string; palette: Palette }[] = [
 ];
 
 /**
- * The Admin page's Themes tab: Harbor Regatta, Chambord and a custom palette side by side, each
- * drawn as a small sample of the site in its colors and fonts, for Debbie to compare. Looking only:
- * nothing here changes the site. In the custom card each color square opens a color picker; Save
+ * The Admin page's Themes tab: Chambord (the site's theme), Harbor Regatta and a custom palette side
+ * by side, each drawn as a small sample of the site in its colors and fonts, for Debbie to compare.
+ * Looking only: nothing here changes the site. In the custom card each color square opens a color picker; Save
  * keeps the selection for every admin.
  */
 export function AdminThemes() {
@@ -42,9 +42,9 @@ export function AdminThemes() {
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  // Chambord's own fonts, for its sample (the site loads only its own fonts).
+  // Harbor Regatta's fonts, for its sample (the site loads only its own, Chambord's).
   useEffect(() => {
-    const href = THEME_FONTS.chambord;
+    const href = THEME_FONTS.harbor;
     if (href) loadFonts(href);
   }, []);
 
@@ -101,28 +101,28 @@ export function AdminThemes() {
       <h2 id="admin-themes">Themes</h2>
       <p className="admin-form__note">
         Color palettes and fonts to compare, each shown as a small sample of the site. This is for looking only: nothing
-        on this tab changes the site, which uses Harbor Regatta.
+        on this tab changes the site, which uses Chambord.
       </p>
 
       <div className="admin-themes__grid">
         <ThemeCard
-          name="Harbor Regatta"
-          badge="On the site now"
-          description="Harbor navy on sailcloth, hydrangea blue and a brass cleat."
-          palette={HARBOR_REGATTA}
-          fonts={SITE_FONTS}
-        />
-        <ThemeCard
           name="Chambord"
+          badge="On the site now"
           description="Debbie’s brief: hunter green and white stripes, chartreuse, Chambord red and pink, with airier, girlier type."
           palette={CHAMBORD}
           fonts={CHAMBORD_FONTS}
         />
         <ThemeCard
+          name="Harbor Regatta"
+          description="Harbor navy on sailcloth, hydrangea blue and a brass cleat. The site’s previous theme."
+          palette={HARBOR_REGATTA}
+          fonts={HARBOR_FONTS}
+        />
+        <ThemeCard
           name="Custom"
           description="Your own mix. Click a color square to pick a new color, then save the selection."
           palette={draft ?? DEFAULT_CUSTOM_PALETTE}
-          fonts={SITE_FONTS}
+          fonts={CHAMBORD_FONTS}
           onColor={draft ? (key, hex) => change({ ...draft, [key]: hex }) : undefined}
         >
           {error && (
