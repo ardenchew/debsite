@@ -2,7 +2,7 @@
 
 Wedding website for Debbie. React 19 + TypeScript, built with Vite, images served from
 Cloudinary (the `debsite/` folder of the `arden-wed` cloud), hosted on GitHub Pages at
-https://ardenchew.github.io/debsite/ until it moves to a custom domain.
+https://meetthefishers.com.
 
 Guests, events, RSVPs and the guest password live in a Cloudflare D1 database (`debsite`) behind
 a small Cloudflare Worker (`debsite-api`, at https://debsite-api.ardenchew.workers.dev). The data
@@ -33,7 +33,7 @@ npm run api:dev   # API + local database on http://localhost:8787 (no Cloudflare
 npm run dev       # the site, in a second terminal
 ```
 
-Then open http://localhost:5173/debsite/. Sign-in needs the API running. `api:dev` applies
+Then open http://localhost:5173/. Sign-in needs the API running. `api:dev` applies
 `migrations/` to a local database under `.wrangler/` and loads the test data in `seed/local.sql`
 (guest password `guest123` for anyone; admin password `DeezNups` for any of the four admins).
 
@@ -90,12 +90,29 @@ Upload to the `debsite` folder in Cloudinary and use the asset's **public ID** (
 really starts with `debsite/`: depending on the account's folder mode, the folder isn't always
 part of it. `src/utils/cloudinary.ts` builds the URLs.
 
-## Moving to a custom domain
+## Custom domain (meetthefishers.com)
 
-Follow the "Custom domain" section of the wed README, plus:
+The site is served from the root of `meetthefishers.com` by GitHub Pages (`public/CNAME`), so
+Vite's `base` is `/`. The API stays at `debsite-api.ardenchew.workers.dev` and allows the origins in
+`SITE_ORIGINS` in `wrangler.jsonc`, plus any `http://localhost` origin.
 
-- `vite.config.ts`: set `base` to `'/'`.
-- `public/CNAME`: add it, containing the domain.
-- `wrangler.jsonc`: add the domain to `SITE_ORIGINS`, then `npm run api:deploy` **before**
-  switching DNS.
-- `package.json`: update `homepage`.
+**DNS** (Cloudflare dashboard → meetthefishers.com → DNS), every record **DNS only** (grey cloud) so
+GitHub can issue the HTTPS certificate:
+
+| Type  | Name  | Content               |
+| ----- | ----- | --------------------- |
+| A     | `@`   | `185.199.108.153`     |
+| A     | `@`   | `185.199.109.153`     |
+| A     | `@`   | `185.199.110.153`     |
+| A     | `@`   | `185.199.111.153`     |
+| AAAA  | `@`   | `2606:50c0:8000::153` |
+| AAAA  | `@`   | `2606:50c0:8001::153` |
+| AAAA  | `@`   | `2606:50c0:8002::153` |
+| AAAA  | `@`   | `2606:50c0:8003::153` |
+| CNAME | `www` | `ardenchew.github.io` |
+
+**GitHub Pages** (repo → Settings → Pages): Custom domain `meetthefishers.com`, Enforce HTTPS on.
+`ardenchew.github.io/debsite/` redirects to the domain.
+
+If the domain ever changes: update `public/CNAME`, `homepage` in `package.json` and `SITE_ORIGINS`;
+run `npm run api:deploy` first, then set the domain in GitHub Pages and `npm run deploy` right away.

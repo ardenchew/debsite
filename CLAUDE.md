@@ -10,7 +10,7 @@ don't copy wed's components or styles without asking.
 cp .env.example .env   # without it, VITE_CLOUDINARY_CLOUD_NAME is unset and images won't load
 npm install
 npm run api:dev        # API + local database on :8787 (the `debsite-api` launch config)
-npm run dev            # http://localhost:5173/debsite/
+npm run dev            # http://localhost:5173/
 ```
 
 Local test data (guest password `guest123`, admin password `DeezNups`) is in `seed/local.sql`,
@@ -82,5 +82,7 @@ or 3:1 for large text).
 
 ## Hosting
 
-GitHub Pages at ardenchew.github.io/debsite/, so Vite's `base` is `/debsite/` and the router uses
-hash URLs. README.md lists what changes when the site moves to a custom domain.
+GitHub Pages with the custom domain https://meetthefishers.com (`public/CNAME`), so Vite's `base` is
+`/` and the router uses hash URLs. `ardenchew.github.io/debsite/` redirects to the domain. DNS is on
+Cloudflare (records set to DNS only, not proxied); README.md has the records. The API's
+`SITE_ORIGINS` in `wrangler.jsonc` must list every origin the site is served from.
