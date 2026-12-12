@@ -27,6 +27,9 @@
   --color-on-dark-muted: #c3cad6; /* 10.6:1 on ink */
   --color-accent-on-dark: #c9a45c; /* polished brass, 7.4:1 on ink: small text, rules */
   --color-shadow: #04080f; /* shadows cast on the dark band */
+  /* The lighter pool behind the collage. Its own token (not --color-primary), so a theme can
+     recolor the site and still keep this band in the harbor blue that matches the hero photo. */
+  --color-ink-glow: #1b2f4e;
 
   /* Materials for the welcome collage's objects (art only, never text or page backgrounds). */
   --color-paper: #f2ece0; /* off-white letterpress stock */
@@ -41,6 +44,7 @@
   /* Grass-court green, only as a faint tint (the Schedule's mown stripes), never for text. At 7%
      over --color-bg every text color above still passes AA. */
   --color-court: #3d6a40;
+  --court-tint: 7%; /* how strongly the court shows in the Schedule's stripes */
 
   --nav-h: 3.5rem; /* the room the signed-in menu holds at the top of the page */
   --nav-float-h: 6rem; /* the floating menu card, script name and tabs */
@@ -51,6 +55,35 @@
   color: var(--color-text);
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Theme preview: "Strawberry Matcha", applied only when <html data-theme="matcha"> (see
+ * src/theme.ts: open the site with ?theme=matcha). Harbor Regatta above stays the default.
+ * Warm fog and blossom pinks from the user's palette card, forest green and cream sampled from the
+ * reference wedding sites. Every text color passes AA on bg, surface and the Schedule's stripes.
+ * The welcome band under the hero keeps the harbor blues (ink, ink-glow, on-dark) because they
+ * match the photo. docs/themes.md has the full table and contrast ratios.
+ */
+html[data-theme='matcha'] {
+  --color-bg: #ddd3c9; /* Warm Fog */
+  --color-surface: #fef8ef; /* cream, sampled from the references */
+  --color-text: #232c21; /* 9.8:1 on bg */
+  --color-muted: #464c3f; /* 6.0:1 on bg */
+  --color-primary: #3d4b3a; /* forest: sampled #455441, deepened to stay AA on the stripes; 6.3:1 */
+  --color-secondary: #6b3937; /* Usu Koubai Blossom #b97d7b deepened for text; 6.3:1 */
+  --color-accent: #6e3a3f; /* rose-brown, 6.1:1 on bg: small text, rules, ornaments */
+  --color-border: #d3a19f; /* dusty rose between Berry Good and Blossom; decorative only */
+  --color-on-primary: #fef8ef;
+
+  --color-accent-on-dark: #ecc4c3; /* Berry Good, 11.0:1 on ink, 8.5:1 on ink-glow */
+  --color-paper: #f8f1e7;
+  --color-grass: #606b57; /* grey-sage, sampled; collage art only */
+
+  /* Deeper, greener mown stripes than Harbor's 7%: band #babbaa. Text on it: muted 4.55,
+     primary and secondary 4.76, accent 4.61. Stronger fails AA for muted text. */
+  --color-court: #2e5a30;
+  --court-tint: 20%;
 }
 
 body {
@@ -1000,7 +1033,7 @@ fieldset {
   padding: clamp(4rem, 11vh, 7.5rem) 1.25rem;
   color: var(--color-on-dark);
   background:
-    radial-gradient(ellipse 60% 70% at 30% 50%, var(--color-primary), transparent 75%),
+    radial-gradient(ellipse 60% 70% at 30% 50%, var(--color-ink-glow), transparent 75%),
     var(--color-ink);
 }
 
@@ -2254,7 +2287,7 @@ html.signin-page body {
 .schedule {
   --stripe: 6rem;
   --stripe-soft: 2px;
-  --stripe-tint: color-mix(in srgb, var(--color-court) 7%, var(--color-bg));
+  --stripe-tint: color-mix(in srgb, var(--color-court) var(--court-tint), var(--color-bg));
   background-color: var(--color-bg);
   /* One light band and one green band, tiled down the section. Tiling (rather than a repeating
      gradient across the whole box) keeps the bands seamless when the parallax shifts them. */

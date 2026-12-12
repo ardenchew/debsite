@@ -1,7 +1,7 @@
 import { useEffect, type CSSProperties } from 'react';
 
 /**
- * Temporary page at #/theme: three candidate themes side by side, so the couple can pick one.
+ * Temporary page at #/theme: the candidate themes side by side, so the couple can pick one.
  * Not in the menu. Delete it (and its route and `.theme-*` styles) once a theme is chosen.
  */
 
@@ -84,6 +84,25 @@ const DIRECTIONS: Direction[] = [
     body: 'Crimson Pro',
     script: 'Italianno',
     families: ['Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500', 'Crimson+Pro:ital,wght@0,400;0,600;1,400', 'Italianno'],
+  },
+  {
+    name: 'Strawberry Matcha',
+    tagline:
+      'Warm fog and blossom pinks with forest green and cream. Palette only for now: it keeps the current fonts. Try it on the real site with ?theme=matcha.',
+    palette: {
+      bg: '#DDD3C9',
+      surface: '#FEF8EF',
+      text: '#232C21',
+      muted: '#464C3F',
+      primary: '#3D4B3A',
+      secondary: '#6B3937',
+      accent: '#6E3A3F',
+      border: '#D3A19F',
+    },
+    display: 'Playfair Display',
+    body: 'Source Sans 3',
+    script: 'Pinyon Script',
+    families: ['Pinyon+Script'],
   },
 ];
 
@@ -223,7 +242,7 @@ export default function ThemePreview() {
   return (
     <div className="theme-preview">
       <p className="theme-preview__intro">
-        Theme candidates for the wedding site. The site currently uses <strong>Harbor Regatta</strong>. All three are written up in docs/themes.md.
+        Theme candidates for the wedding site. The site currently uses <strong>Harbor Regatta</strong>. All of them are written up in docs/themes.md.
       </p>
       <div className="theme-grid">
         {DIRECTIONS.map((d) => (

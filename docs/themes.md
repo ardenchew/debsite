@@ -1,13 +1,18 @@
 # Theme directions
 
-Three candidate themes for the site, drawn up for the venue: the International Tennis Hall of
+Four candidate themes for the site, drawn up for the venue: the International Tennis Hall of
 Fame (the old Newport Casino) in Newport, Rhode Island, with a Wimbledon, late-summer-into-fall,
 Newport-coastal feel. The site currently uses **Harbor Regatta**.
 
 To switch themes, change the `--color-*` and `--font-*` values at the top of
 `src/styles/index.css` and the Google Fonts `<link>` in `index.html`. Every pairing listed below
 was checked against WCAG AA (4.5:1 for normal text). While it exists, the `#/theme` page
-(`src/pages/ThemePreview.tsx`) shows all three side by side.
+(`src/pages/ThemePreview.tsx`) shows them side by side.
+
+To try a theme on the real site without changing it for anyone else, open the site with
+`?theme=<name>` (only `matcha` so far): for example `/debsite/?theme=matcha#/home`. It sets
+`<html data-theme="matcha">`, whose token overrides live in `src/styles/index.css`, and remembers
+the choice in that browser (`src/theme.ts`). `?theme=default` goes back to the default.
 
 Token roles: `bg` is the page background, `surface` cards and inputs, `text` body copy, `muted`
 secondary text, `primary` headings, links and button fills, `secondary` hover and secondary
@@ -108,3 +113,52 @@ Fonts: **Fraunces** (display, 500/600, italic 500), **Crimson Pro** (body, 400/6
 ```
 https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Italianno&display=swap
 ```
+
+## Strawberry Matcha (preview: `?theme=matcha`)
+
+The pinks and warm fog from the user's strawberry-matcha palette card, with the forest green, grey
+sage and cream sampled from two reference wedding sites. It is a palette preview only: it keeps
+Harbor Regatta's fonts. The welcome band under the hero stays in the harbor blues (`ink`,
+`ink-glow`, `on-dark`, `on-dark-muted`, `shadow`) because they match the hero photo; only its
+brass accent turns berry pink.
+
+Source colors: Warm Fog `#DDD3C9`, Berry Good `#ECC4C3`, Usu Koubai Blossom `#B97D7B` (palette
+card); forest `#455441` (RSVP block, sampled; the cabana stripes `#43523F`), grey-sage panel
+`#606B57` (sampled through its translucency; lighter sage behind it `#969981`), cream `#FEF8EF`
+(sampled). The card's olives (Meadow Mauve `#928E5E`, Soldier Green `#575527`) are not used.
+
+| Token          | Hex       | From                                   | Contrast                                  |
+| -------------- | --------- | -------------------------------------- | ----------------------------------------- |
+| bg             | `#DDD3C9` | Warm Fog, exact                        |                                           |
+| surface        | `#FEF8EF` | reference cream, exact                 |                                           |
+| text           | `#232C21` | forest, darkened                       | 9.79 bg, 13.68 surface, 7.41 stripe       |
+| muted          | `#464C3F` | sage, darkened                         | 6.02 bg, 8.41 surface, 4.55 stripe        |
+| primary        | `#3D4B3A` | forest `#455441`, deepened             | 6.28 bg, 8.78 surface, 4.76 stripe        |
+| secondary      | `#6B3937` | Blossom `#B97D7B`, deepened            | 6.28 bg, 8.78 surface, 4.76 stripe        |
+| accent         | `#6E3A3F` | Blossom, deepened, a touch cooler      | 6.08 bg, 8.50 surface, 4.61 stripe        |
+| border         | `#D3A19F` | between Berry Good and Blossom         | decorative                                |
+| on-primary     | `#FEF8EF` | cream                                  | 8.78 on primary, 8.78 on secondary        |
+| court          | `#2E5A30` | deep grass green, at `--court-tint` 20% | stripe band `#BABBAA`, tint only         |
+| accent-on-dark | `#ECC4C3` | Berry Good, exact                      | 10.99 on ink, 8.48 on ink-glow            |
+| paper          | `#F8F1E7` | warm cream                             | collage stock (art); primary 8.26 on it   |
+| grass          | `#606B57` | grey-sage panel, exact                 | collage stripes (art)                     |
+| ink, ink-glow, on-dark, on-dark-muted, shadow, silver, painting-sky, painting-grass | | unchanged from Harbor Regatta | |
+
+Why the shades moved: raw Blossom `#B97D7B` is 2.27:1 on Warm Fog and raw sage `#606B57` is
+3.81:1, so neither can carry text. The Schedule's stripes are deeper and greener than Harbor's
+(`--court-tint` 20% instead of 7%, at the user's request), which is why primary sits a shade below
+the sampled forest. At 20% the lowest text pairing on a stripe is muted at 4.55, so the stripes
+cannot go any darker without darkening the text colors again.
+
+What clashes or needs a decision:
+
+- **Hero haze.** The page top is Warm Fog, but the hero photo's sky is a cool grey-white, so the
+  haze shifts from warm to cool as it meets the photo (most visible on phones).
+- **Sign-in.** The watercolor's sky is blue. The `painting-*` tokens are sampled from the painting,
+  so they stay unchanged; the card itself turns cream, rose and forest. It reads fine, but it is
+  the one blue-led view.
+- **Welcome band.** Kept navy on purpose (it matches the photo). The collage's shadows and caption
+  are navy-tinted, which is consistent with the band. Inside it, the ticket and grass-court scrap
+  pick up rose and sage.
+- **Fonts.** The references use a thin, high-contrast serif in caps for titles plus a flowing
+  script (for example Bodoni Moda or Italiana in caps with Pinyon Script). Not applied.
