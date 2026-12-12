@@ -1,21 +1,44 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { fetchWelcome } from '../api/welcome';
-import { Collage } from '../components/collage/Collage';
+import { MonogramCrest } from '../components/MonogramCrest';
+import { PolaroidGrid } from '../components/PolaroidGrid';
 import { useUser } from '../hooks/useUser';
+import { resolveAsset } from '../utils/asset';
 import { DEFAULT_WELCOME, welcomeParagraphs, type WelcomeLetter } from '../welcome/shared';
 
+const ROSES = (width: number, ext: 'avif' | 'webp' | 'jpg') =>
+  resolveAsset(`img/welcome-roses-${width}.${ext}`);
+const roseSet = (ext: 'avif' | 'webp' | 'jpg') => `${ROSES(1200, ext)} 1200w, ${ROSES(2400, ext)} 2400w`;
+
 /**
- * The dark band between the hero and the schedule: a scroll-assembled collage beside a short,
- * right-aligned welcome letter from the couple, which admins edit on the Admin page. It has no menu
- * item of its own; scrolling through it keeps Home highlighted (see SECTION_PARTS in config/nav.ts).
+ * The band between the hero and the schedule: the welcome letter from the couple (admins edit it on
+ * the Admin page) under their D D monogram crest, on a frosted-glass card that fades in as it
+ * scrolls into view (and out again as it leaves when scrolling up), with a two-by-two grid of their photos beside it (below it on phones) that
+ * comes in after it. Behind them, a champagne-toned, softly blurred photo of garden roses with film
+ * grain, meeting the hero photo at a fine champagne hairline and fading into the schedule below. It
+ * has no menu item; scrolling through it keeps Home highlighted (see SECTION_PARTS in
+ * config/nav.ts).
  */
 export function WelcomeSection() {
   const letter = useWelcomeLetter();
+  const card = useRef<HTMLElement>(null);
+  const seen = useInView(card);
+  const photos = useRef<HTMLDivElement>(null);
+  const photosSeen = useInView(photos);
+  const cardClass = ['welcome__letter', letter && 'welcome__letter--ready', seen && 'welcome__letter--seen']
+    .filter(Boolean)
+    .join(' ');
   return (
     <section id="welcome" className="welcome" aria-label="A welcome from Debbie and Devin">
+      <div className="welcome__seam" aria-hidden="true" />
+      <picture className="welcome__photo">
+        <source type="image/avif" srcSet={roseSet('avif')} sizes="100vw" />
+        <source type="image/webp" srcSet={roseSet('webp')} sizes="100vw" />
+        <img src={ROSES(2400, 'jpg')} srcSet={roseSet('jpg')} sizes="100vw" alt="" decoding="async" />
+      </picture>
       <div className="welcome__inner">
-        <Collage />
-        <article className={letter ? 'welcome__letter welcome__letter--ready' : 'welcome__letter'}>
+        <article ref={card} className={cardClass}>
+          <MonogramCrest className="welcome__crest" />
           {letter && (
             <>
               {welcomeParagraphs(letter.body).map((text, i) => (
@@ -26,9 +49,53 @@ export function WelcomeSection() {
             </>
           )}
         </article>
+        <div ref={photos} className="welcome__photos">
+          {/* The photos come in after the letter, and (on phones, below it) once they're in view. */}
+          <PolaroidGrid shown={Boolean(letter) && seen && photosSeen} />
+        </div>
       </div>
     </section>
   );
+}
+
+/**
+ * Whether the element has come into view (its top above the lowest eighth of the screen) and not
+ * since slid back down out of it: the card and photos fade in as they come up into view and back
+ * out only when the guest scrolls up past them. Leaving over the top, scrolling down, keeps them
+ * shown. Always true with reduced motion, which shows them without the fades.
+ */
+function useInView(ref: RefObject<HTMLElement | null>): boolean {
+  const [still] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  const [inView, setInView] = useState(still);
+  useEffect(() => {
+    const el = ref.current;
+    if (still || !el) return;
+    // A scroll check rather than an IntersectionObserver, which reports only changes in whether
+    // it intersects and so misses a jump from above the screen straight to below it.
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const { top, bottom } = el.getBoundingClientRect();
+      const line = window.innerHeight * 0.88;
+      if (top < line && bottom > 0) setInView(true);
+      // Below the screen (scrolled back up past it); above it, it stays as it was.
+      else if (top >= line) setInView(false);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [ref, still]);
+  return inView;
 }
 
 /** The saved letter, or the placeholder if it can't be loaded; null while loading. */

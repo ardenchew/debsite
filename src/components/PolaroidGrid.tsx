@@ -1,0 +1,73 @@
+import { useState, type CSSProperties, type PointerEvent } from 'react';
+import { cloudinaryUrl } from '../utils/cloudinary';
+
+/** The couple's photos, square-cropped by Cloudinary around the people in them. */
+const PHOTOS = [
+  { id: 'debsite/couple_2', alt: 'The two of them laughing, one carrying the other piggyback, in black and white' },
+  { id: 'debsite/couple_3', alt: 'One lifting the other toward the setting sun beside a fence in a golden field' },
+  { id: 'debsite/couple_4', alt: 'The two of them leaping, arms and legs flung wide, on a rocky point above the sea' },
+  { id: 'debsite/couple_5', alt: 'The two of them smiling cheek to cheek on the rocks above the water' },
+] as const;
+
+const WIDTHS = [320, 480, 720];
+const srcSet = (id: string) =>
+  WIDTHS.map((w) => `${cloudinaryUrl(id, { w, h: w, c: 'fill', g: 'auto' })} ${w}w`).join(', ');
+
+/** Most a photo turns toward the pointer, in degrees. */
+const MAX_TILT = 8;
+
+/**
+ * A two-by-two grid of the couple's photos beside the welcome letter, in a faded-film "polaroid"
+ * finish with a soft shadow and no border. They fade in one after another while `shown` is true
+ * (the letter has come in and they're in view) and back out, last first, when it turns false, and
+ * lean toward the mouse while it rests on one. They aren't links. A photo that fails to load leaves
+ * a plain sepia tile, so the grid keeps its shape.
+ */
+export function PolaroidGrid({ shown }: { shown: boolean }) {
+  return (
+    <div className={shown ? 'polaroids polaroids--shown' : 'polaroids'}>
+      {PHOTOS.map((photo, i) => (
+        <Polaroid key={photo.id} id={photo.id} alt={photo.alt} index={i} />
+      ))}
+    </div>
+  );
+}
+
+function Polaroid({ id, alt, index }: { id: string; alt: string; index: number }) {
+  const [failed, setFailed] = useState(false);
+
+  // The tilt follows the pointer: CSS turns the photo only where hover is real and motion is welcome.
+  const tilt = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - box.left) / box.width - 0.5;
+    const y = (e.clientY - box.top) / box.height - 0.5;
+    e.currentTarget.style.setProperty('--ry', `${(x * 2 * MAX_TILT).toFixed(2)}deg`);
+    e.currentTarget.style.setProperty('--rx', `${(-y * 2 * MAX_TILT).toFixed(2)}deg`);
+  };
+  const settle = (e: PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.style.removeProperty('--rx');
+    e.currentTarget.style.removeProperty('--ry');
+  };
+
+  return (
+    <figure className="polaroids__item" style={{ '--i': index } as CSSProperties}>
+      <div className="polaroids__photo" onPointerMove={tilt} onPointerLeave={settle}>
+        {!failed && (
+          <img
+            src={cloudinaryUrl(id, { w: 720, h: 720, c: 'fill', g: 'auto' })}
+            srcSet={srcSet(id)}
+            sizes="(max-width: 56rem) 44vw, 15rem"
+            alt={alt}
+            width={720}
+            height={720}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            onError={() => setFailed(true)}
+          />
+        )}
+      </div>
+    </figure>
+  );
+}

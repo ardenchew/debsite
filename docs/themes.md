@@ -49,11 +49,13 @@ italic 400), **Cormorant SC** (small-caps accent, 500), **Pinyon Script**
 https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=Cormorant+SC:wght@500&family=Pinyon+Script&display=swap
 ```
 
-### Dark band and collage materials
+### Dark tokens and collage materials
 
-The welcome section under the hero is a dark band (`--color-ink`, with a pool of `--color-primary`
-behind its collage). Its text uses its own tokens, all checked on both `ink` and `primary`. The
-material tokens color the collage's drawn objects only, never text or page backgrounds.
+`ink` and the `on-dark` tokens were made for the welcome section's dark band. That band and its
+collage have since been replaced by the rose photo band below, but the tokens are still used by
+the site's other dark surfaces, all checked on both `ink` and `primary`. `paper` and `grass` were
+the collage's materials: nothing on the page uses them now, though the admin theme editor still
+sets them.
 
 | Token          | Hex       | Contrast                       |
 | -------------- | --------- | ------------------------------ |
@@ -62,12 +64,26 @@ material tokens color the collage's drawn objects only, never text or page backg
 | on-dark-muted  | `#C3CAD6` | 10.56 on ink, 8.15 on primary  |
 | accent-on-dark | `#C9A45C` | 7.42 on ink, 5.72 on primary   |
 | shadow         | `#04080F` | shadows on the dark band       |
-| paper          | `#F2ECE0` | letterpress stock (art)        |
-| silver         | `#B9BEC6` | behind the photo while loading |
-| grass          | `#3E5C3A` | grass-court stripes (art)      |
+| paper          | `#F2ECE0` | collage stock (unused)         |
+| grass          | `#3E5C3A` | collage court (unused)         |
 
-On the collage's paper, `primary` text is 11.41:1 and `accent` 4.74:1. If the theme changes,
-re-derive `ink` as a darker shade of the new primary and recheck the `on-dark` tokens.
+If the theme changes, re-derive `ink` as a darker shade of the new primary and recheck the
+`on-dark` tokens.
+
+### Welcome letter band (rose photo)
+
+The welcome letter sits on a frosted-glass card over a champagne-toned photo of roses
+(`public/img/welcome-roses-*`). The photo and card look the same in every theme, so these tokens
+are not themed. The card's veil is `sepia` at 58% (62% at 56rem and below, where the rose can sit
+behind it), over a 16px backdrop blur. Contrast is measured on the veil over the brightest pixel
+of the photo behind the card, from screenshots at 375, 768, 1024, 1280, 1440 and 1920 wide.
+
+| Token         | Hex       | Contrast / use                                         |
+| ------------- | --------- | ------------------------------------------------------ |
+| sepia         | `#2B2018` | the photo's deepest shade: band edges, the card's veil |
+| champagne     | `#F6EAD4` | hairlines, crest, diamond; the photos' film warmth    |
+| on-photo      | `#FBF6EC` | sign-off and crest letters; 5.3 or better on the card  |
+| on-photo-muted| `#EFE4D0` | letter body; 4.5 or better on the card (lowest 1024px) |
 
 ## Center Court
 

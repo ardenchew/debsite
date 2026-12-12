@@ -25,6 +25,8 @@ export interface CloudinaryOpts {
   dpr?: 'auto' | number;
   /** Rotation in degrees, clockwise (negative turns it anticlockwise). */
   a?: number;
+  /** Gravity for a fill crop: `auto` keeps the subject (faces, people) in frame. */
+  g?: 'auto' | 'faces';
 }
 
 const CLOUD = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
@@ -37,6 +39,7 @@ export function cloudinaryUrl(publicId: string, opts: CloudinaryOpts = {}): stri
   if (opts.w) t.push(`w_${opts.w}`);
   if (opts.h) t.push(`h_${opts.h}`);
   if (opts.c) t.push(`c_${opts.c}`);
+  if (opts.g) t.push(`g_${opts.g}`);
   return `https://res.cloudinary.com/${CLOUD}/image/upload/${t.join(',')}/${publicId}`;
 }
 
