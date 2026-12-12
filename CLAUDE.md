@@ -69,18 +69,18 @@ hard-code a color or font family elsewhere:
   copy or small text). They load from Google Fonts via the `<link>` in
   `index.html`; changing a font means changing both.
 
-Current theme, "Chambord" (Debbie's brief, a provisional pick; the user may switch): bg `#FFFFFF`,
-surface (blush) `#FFF4F6`, text `#1E3324`, muted `#4F5B53`, primary (hunter green) `#355E3B`,
-secondary (Chambord red) `#7A1F3D`, accent (raspberry pink) `#9E3560`, border (pink) `#F2BFCD`,
-chartreuse `#C8D64F` only on the dark band and in collage art; Bodoni Moda / Source Sans 3 /
-Italiana / Great Vibes. The previous default, "Harbor Regatta" (navy, sailcloth, hydrangea, brass;
-Playfair Display / Cormorant SC / Pinyon Script), and every other candidate theme, with hex values, fonts, Google Fonts URLs and contrast
+Current theme, "Harbor Regatta" (a provisional pick; the user may switch): bg `#F4F1EA`, surface
+`#FFFFFF`, text `#15223B`, muted `#4E5A6E`, primary (harbor navy) `#1B2F4E`, secondary (hydrangea
+blue) `#46698E`, accent (brass) `#84622A`, border `#D6D0C2`; Playfair Display / Source Sans 3 /
+Cormorant SC / Pinyon Script. The main alternative is "Chambord" (Debbie's brief: hunter green,
+Chambord red, pink, chartreuse on Harbor's sailcloth and white; Bodoni Moda / Italiana / Great
+Vibes). Every candidate theme, with hex values, fonts, Google Fonts URLs and contrast
 ratios, are kept in `docs/themes.md`: keep that file in step when the theme changes. The others
 are "Strawberry Matcha", "Center Court" (green, ivory, tennis purple, brass) and "Shingle & Rust"
 (green, rust, wheat). The temporary `#/theme` page (`src/pages/ThemePreview.tsx`, `.theme-*` styles, not in the
 menu) shows them side by side; once the theme is final, delete that page, its route and its
 styles, but keep `docs/themes.md`. A candidate can be previewed on the real site without changing the
-default: `?theme=harbor` or `?theme=matcha` sets `<html data-theme="…">` (`src/theme.ts`, which
+default: `?theme=chambord` or `?theme=matcha` sets `<html data-theme="…">` (`src/theme.ts`, which
 also loads a preview theme's own fonts), whose overrides follow `:root` in `src/styles/index.css`.
 Style through the tokens and a preview theme works everywhere.
 The Admin page's Themes tab compares palettes and fonts for Debbie without applying them for guests

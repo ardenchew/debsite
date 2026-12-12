@@ -1,7 +1,7 @@
 /**
  * Theme palettes for the Admin page's Themes tab, where Debbie can compare them. Looking only: none
  * of these is applied to the site from here. The site's own colors are the tokens in
- * src/styles/index.css (Chambord, with Harbor Regatta and Strawberry Matcha behind ?theme=); keep
+ * src/styles/index.css (Harbor Regatta, with Chambord and Strawberry Matcha behind ?theme=); keep
  * the presets below in step with them. The custom palette is edited by admins and stored in `settings`
  * (`theme_custom`, as JSON). Shared by the site and the Worker, so it stays free of browser- and
  * Worker-only APIs.
@@ -91,10 +91,10 @@ export const STRAWBERRY_MATCHA: Palette = {
   fonts: HARBOR_FONTS,
 };
 
-/** Debbie's brief: hunter green and white stripes, chartreuse, Chambord red and pink. */
+/** Debbie's brief: hunter green stripes, chartreuse, Chambord red and pink, on Harbor's sailcloth. */
 export const CHAMBORD: Palette = {
-  bg: '#FFFFFF',
-  surface: '#FFF4F6',
+  bg: '#F4F1EA',
+  surface: '#FFFFFF',
   text: '#1E3324',
   muted: '#4F5B53',
   primary: '#355E3B',
@@ -102,7 +102,7 @@ export const CHAMBORD: Palette = {
   accent: '#9E3560',
   border: '#F2BFCD',
   court: '#355E3B',
-  courtTint: 22,
+  courtTint: 18,
   ink: '#1F3B26',
   bandAccent: '#C8D64F',
   fonts: CHAMBORD_FONTS,

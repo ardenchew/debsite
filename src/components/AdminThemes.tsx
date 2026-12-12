@@ -31,7 +31,7 @@ const STARTS: { name: string; palette: Palette }[] = [
 ];
 
 /**
- * The Admin page's Themes tab: Chambord (the site's theme), Harbor Regatta and a custom palette side
+ * The Admin page's Themes tab: Harbor Regatta (the site's theme), Chambord and a custom palette side
  * by side, each drawn as a small sample of the site in its colors and fonts, for Debbie to compare.
  * Looking only: nothing here changes the site for anyone else. Each card except the site's own
  * theme links to the whole site in that palette (?theme=…, src/theme.ts), in a new tab, only for
@@ -49,9 +49,9 @@ export function AdminThemes() {
   // A font being looked at in a dropdown, shown on the custom sample until the list closes.
   const [fontPreview, setFontPreview] = useState<{ role: FontRole; name: string } | null>(null);
 
-  // Faces the samples need that the site doesn't load itself (it loads Chambord's).
+  // Faces the samples need that the site doesn't load itself (it loads Harbor Regatta's).
   const custom = draft ?? DEFAULT_CUSTOM_PALETTE;
-  const neededFonts = [...Object.values(HARBOR_REGATTA.fonts), ...Object.values(custom.fonts)].join('|');
+  const neededFonts = [...Object.values(CHAMBORD.fonts), ...Object.values(custom.fonts)].join('|');
   useEffect(() => {
     loadFonts(fontsHref(neededFonts.split('|')));
   }, [neededFonts]);
@@ -95,7 +95,7 @@ export function AdminThemes() {
       const palette = await saveCustomPalette({ slug, password }, checked.value);
       setSaved(palette);
       setDraft(palette);
-      setMessage('Saved as the custom selection. Other admins see it here too; guests still see Chambord.');
+      setMessage('Saved as the custom selection. Other admins see it here too; guests still see Harbor Regatta.');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Couldn’t save the custom palette.');
     } finally {
@@ -110,24 +110,24 @@ export function AdminThemes() {
       <h2 id="admin-themes">Themes</h2>
       <p className="admin-form__note">
         Color palettes and fonts to compare, each shown as a small sample of the site. Nothing on this tab changes the
-        site, which uses Chambord. “See it on the site” opens the whole site in that theme, only in your browser, until
-        you click “Back to Chambord”.
+        site, which uses Harbor Regatta. “See it on the site” opens the whole site in that theme, only in your browser,
+        until you click “Back to Harbor Regatta”.
       </p>
 
       <div className="admin-themes__grid">
         <ThemeCard
-          name="Chambord"
-          badge="On the site now"
-          description="Debbie’s brief: hunter green and white stripes, chartreuse, Chambord red and pink, with airier, girlier type."
-          palette={CHAMBORD}
-          fonts={CHAMBORD.fonts}
-        />
-        <ThemeCard
           name="Harbor Regatta"
-          description="Harbor navy on sailcloth, hydrangea blue and a brass cleat. The site’s previous theme."
+          badge="On the site now"
+          description="Harbor navy on sailcloth, hydrangea blue and a brass cleat."
           palette={HARBOR_REGATTA}
           fonts={HARBOR_REGATTA.fonts}
-          previewHref={previewHref('theme=harbor')}
+        />
+        <ThemeCard
+          name="Chambord"
+          description="Debbie’s brief: hunter green stripes, chartreuse, Chambord red and pink, on Harbor’s sailcloth, with airier, girlier type."
+          palette={CHAMBORD}
+          fonts={CHAMBORD.fonts}
+          previewHref={previewHref('theme=chambord')}
         />
         <ThemeCard
           name="Custom"

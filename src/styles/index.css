@@ -1,21 +1,19 @@
 /*
- * Theme: "Chambord" (chosen 2026-12-12, for now). Debbie's brief: hunter green and white stripes,
- * chartreuse, Chambord red and pink, a little more girly. White page so the Schedule's stripes are
- * true hunter-and-white; blush cards, pink borders and a raspberry accent; chartreuse on the dark
- * band and the collage's court scrap. Every text color passes AA on bg, surface and the stripes.
- * Fonts load from index.html. Build on these tokens rather than hard-coding colors or fonts;
- * --color-on-primary passes on --color-primary and --color-secondary. The other candidates are in docs/themes.md; Harbor Regatta (the
- * previous default) and Strawberry Matcha can be previewed with ?theme=harbor / ?theme=matcha.
+ * Theme: "Harbor Regatta". Harbor navy on sailcloth, hydrangea blue, a brass cleat. The other
+ * candidate themes are in docs/themes.md; Chambord and Strawberry Matcha can be previewed with
+ * ?theme=chambord / ?theme=matcha. Build on these tokens rather than hard-coding colors or fonts.
+ * The fonts are loaded in index.html. Every text color passes WCAG AA (4.5:1) on --color-bg and
+ * --color-surface, and --color-on-primary passes on --color-primary and --color-secondary.
  */
 :root {
-  --color-bg: #ffffff; /* white, for the white stripes */
-  --color-surface: #fff4f6; /* blush cards and inputs */
-  --color-text: #1e3324; /* 13.5:1 on bg */
-  --color-muted: #4f5b53; /* 7.1:1 on bg */
-  --color-primary: #355e3b; /* hunter green, 7.5:1 on bg */
-  --color-secondary: #7a1f3d; /* Chambord red, 10.0:1 on bg */
-  --color-accent: #9e3560; /* raspberry pink, 6.7:1 on bg: small text, rules, ornaments */
-  --color-border: #f2bfcd; /* pink; decorative only */
+  --color-bg: #f4f1ea; /* sailcloth */
+  --color-surface: #ffffff; /* cards, inputs */
+  --color-text: #15223b; /* 14.1:1 on bg */
+  --color-muted: #4e5a6e; /* 6.2:1 on bg */
+  --color-primary: #1b2f4e; /* harbor navy, 11.9:1 on bg */
+  --color-secondary: #46698e; /* hydrangea blue, 5.1:1 on bg */
+  --color-accent: #84622a; /* brass, 5.0:1 on bg: small text, rules, ornaments */
+  --color-border: #d6d0c2; /* decorative only, not for text */
   --color-on-primary: #ffffff;
   /* Sampled from the sign-in page as drawn on a phone: the top row of its sky (under the wash) and
      the bottom row of the court. Only for the sign-in page's edge bands, browser bars and the area
@@ -23,30 +21,30 @@
   --color-painting-sky: #d8dfd5;
   --color-painting-grass: #c4cf94;
 
-  /* The dark welcome band under the hero: deep hunter. Text tokens pass AA on ink and ink-glow. */
-  --color-ink: #1f3b26;
-  --color-on-dark: #ffffff; /* 12.3:1 on ink, 7.5:1 on glow */
-  --color-on-dark-muted: #f4c2d0; /* pink, 7.9:1 on ink, 4.8:1 on glow */
-  --color-accent-on-dark: #c8d64f; /* chartreuse, 7.7:1 on ink, 4.7:1 on glow */
-  --color-shadow: #08120b;
+  /* The dark welcome band under the hero. Text tokens pass AA on --color-ink and --color-primary. */
+  --color-ink: #0e1a2e; /* deep harbor at night, darker than primary */
+  --color-on-dark: #f4f1ea; /* 15.4:1 on ink */
+  --color-on-dark-muted: #c3cad6; /* 10.6:1 on ink */
+  --color-accent-on-dark: #c9a45c; /* polished brass, 7.4:1 on ink: small text, rules */
+  --color-shadow: #04080f; /* shadows cast on the dark band */
   /* The lighter pool behind the collage. Its own token (not --color-primary), so a theme can
      recolor the band independently of primary. */
-  --color-ink-glow: #355e3b;
+  --color-ink-glow: #1b2f4e;
 
   /* Materials for the welcome collage's objects (art only, never text or page backgrounds). */
-  --color-paper: #fff9f8;
+  --color-paper: #f2ece0; /* off-white letterpress stock */
   --color-silver: #b9bec6; /* behind the photo while it loads */
-  --color-grass: #c8d64f; /* chartreuse court scrap in the collage (art only) */
+  --color-grass: #3e5c3a; /* mown grass court */
 
-  --font-display: 'Bodoni Moda', 'Didot', Georgia, serif;
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-accent: 'Italiana', 'Cormorant Garamond', Georgia, serif;
-  --font-script: 'Great Vibes', 'Pinyon Script', cursive;
+  --font-accent: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif; /* small caps flourish */
+  --font-script: 'Pinyon Script', 'Snell Roundhand', cursive; /* invitation script, display sizes only */
 
-  /* Hunter green and white stripes (the Schedule's mown stripes), never for text: band #d3dcd4.
-     Text on it: muted 5.06, accent 4.78. */
-  --color-court: #355e3b;
-  --court-tint: 22%;
+  /* Grass-court green, only as a faint tint (the Schedule's mown stripes), never for text. At 7%
+     over --color-bg every text color above still passes AA. */
+  --color-court: #3d6a40;
+  --court-tint: 7%; /* how strongly the court shows in the Schedule's stripes */
 
   --nav-h: 3.5rem; /* the room the signed-in menu holds at the top of the page */
   --nav-float-h: 6rem; /* the floating menu card, script name and tabs */
@@ -60,37 +58,40 @@
 }
 
 /*
- * Theme preview: "Harbor Regatta", the previous default: harbor navy on sailcloth, hydrangea blue,
- * brass. Applied only with ?theme=harbor (src/theme.ts, which also loads its fonts).
+ * Theme preview: "Chambord", Debbie's brief: hunter green stripes, chartreuse, Chambord red and pink,
+ * a little more girly. Applied only with ?theme=chambord (src/theme.ts, which also loads its fonts).
+ * Background and cards are Harbor Regatta's sailcloth and white (the user's call); pink borders and
+ * a raspberry accent; chartreuse on the dark band and the collage's court scrap. The stripes are
+ * hunter green at 18% (band #d2d7cb: muted 4.85, accent 4.57 on it). Every text color passes AA.
  */
-html[data-theme='harbor'] {
-  --color-bg: #f4f1ea; /* sailcloth */
-  --color-surface: #ffffff; /* cards, inputs */
-  --color-text: #15223b; /* 14.1:1 on bg */
-  --color-muted: #4e5a6e; /* 6.2:1 on bg */
-  --color-primary: #1b2f4e; /* harbor navy, 11.9:1 on bg */
-  --color-secondary: #46698e; /* hydrangea blue, 5.1:1 on bg */
-  --color-accent: #84622a; /* brass, 5.0:1 on bg: small text, rules, ornaments */
-  --color-border: #d6d0c2; /* decorative only, not for text */
+html[data-theme='chambord'] {
+  --color-bg: #f4f1ea; /* sailcloth, as Harbor Regatta */
+  --color-surface: #ffffff; /* cards, inputs, as Harbor Regatta */
+  --color-text: #1e3324; /* 12.0:1 on bg */
+  --color-muted: #4f5b53; /* 6.3:1 on bg */
+  --color-primary: #355e3b; /* hunter green, 6.6:1 on bg */
+  --color-secondary: #7a1f3d; /* Chambord red, 8.9:1 on bg */
+  --color-accent: #9e3560; /* raspberry pink, 5.9:1 on bg: small text, rules, ornaments */
+  --color-border: #f2bfcd; /* pink; decorative only */
   --color-on-primary: #ffffff;
-  --color-ink: #0e1a2e; /* deep harbor at night, darker than primary */
-  --color-on-dark: #f4f1ea; /* 15.4:1 on ink */
-  --color-on-dark-muted: #c3cad6; /* 10.6:1 on ink */
-  --color-accent-on-dark: #c9a45c; /* polished brass, 7.4:1 on ink: small text, rules */
-  --color-shadow: #04080f; /* shadows cast on the dark band */
-  --color-ink-glow: #1b2f4e;
-  --color-paper: #f2ece0; /* off-white letterpress stock */
-  --color-grass: #3e5c3a; /* mown grass court */
-  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-accent: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif; /* small caps flourish */
-  --font-script: 'Pinyon Script', 'Snell Roundhand', cursive; /* invitation script, display sizes only */
-  --color-court: #3d6a40;
-  --court-tint: 7%; /* how strongly the court shows in the Schedule's stripes */
+  --color-ink: #1f3b26;
+  --color-on-dark: #ffffff; /* 12.3:1 on ink, 7.5:1 on glow */
+  --color-on-dark-muted: #f4c2d0; /* pink, 7.9:1 on ink, 4.8:1 on glow */
+  --color-accent-on-dark: #c8d64f; /* chartreuse, 7.7:1 on ink, 4.7:1 on glow */
+  --color-shadow: #08120b;
+  --color-ink-glow: #355e3b;
+  --color-paper: #fff9f8;
+  --color-grass: #c8d64f; /* chartreuse court scrap in the collage (art only) */
+  --font-display: 'Bodoni Moda', 'Didot', Georgia, serif;
+  --font-accent: 'Italiana', 'Cormorant Garamond', Georgia, serif;
+  --font-script: 'Great Vibes', 'Pinyon Script', cursive;
+  --color-court: #355e3b;
+  --court-tint: 18%;
 }
 
 /*
  * Theme preview: "Strawberry Matcha", applied only when <html data-theme="matcha"> (see
- * src/theme.ts: open the site with ?theme=matcha). Chambord, above, is the default.
+ * src/theme.ts: open the site with ?theme=matcha). Harbor Regatta, above, is the default.
  * Blossom pinks and Warm Fog from the user's palette card, forest green and cream sampled from the
  * reference wedding sites. The page is the references' cream: Warm Fog as the page background
  * washed everything out, so the pink now comes through the rose accents, borders and berry details.
@@ -123,17 +124,12 @@ html[data-theme='matcha'] {
      (20% of a grass green read yellow): band #dfddd4. Text on it: muted 6.52, accent 6.59. */
   --color-court: #1e3a30;
   --court-tint: 14%;
-
-  /* Harbor Regatta's fonts (src/theme.ts loads them). */
-  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-accent: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif;
-  --font-script: 'Pinyon Script', 'Snell Roundhand', cursive;
 }
 
-/* The welcome letter's sign-off picks up the band accent (chartreuse, or berry in Matcha). Harbor
-   Regatta leaves it in --color-on-dark. */
-html:not([data-theme='harbor']) .welcome__letter .welcome__closing,
-html:not([data-theme='harbor']) .welcome__letter .welcome__signature {
+/* In the preview themes, the welcome letter's sign-off picks up the band accent (chartreuse in
+   Chambord, berry in Matcha). Harbor Regatta leaves it in --color-on-dark. */
+html[data-theme] .welcome__letter .welcome__closing,
+html[data-theme] .welcome__letter .welcome__signature {
   color: var(--color-accent-on-dark);
 }
 

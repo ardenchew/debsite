@@ -1,29 +1,29 @@
 /**
  * Preview themes on the live site without changing the default. Open the site with
- * `?theme=harbor` or `?theme=matcha` (before or after the `#`, e.g. /debsite/?theme=matcha#/home
+ * `?theme=chambord` or `?theme=matcha` (before or after the `#`, e.g. /debsite/?theme=matcha#/home
  * or /debsite/#/home?theme=matcha): it sets <html data-theme="…">, whose tokens in index.css
  * override the default theme, and loads that theme's fonts if it has its own.
  * `?theme=custom&palette=…` shows any palette (the Admin page's Themes tab builds these links, see
  * encodePalette): its tokens are set inline on <html>. Nothing is saved anywhere but this browser,
  * which remembers the choice until `?theme=default` (the banner's "Back to" link).
- * Everyone who never opens such a link sees the default (Chambord). An old `chambord` choice in
+ * Everyone who never opens such a link sees the default (Harbor Regatta). An old `harbor` choice in
  * localStorage is no longer a preview theme, so it simply falls back to the default.
  */
 
 import { decodePalette, fontsHref, paletteSiteTokens, THEME_FONTS, type Palette } from './themes/shared';
 import { loadFonts } from './themes/loadFonts';
 
-const THEMES = ['harbor', 'matcha'] as const;
+const THEMES = ['chambord', 'matcha'] as const;
 type Theme = (typeof THEMES)[number];
 
 const THEME_NAMES: Record<Theme | 'custom', string> = {
-  harbor: 'Harbor Regatta',
+  chambord: 'Chambord',
   matcha: 'Strawberry Matcha',
   custom: 'a custom palette',
 };
 
 /** The site's own theme, for the preview banner. */
-export const DEFAULT_THEME_NAME = 'Chambord';
+export const DEFAULT_THEME_NAME = 'Harbor Regatta';
 
 const STORAGE_KEY = 'debsite-theme';
 

@@ -60,7 +60,7 @@ export const FONT_OPTIONS: Record<FontRole, { name: string; family: string }[]> 
   ],
 };
 
-/** Harbor Regatta's fonts (the previous default). Strawberry Matcha uses them too. */
+/** Harbor Regatta's fonts, the site's own (loaded by index.html). Strawberry Matcha uses them too. */
 export const HARBOR_FONTS: ThemeFonts = {
   display: 'Playfair Display',
   body: 'Source Sans 3',
@@ -68,8 +68,7 @@ export const HARBOR_FONTS: ThemeFonts = {
   script: 'Pinyon Script',
 };
 
-/** Chambord's fonts, the site's own (loaded by index.html): a high-contrast Didone, airy capitals
- *  and a looser script. */
+/** Chambord's fonts: a high-contrast Didone, airy capitals and a looser script. */
 export const CHAMBORD_FONTS: ThemeFonts = {
   display: 'Bodoni Moda',
   body: 'Source Sans 3',
@@ -99,8 +98,7 @@ export function fontsHref(names: string[]): string {
 
 /** Stylesheets for preview themes whose fonts differ from the site's (keyed by data-theme value). */
 export const THEME_FONTS: Partial<Record<string, string>> = {
-  harbor: fontsHref(Object.values(HARBOR_FONTS)),
-  matcha: fontsHref(Object.values(HARBOR_FONTS)),
+  chambord: fontsHref(Object.values(CHAMBORD_FONTS)),
 };
 
 /** Fallbacks by role, matching index.css. */
