@@ -94,6 +94,50 @@ html[data-theme='matcha'] {
   --court-tint: 14%;
 }
 
+/*
+ * Theme preview: "Chambord", Debbie's brief: hunter green and white stripes, chartreuse, Chambord
+ * red and pink, a little more girly. Applied only with ?theme=chambord (src/theme.ts, which also
+ * loads its fonts). White page so the Schedule's stripes are true hunter-and-white; blush cards,
+ * pink borders and a raspberry accent; chartreuse on the dark band and the collage's court scrap.
+ * Every text color passes AA on bg, surface and the stripes. docs/themes.md has the table.
+ */
+html[data-theme='chambord'] {
+  --color-bg: #ffffff; /* white, for the white stripes */
+  --color-surface: #fff4f6; /* blush cards and inputs */
+  --color-text: #1e3324; /* 13.5:1 on bg */
+  --color-muted: #4f5b53; /* 7.1:1 on bg */
+  --color-primary: #355e3b; /* hunter green, 7.5:1 on bg */
+  --color-secondary: #7a1f3d; /* Chambord red, 10.0:1 on bg */
+  --color-accent: #9e3560; /* raspberry pink, 6.7:1 on bg: small text, rules, ornaments */
+  --color-border: #f2bfcd; /* pink; decorative only */
+  --color-on-primary: #ffffff;
+
+  /* The welcome band: deep hunter. Text checked on ink and on the lighter ink-glow. */
+  --color-ink: #1f3b26;
+  --color-ink-glow: #355e3b;
+  --color-on-dark: #ffffff; /* 12.3:1 on ink, 7.5:1 on glow */
+  --color-on-dark-muted: #f4c2d0; /* pink, 7.9:1 on ink, 4.8:1 on glow */
+  --color-accent-on-dark: #c8d64f; /* chartreuse, 7.7:1 on ink, 4.7:1 on glow */
+  --color-shadow: #08120b;
+  --color-paper: #fff9f8;
+  --color-grass: #c8d64f; /* chartreuse court scrap in the collage (art only) */
+
+  /* Hunter green and white stripes: band #d3dcd4. Text on it: accent 4.78, muted 5.06. */
+  --color-court: #355e3b;
+  --court-tint: 22%;
+
+  --font-display: 'Bodoni Moda', 'Didot', Georgia, serif;
+  --font-accent: 'Italiana', 'Cormorant Garamond', Georgia, serif;
+  --font-script: 'Great Vibes', 'Pinyon Script', cursive;
+}
+
+/* In the preview themes, the welcome letter's sign-off picks up the band accent (berry, chartreuse).
+   Harbor Regatta leaves it in --color-on-dark. */
+html[data-theme] .welcome__letter .welcome__closing,
+html[data-theme] .welcome__letter .welcome__signature {
+  color: var(--color-accent-on-dark);
+}
+
 body {
   margin: 0;
 }
@@ -4249,7 +4293,7 @@ button.admin-button--danger:hover:not(:disabled) {
  */
 .admin-themes__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
   gap: 1.5rem;
   align-items: start;
   margin-top: 1.25rem;
@@ -4379,6 +4423,7 @@ button.admin-button--danger:hover:not(:disabled) {
 .theme-sample__sign {
   font-family: var(--font-display);
   font-style: italic;
+  color: var(--color-accent-on-dark);
 }
 
 .theme-sample__schedule {
@@ -4481,6 +4526,79 @@ button.admin-button--danger:hover:not(:disabled) {
   border-radius: 2px;
 }
 
+/* In the custom card the squares are color inputs: clicking one opens the color picker. */
+.theme-card-admin__chip--pick {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 1px solid rgb(0 0 0 / 0.25);
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3px var(--color-border);
+}
+
+.theme-card-admin__chip--pick::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.theme-card-admin__chip--pick::-webkit-color-swatch {
+  border: 0;
+  border-radius: 2px;
+}
+
+.theme-card-admin__chip--pick::-moz-color-swatch {
+  border: 0;
+  border-radius: 2px;
+}
+
+.theme-card-admin__chip--pick:hover {
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3px var(--color-primary);
+}
+
+.theme-card-admin__fonts {
+  display: grid;
+  gap: 0.2rem;
+  margin: 1rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.8rem;
+}
+
+.theme-card-admin__fonts div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.theme-card-admin__fonts dt {
+  color: var(--color-muted);
+}
+
+.theme-card-admin__fonts dd {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--color-text);
+}
+
+.theme-card-admin__fonts .theme-card-admin__script {
+  font-size: 1.4rem;
+  line-height: 1.1;
+}
+
+.admin-themes__actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.admin-themes__actions button {
+  margin: 0;
+}
+
 .theme-card-admin__checks {
   margin-top: 1rem;
   font-size: 0.8rem;
@@ -4557,7 +4675,3 @@ button.admin-button--danger:hover:not(:disabled) {
   font-size: 0.8rem;
 }
 
-.admin-themes__editor button[type='submit'] {
-  justify-self: start;
-  margin-top: 0.5rem;
-}

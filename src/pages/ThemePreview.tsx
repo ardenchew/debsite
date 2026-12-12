@@ -104,6 +104,25 @@ const DIRECTIONS: Direction[] = [
     script: 'Pinyon Script',
     families: ['Pinyon+Script'],
   },
+  {
+    name: 'Chambord',
+    tagline:
+      'Debbie’s brief: hunter green and white stripes, chartreuse, Chambord red and pink, a little more girly. Try it on the real site with ?theme=chambord.',
+    palette: {
+      bg: '#FFFFFF',
+      surface: '#FFF4F6',
+      text: '#1E3324',
+      muted: '#4F5B53',
+      primary: '#355E3B',
+      secondary: '#7A1F3D',
+      accent: '#9E3560',
+      border: '#F2BFCD',
+    },
+    display: 'Bodoni Moda',
+    body: 'Source Sans 3',
+    script: 'Great Vibes',
+    families: ['Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500', 'Italiana', 'Great+Vibes'],
+  },
 ];
 
 const FONTS_LINK_ID = 'theme-preview-fonts';

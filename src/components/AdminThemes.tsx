@@ -2,25 +2,37 @@ import { useEffect, useState, type CSSProperties, type FormEvent, type ReactNode
 import { ApiError } from '../api/client';
 import { fetchCustomPalette, saveCustomPalette } from '../api/themes';
 import { useUser } from '../hooks/useUser';
+import { loadFonts } from '../themes/loadFonts';
 import {
   CENTER_COURT,
+  CHAMBORD,
+  CHAMBORD_FONTS,
   COLOR_LABELS,
   contrastRatio,
   COURT_TINT_RANGE,
   DEFAULT_CUSTOM_PALETTE,
+  fontStacks,
   HARBOR_REGATTA,
   PALETTE_COLORS,
-  STRAWBERRY_MATCHA,
+  SITE_FONTS,
   stripeColor,
+  THEME_FONTS,
   validatePalette,
   type Palette,
-  type PaletteColor,
+  type ThemeFonts,
 } from '../themes/shared';
 
+const STARTS: { name: string; palette: Palette }[] = [
+  { name: 'Center Court', palette: CENTER_COURT },
+  { name: 'Harbor Regatta', palette: HARBOR_REGATTA },
+  { name: 'Chambord', palette: CHAMBORD },
+];
+
 /**
- * The Admin page's Themes tab: Harbor Regatta, Strawberry Matcha and a custom palette side by side,
- * each drawn as a small sample of the site, for Debbie to compare. Looking only: nothing here
- * changes the site's colors. The custom palette is edited and saved here so it can be shared.
+ * The Admin page's Themes tab: Harbor Regatta, Chambord and a custom palette side by side, each
+ * drawn as a small sample of the site in its colors and fonts, for Debbie to compare. Looking only:
+ * nothing here changes the site. In the custom card each color square opens a color picker; Save
+ * keeps the selection for every admin.
  */
 export function AdminThemes() {
   const { user, password } = useUser();
@@ -29,6 +41,12 @@ export function AdminThemes() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  // Chambord's own fonts, for its sample (the site loads only its own fonts).
+  useEffect(() => {
+    const href = THEME_FONTS.chambord;
+    if (href) loadFonts(href);
+  }, []);
 
   const slug = user?.slug;
   useEffect(() => {
@@ -68,7 +86,7 @@ export function AdminThemes() {
       const palette = await saveCustomPalette({ slug, password }, checked.value);
       setSaved(palette);
       setDraft(palette);
-      setMessage('Saved. Other admins see it here too. The site itself doesn’t change.');
+      setMessage('Saved as the custom selection. Other admins see it here too; the site itself doesn’t change.');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Couldn’t save the custom palette.');
     } finally {
@@ -82,8 +100,8 @@ export function AdminThemes() {
     <section className="admin admin-themes" aria-labelledby="admin-themes">
       <h2 id="admin-themes">Themes</h2>
       <p className="admin-form__note">
-        Color palettes to compare, each shown as a small sample of the site. This is for looking only: nothing on this
-        tab changes the site, which uses Harbor Regatta.
+        Color palettes and fonts to compare, each shown as a small sample of the site. This is for looking only: nothing
+        on this tab changes the site, which uses Harbor Regatta.
       </p>
 
       <div className="admin-themes__grid">
@@ -92,16 +110,20 @@ export function AdminThemes() {
           badge="On the site now"
           description="Harbor navy on sailcloth, hydrangea blue and a brass cleat."
           palette={HARBOR_REGATTA}
+          fonts={SITE_FONTS}
         />
         <ThemeCard
-          name="Strawberry Matcha"
-          description="Cream with blossom pinks and forest green, and a forest band under the photo."
-          palette={STRAWBERRY_MATCHA}
+          name="Chambord"
+          description="Debbie’s brief: hunter green and white stripes, chartreuse, Chambord red and pink, with airier, girlier type."
+          palette={CHAMBORD}
+          fonts={CHAMBORD_FONTS}
         />
         <ThemeCard
           name="Custom"
-          description="Your own mix, starting from Center Court. Change any color below and save it to keep it."
+          description="Your own mix. Click a color square to pick a new color, then save the selection."
           palette={draft ?? DEFAULT_CUSTOM_PALETTE}
+          fonts={SITE_FONTS}
+          onColor={draft ? (key, hex) => change({ ...draft, [key]: hex }) : undefined}
         >
           {error && (
             <p className="admin-form__error" role="alert">
@@ -112,19 +134,12 @@ export function AdminThemes() {
             <form className="admin-themes__editor" onSubmit={save}>
               <div className="admin-themes__starts">
                 <span>Start from</span>
-                <button type="button" className="admin-link" onClick={() => change({ ...CENTER_COURT })}>
-                  Center Court
-                </button>
-                <button type="button" className="admin-link" onClick={() => change({ ...HARBOR_REGATTA })}>
-                  Harbor Regatta
-                </button>
-                <button type="button" className="admin-link" onClick={() => change({ ...STRAWBERRY_MATCHA })}>
-                  Strawberry Matcha
-                </button>
+                {STARTS.map(({ name, palette }) => (
+                  <button key={name} type="button" className="admin-link" onClick={() => change({ ...palette })}>
+                    {name}
+                  </button>
+                ))}
               </div>
-              {PALETTE_COLORS.map((key) => (
-                <ColorField key={key} name={key} value={draft[key]} onChange={(v) => change({ ...draft, [key]: v })} />
-              ))}
               <label className="admin-themes__field admin-themes__field--range">
                 <span className="admin-themes__field-name">Stripe strength</span>
                 <input
@@ -136,9 +151,16 @@ export function AdminThemes() {
                 />
                 <span className="admin-themes__hex">{draft.courtTint}%</span>
               </label>
-              <button type="submit" disabled={saving || !dirty}>
-                {saving ? 'Saving…' : 'Save custom palette'}
-              </button>
+              <div className="admin-themes__actions">
+                <button type="submit" disabled={saving || !dirty}>
+                  {saving ? 'Saving…' : 'Save selection'}
+                </button>
+                {dirty && saved && (
+                  <button type="button" className="admin-link" onClick={() => change(saved)}>
+                    Undo changes
+                  </button>
+                )}
+              </div>
               {message && (
                 <p className="admin-form__note" role="status">
                   {message}
@@ -152,42 +174,8 @@ export function AdminThemes() {
   );
 }
 
-/** One color of the custom palette: a picker and its hex value, typed or picked. */
-function ColorField({ name, value, onChange }: { name: PaletteColor; value: string; onChange: (v: string) => void }) {
-  const [text, setText] = useState(value);
-  const [shown, setShown] = useState(value);
-  // Follow outside changes (a "Start from" button) without fighting the user's typing.
-  if (value !== shown) {
-    setShown(value);
-    setText(value);
-  }
-  return (
-    <label className="admin-themes__field">
-      <span className="admin-themes__field-name">{COLOR_LABELS[name].name}</span>
-      <input
-        type="color"
-        value={value.toLowerCase()}
-        onChange={(e) => onChange(e.target.value.toUpperCase())}
-        aria-label={`${COLOR_LABELS[name].name} color`}
-      />
-      <input
-        className="admin-themes__hex"
-        value={text}
-        maxLength={7}
-        spellCheck={false}
-        aria-label={`${COLOR_LABELS[name].name} hex value`}
-        onChange={(e) => {
-          setText(e.target.value);
-          const hex = e.target.value.trim();
-          if (/^#[0-9a-f]{6}$/i.test(hex)) onChange(hex.toUpperCase());
-        }}
-      />
-    </label>
-  );
-}
-
-/** The site's tokens for a palette, set on the sample so its headings, links and buttons follow. */
-function sampleTokens(p: Palette): CSSProperties {
+/** The site's tokens for a palette and fonts, set on the sample so everything inside follows. */
+function sampleTokens(p: Palette, fonts: ThemeFonts): CSSProperties {
   return {
     '--color-bg': p.bg,
     '--color-surface': p.surface,
@@ -199,7 +187,9 @@ function sampleTokens(p: Palette): CSSProperties {
     '--color-border': p.border,
     '--color-on-primary': p.surface,
     '--color-ink': p.ink,
+    '--color-accent-on-dark': p.bandAccent,
     '--sample-stripe': stripeColor(p),
+    ...fontStacks(fonts),
   } as CSSProperties;
 }
 
@@ -208,12 +198,17 @@ function ThemeCard({
   badge,
   description,
   palette,
+  fonts,
+  onColor,
   children,
 }: {
   name: string;
   badge?: string;
   description: string;
   palette: Palette;
+  fonts: ThemeFonts;
+  /** Makes the color squares pickers (the custom card only). */
+  onColor?: (key: keyof Palette, hex: string) => void;
   children?: ReactNode;
 }) {
   const stripe = stripeColor(palette);
@@ -227,7 +222,9 @@ function ThemeCard({
     ['Accent on a stripe', palette.accent, stripe],
     ['Button text on primary', palette.surface, palette.primary],
     ['Text on the dark band', palette.surface, palette.ink],
+    ['Band accent on the dark band', palette.bandAccent, palette.ink],
   ];
+  const tokens = sampleTokens(palette, fonts);
   return (
     <article className="theme-card-admin">
       <header className="theme-card-admin__head">
@@ -238,7 +235,7 @@ function ThemeCard({
         <p>{description}</p>
       </header>
 
-      <div className="theme-sample" style={sampleTokens(palette)} aria-hidden="true">
+      <div className="theme-sample" style={tokens} aria-hidden="true">
         <div className="theme-sample__nav">
           <span className="theme-sample__brand">The Fishers</span>
           <span className="theme-sample__links">
@@ -281,12 +278,43 @@ function ThemeCard({
       <ul className="theme-card-admin__swatches">
         {PALETTE_COLORS.map((key) => (
           <li key={key} title={COLOR_LABELS[key].use}>
-            <span className="theme-card-admin__chip" style={{ background: palette[key] }} />
+            {onColor ? (
+              <input
+                type="color"
+                className="theme-card-admin__chip theme-card-admin__chip--pick"
+                value={palette[key].toLowerCase()}
+                onChange={(e) => onColor(key, e.target.value.toUpperCase())}
+                aria-label={`Pick the ${COLOR_LABELS[key].name.toLowerCase()} color (${palette[key]})`}
+              />
+            ) : (
+              <span className="theme-card-admin__chip" style={{ background: palette[key] }} />
+            )}
             <span>{COLOR_LABELS[key].name}</span>
             <code>{palette[key]}</code>
           </li>
         ))}
       </ul>
+
+      <dl className="theme-card-admin__fonts" style={tokens}>
+        <div>
+          <dt>Headings</dt>
+          <dd style={{ fontFamily: 'var(--font-display)' }}>{fonts.display}</dd>
+        </div>
+        <div>
+          <dt>Body</dt>
+          <dd style={{ fontFamily: 'var(--font-body)' }}>{fonts.body}</dd>
+        </div>
+        <div>
+          <dt>Small capitals</dt>
+          <dd style={{ fontFamily: 'var(--font-accent)' }}>{fonts.accent}</dd>
+        </div>
+        <div>
+          <dt>Script</dt>
+          <dd className="theme-card-admin__script" style={{ fontFamily: 'var(--font-script)' }}>
+            {fonts.script}
+          </dd>
+        </div>
+      </dl>
 
       {children}
 

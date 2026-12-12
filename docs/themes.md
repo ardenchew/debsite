@@ -116,8 +116,9 @@ https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,
 
 ## Strawberry Matcha (preview: `?theme=matcha`)
 
-The pinks and warm fog from the user's strawberry-matcha palette card, with the forest green, grey
-sage and cream sampled from two reference wedding sites. It is a palette preview only: it keeps
+The pinks from the user's strawberry-matcha palette card (its Warm Fog now only as muted text on the
+dark band), with the forest green, grey sage and cream sampled from two reference wedding sites. Cream
+page, white cards. It is a palette preview only: it keeps
 Harbor Regatta's fonts. The welcome band under the hero is deep forest instead of navy (first kept
 blue to match the photo, then switched at the user's request to try it); the photo's foot fades
 into it, and its accent is berry pink.
@@ -170,12 +171,48 @@ What clashes or needs a decision:
 - **Fonts.** The references use a thin, high-contrast serif in caps for titles plus a flowing
   script (for example Bodoni Moda or Italiana in caps with Pinyon Script). Not applied.
 
+## Chambord (preview: `?theme=chambord`)
+
+Debbie's brief: "hunter green and white stripes, chartreuse, chambord red and pink", and a slightly
+more girly vibe than Strawberry Matcha. The page is white so the Schedule's stripes are true hunter
+and white; the pink lives in blush cards, pink borders and a raspberry accent; Chambord red is the
+secondary (headings' ampersand, outline buttons, event rules); chartreuse shows on the dark band (the
+sign-off) and the collage's grass-court scrap, never as text on a light ground (it fails there). It
+has its own fonts, loaded only while it's on (`THEME_FONTS` in `src/themes/shared.ts`).
+
+| Role           | Hex       | Notes                                   | Contrast                                  |
+| -------------- | --------- | --------------------------------------- | ----------------------------------------- |
+| bg             | `#FFFFFF` | white (the white stripes)               |                                           |
+| surface        | `#FFF4F6` | blush cards and inputs                  |                                           |
+| text           | `#1E3324` | deep hunter                             | 13.51 on bg, 12.56 on surface, 9.62 stripe |
+| muted          | `#4F5B53` | green-grey                              | 7.11 on bg, 5.06 on stripe                |
+| primary        | `#355E3B` | hunter green                            | 7.46 on bg; white on it 7.46              |
+| secondary      | `#7A1F3D` | Chambord red                            | 10.04 on bg, 7.15 on stripe               |
+| accent         | `#9E3560` | raspberry pink (small text, rules)      | 6.71 on bg, 4.78 on stripe                |
+| border         | `#F2BFCD` | pink, decorative only                   |                                           |
+| court / tint   | `#355E3B` at 22% | stripes `#D3DCD4` over white     |                                           |
+| ink / ink-glow | `#1F3B26` / `#355E3B` | the welcome band            |                                           |
+| on-dark        | `#FFFFFF` |                                         | 12.27 on ink, 7.46 on glow                |
+| on-dark-muted  | `#F4C2D0` | pink                                    | 7.87 on ink, 4.79 on glow                 |
+| accent-on-dark | `#C8D64F` | chartreuse                              | 7.70 on ink, 4.68 on glow                 |
+| grass (art)    | `#C8D64F` | chartreuse court scrap in the collage   |                                           |
+
+Fonts: **Bodoni Moda** (display: a high-contrast Didone, more fashion-invitation than Playfair),
+**Source Sans 3** (body, unchanged), **Italiana** (accent: airy thin capitals) and **Great Vibes**
+(script: rounder and looser than Pinyon Script).
+`https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Italiana&family=Great+Vibes&display=swap`
+
+Clashes to judge: the hunter band under the photo replaces navy (as in Matcha); hunter tints over a
+pink page turned grey in testing, which is why the page is white rather than blush.
+
 ## Comparing themes on the Admin page
 
-The Admin page has a **Themes** tab (`#/admin?tab=themes`) that draws Harbor Regatta, Strawberry
-Matcha and a **Custom** palette as small samples of the site (menu, hero, the dark band, the
-Schedule's stripes, buttons), with swatches and contrast checks. It is for looking only: nothing
-there changes the site. Admins can edit Custom's colors (picker or hex) and stripe strength and save
-it (`settings.theme_custom`, JSON), so Debbie sees the same one. It starts from **Center Court**
+The Admin page has a **Themes** tab (`#/admin?tab=themes`) that draws Harbor Regatta, Chambord
+and a **Custom** palette as small samples of the site (menu, hero, the dark band,
+the Schedule's stripes, buttons) in their own colors and fonts, with swatches, the font names and
+contrast checks. It is for looking only: nothing there changes the site. In the Custom card each color
+square is a color picker; **Save selection** stores it (`settings.theme_custom`, JSON) so every admin,
+Debbie included, sees the same one. Saving never applies it to the site. (Strawberry Matcha was dropped from the tab at the user's
+request; it is still previewable on the site with `?theme=matcha`.) It starts from **Center Court**
 (above, plus stripes `#3D6A40` at 5% and a deep green band `#12301F`). The presets live in
 `src/themes/shared.ts`: keep them in step with the tokens in `src/styles/index.css`.

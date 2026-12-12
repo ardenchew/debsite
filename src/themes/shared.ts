@@ -19,6 +19,7 @@ export const PALETTE_COLORS = [
   'border',
   'court',
   'ink',
+  'bandAccent',
 ] as const;
 export type PaletteColor = (typeof PALETTE_COLORS)[number];
 
@@ -39,6 +40,7 @@ export const COLOR_LABELS: Record<PaletteColor, { name: string; use: string }> =
   border: { name: 'Border', use: 'lines (never text)' },
   court: { name: 'Stripes', use: 'the Schedule’s mown bands' },
   ink: { name: 'Dark band', use: 'the welcome band under the photo (text on it uses surface)' },
+  bandAccent: { name: 'Band accent', use: 'the signature and flourishes on the dark band' },
 };
 
 export const COURT_TINT_RANGE = { min: 0, max: 30 } as const;
@@ -55,6 +57,7 @@ export const HARBOR_REGATTA: Palette = {
   court: '#3D6A40',
   courtTint: 7,
   ink: '#0E1A2E',
+  bandAccent: '#F4F1EA',
 };
 
 export const STRAWBERRY_MATCHA: Palette = {
@@ -69,6 +72,23 @@ export const STRAWBERRY_MATCHA: Palette = {
   court: '#1E3A30',
   courtTint: 14,
   ink: '#1C2519',
+  bandAccent: '#ECC4C3',
+};
+
+/** Debbie's brief: hunter green and white stripes, chartreuse, Chambord red and pink. */
+export const CHAMBORD: Palette = {
+  bg: '#FFFFFF',
+  surface: '#FFF4F6',
+  text: '#1E3324',
+  muted: '#4F5B53',
+  primary: '#355E3B',
+  secondary: '#7A1F3D',
+  accent: '#9E3560',
+  border: '#F2BFCD',
+  court: '#355E3B',
+  courtTint: 22,
+  ink: '#1F3B26',
+  bandAccent: '#C8D64F',
 };
 
 /**
@@ -87,6 +107,7 @@ export const CENTER_COURT: Palette = {
   court: '#3D6A40',
   courtTint: 5,
   ink: '#12301F',
+  bandAccent: '#C9A45C',
 };
 
 /** The custom palette until an admin saves one: Center Court, to start from. */
@@ -99,6 +120,8 @@ export function validatePalette(input: unknown): { value: Palette } | { error: s
   const raw = (input ?? {}) as Partial<Record<keyof Palette, unknown>>;
   const value = { ...DEFAULT_CUSTOM_PALETTE };
   for (const key of PALETTE_COLORS) {
+    // Palettes saved before the band accent existed keep the default one.
+    if (key === 'bandAccent' && raw[key] === undefined) continue;
     const color = typeof raw[key] === 'string' ? raw[key].trim() : '';
     if (!HEX.test(color)) return { error: `${COLOR_LABELS[key].name} must be a color like #1B2F4E.` };
     value[key] = color.toUpperCase();
@@ -140,3 +163,43 @@ export function contrastRatio(a: string, b: string): number {
 
 /** The color of the Schedule's tinted stripe for a palette. */
 export const stripeColor = (palette: Palette) => mixColors(palette.court, palette.courtTint, palette.bg);
+
+/** A theme's four faces, by the site's --font-* roles, as Google Fonts family names. */
+export interface ThemeFonts {
+  display: string;
+  body: string;
+  accent: string;
+  script: string;
+}
+
+/** Harbor Regatta's fonts: the site's own (loaded by index.html). Matcha and Custom use them too. */
+export const SITE_FONTS: ThemeFonts = {
+  display: 'Playfair Display',
+  body: 'Source Sans 3',
+  accent: 'Cormorant SC',
+  script: 'Pinyon Script',
+};
+
+/** Chambord's fonts: a high-contrast Didone, airy capitals and a looser script. */
+export const CHAMBORD_FONTS: ThemeFonts = {
+  display: 'Bodoni Moda',
+  body: 'Source Sans 3',
+  accent: 'Italiana',
+  script: 'Great Vibes',
+};
+
+/** Stylesheets for preview themes with fonts of their own (keyed by data-theme value). */
+export const THEME_FONTS: Partial<Record<string, string>> = {
+  chambord:
+    'https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Italiana&family=Great+Vibes&display=swap',
+};
+
+/** The --font-* stacks for a set of faces (fallbacks match index.css). */
+export function fontStacks(f: ThemeFonts): Record<'--font-display' | '--font-body' | '--font-accent' | '--font-script', string> {
+  return {
+    '--font-display': `'${f.display}', Georgia, serif`,
+    '--font-body': `'${f.body}', system-ui, sans-serif`,
+    '--font-accent': `'${f.accent}', Georgia, serif`,
+    '--font-script': `'${f.script}', cursive`,
+  };
+}

@@ -1,12 +1,16 @@
 /**
  * Preview themes on the live site without changing the default. Open the site with
- * `?theme=matcha` (before or after the `#`, e.g. /debsite/?theme=matcha#/home or
- * /debsite/#/home?theme=matcha): it sets <html data-theme="matcha">, whose tokens in index.css
- * override the default theme, and remembers the choice in this browser. `?theme=default` goes back.
+ * `?theme=matcha` or `?theme=chambord` (before or after the `#`, e.g. /debsite/?theme=matcha#/home
+ * or /debsite/#/home?theme=matcha): it sets <html data-theme="…">, whose tokens in index.css
+ * override the default theme, loads that theme's fonts if it has its own, and remembers the choice
+ * in this browser. `?theme=default` goes back.
  * Everyone who never opens such a link sees the default (Harbor Regatta).
  */
 
-const THEMES = ['matcha'] as const;
+import { THEME_FONTS } from './themes/shared';
+import { loadFonts } from './themes/loadFonts';
+
+const THEMES = ['matcha', 'chambord'] as const;
 type Theme = (typeof THEMES)[number];
 
 const STORAGE_KEY = 'debsite-theme';
@@ -45,6 +49,11 @@ export function applyPreviewTheme() {
   const param = themeParam();
   if (param !== null) store(isTheme(param) ? param : null);
   const theme = param !== null ? param : readStored();
-  if (isTheme(theme)) document.documentElement.dataset.theme = theme;
-  else delete document.documentElement.dataset.theme;
+  if (isTheme(theme)) {
+    document.documentElement.dataset.theme = theme;
+    const fonts = THEME_FONTS[theme];
+    if (fonts) loadFonts(fonts);
+  } else {
+    delete document.documentElement.dataset.theme;
+  }
 }
