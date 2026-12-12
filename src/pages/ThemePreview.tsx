@@ -88,10 +88,10 @@ const DIRECTIONS: Direction[] = [
   {
     name: 'Strawberry Matcha',
     tagline:
-      'Warm fog and blossom pinks with forest green and cream, and a forest band under the photo. Palette only: it keeps the current fonts. Try it on the real site with ?theme=matcha.',
+      'Cream with blossom pinks and forest green, and a forest band under the photo. Palette only: it keeps the current fonts. Try it on the real site with ?theme=matcha.',
     palette: {
-      bg: '#DDD3C9',
-      surface: '#FEF8EF',
+      bg: '#FEF8EF',
+      surface: '#FFFFFF',
       text: '#232C21',
       muted: '#464C3F',
       primary: '#3D4B3A',

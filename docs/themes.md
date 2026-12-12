@@ -129,16 +129,16 @@ card); forest `#455441` (RSVP block, sampled; the cabana stripes `#43523F`), gre
 
 | Token          | Hex       | From                                   | Contrast                                  |
 | -------------- | --------- | -------------------------------------- | ----------------------------------------- |
-| bg             | `#DDD3C9` | Warm Fog, exact                        |                                           |
-| surface        | `#FEF8EF` | reference cream, exact                 |                                           |
-| text           | `#232C21` | forest, darkened                       | 9.79 bg, 13.68 surface, 7.79 stripe       |
-| muted          | `#464C3F` | sage, darkened                         | 6.02 bg, 8.41 surface, 4.78 stripe        |
-| primary        | `#3D4B3A` | forest `#455441`, deepened             | 6.28 bg, 8.78 surface, 4.99 stripe        |
-| secondary      | `#6B3937` | Blossom `#B97D7B`, deepened            | 6.28 bg, 8.78 surface, 5.00 stripe        |
-| accent         | `#6E3A3F` | Blossom, deepened, a touch cooler      | 6.08 bg, 8.50 surface, 4.84 stripe        |
+| bg             | `#FEF8EF` | reference cream, exact                 |                                           |
+| surface        | `#FFFFFF` | white                                  |                                           |
+| text           | `#232C21` | forest, darkened                       | 13.68 bg, 14.45 surface, 10.61 stripe       |
+| muted          | `#464C3F` | sage, darkened                         | 8.41 bg, 8.88 surface, 6.52 stripe        |
+| primary        | `#3D4B3A` | forest `#455441`, deepened             | 8.78 bg, 9.27 surface, 6.81 stripe        |
+| secondary      | `#6B3937` | Blossom `#B97D7B`, deepened            | 8.78 bg, 9.27 surface, 6.81 stripe        |
+| accent         | `#6E3A3F` | Blossom, deepened, a touch cooler      | 8.50 bg, 8.97 surface, 6.59 stripe        |
 | border         | `#D3A19F` | between Berry Good and Blossom         | decorative                                |
 | on-primary     | `#FEF8EF` | cream                                  | 8.78 on primary, 8.78 on secondary        |
-| court          | `#1E3A30` | cool bottle green, at `--court-tint` 14% | stripe band `#C2BEB4`, tint only        |
+| court          | `#1E3A30` | cool bottle green, at `--court-tint` 14% | stripe band `#DFDDD4`, tint only        |
 | ink            | `#1C2519` | deep forest                            | the welcome band                          |
 | ink-glow       | `#33402F` | lighter forest                         | the pool behind the collage               |
 | on-dark        | `#FEF8EF` | cream                                  | 14.98 on ink, 10.38 on ink-glow           |
@@ -149,16 +149,18 @@ card); forest `#455441` (RSVP block, sampled; the cabana stripes `#43523F`), gre
 | grass          | `#606B57` | grey-sage panel, exact                 | collage stripes (art)                     |
 | silver, painting-sky, painting-grass | | unchanged from Harbor Regatta | |
 
-Why the shades moved: raw Blossom `#B97D7B` is 2.27:1 on Warm Fog and raw sage `#606B57` is
-3.81:1, so neither can carry text. The Schedule's stripes are deeper than Harbor's (14% instead of
-7%). A first try used 20% of a grass green (`#2E5A30`), but mixed with Warm Fog it read
-yellow-olive, so the stripes now use a cool bottle green, which stays grey-green. Primary sits a
-shade below the sampled forest so text stays AA on the stripes.
+Why the shades moved: Warm Fog was the page background at first, but as a mid-tone it laid a
+muted pink film over the whole site, so the page is now the references' cream with white cards,
+and Warm Fog stays as the dark band's muted text. The pinks come through the rose secondary and
+accent, the dusty-rose borders and the berry details on the dark band. Raw Blossom `#B97D7B` and
+raw sage `#606B57` are too light to carry text, so they are deepened for text roles. The Schedule's
+stripes are deeper than Harbor's (14% instead of 7%); a first try used 20% of a grass green
+(`#2E5A30`), which read yellow-olive, so they use a cool bottle green that stays grey-green.
 
 What clashes or needs a decision:
 
-- **Hero haze.** The page top is Warm Fog, but the hero photo's sky is a cool grey-white, so the
-  haze shifts from warm to cool as it meets the photo (most visible on phones).
+- **Hero haze.** The page top is warm cream and the hero photo's sky is a cool grey-white; the shift
+  is slight now that the background is light.
 - **Sign-in.** The watercolor's sky is blue. The `painting-*` tokens are sampled from the painting,
   so they stay unchanged; the card itself turns cream, rose and forest. It reads fine, but it is
   the one blue-led view.

@@ -58,8 +58,8 @@ export const HARBOR_REGATTA: Palette = {
 };
 
 export const STRAWBERRY_MATCHA: Palette = {
-  bg: '#DDD3C9',
-  surface: '#FEF8EF',
+  bg: '#FEF8EF',
+  surface: '#FFFFFF',
   text: '#232C21',
   muted: '#464C3F',
   primary: '#3D4B3A',

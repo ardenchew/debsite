@@ -95,7 +95,7 @@ export function AdminThemes() {
         />
         <ThemeCard
           name="Strawberry Matcha"
-          description="Warm fog and blossom pinks with forest green and cream, and a forest band under the photo."
+          description="Cream with blossom pinks and forest green, and a forest band under the photo."
           palette={STRAWBERRY_MATCHA}
         />
         <ThemeCard

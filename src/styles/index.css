@@ -60,19 +60,21 @@
 /*
  * Theme preview: "Strawberry Matcha", applied only when <html data-theme="matcha"> (see
  * src/theme.ts: open the site with ?theme=matcha). Harbor Regatta above stays the default.
- * Warm fog and blossom pinks from the user's palette card, forest green and cream sampled from the
- * reference wedding sites. Every text color passes AA on bg, surface and the Schedule's stripes.
+ * Blossom pinks and Warm Fog from the user's palette card, forest green and cream sampled from the
+ * reference wedding sites. The page is the references' cream: Warm Fog as the page background
+ * washed everything out, so the pink now comes through the rose accents, borders and berry details.
+ * Every text color passes AA (6.5:1 or more) on bg, surface and the Schedule's stripes.
  * The welcome band under the hero is deep forest instead of harbor navy (the user's call, to try
  * it; the hero photo's foot fades into it too). docs/themes.md has the full table and ratios.
  */
 html[data-theme='matcha'] {
-  --color-bg: #ddd3c9; /* Warm Fog */
-  --color-surface: #fef8ef; /* cream, sampled from the references */
-  --color-text: #232c21; /* 9.8:1 on bg */
-  --color-muted: #464c3f; /* 6.0:1 on bg */
-  --color-primary: #3d4b3a; /* forest: sampled #455441, deepened to stay AA on the stripes; 6.3:1 */
-  --color-secondary: #6b3937; /* Usu Koubai Blossom #b97d7b deepened for text; 6.3:1 */
-  --color-accent: #6e3a3f; /* rose-brown, 6.1:1 on bg: small text, rules, ornaments */
+  --color-bg: #fef8ef; /* cream, sampled from the references */
+  --color-surface: #ffffff; /* cards, inputs */
+  --color-text: #232c21; /* 13.7:1 on bg */
+  --color-muted: #464c3f; /* 8.4:1 on bg */
+  --color-primary: #3d4b3a; /* forest: sampled #455441, a shade deeper; 8.8:1 on bg */
+  --color-secondary: #6b3937; /* Usu Koubai Blossom #b97d7b deepened for text; 8.8:1 */
+  --color-accent: #6e3a3f; /* rose-brown, 8.5:1 on bg: small text, rules, ornaments */
   --color-border: #d3a19f; /* dusty rose between Berry Good and Blossom; decorative only */
   --color-on-primary: #fef8ef;
 
@@ -86,9 +88,8 @@ html[data-theme='matcha'] {
   --color-paper: #f8f1e7;
   --color-grass: #606b57; /* grey-sage, sampled; collage art only */
 
-  /* Deeper mown stripes than Harbor's 7%, in a cool bottle green so the mix with Warm Fog stays
-     grey-green, not olive (20% of a grass green read yellow): band #c2beb4. Text on it: muted
-     4.78, accent 4.84, primary 4.99. */
+  /* Deeper mown stripes than Harbor's 7%, in a cool bottle green so they read grey-green, not olive
+     (20% of a grass green read yellow): band #dfddd4. Text on it: muted 6.52, accent 6.59. */
   --color-court: #1e3a30;
   --court-tint: 14%;
 }
