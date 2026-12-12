@@ -1861,13 +1861,6 @@ html:has(.rsvp-dialog[open]) {
   border-bottom-style: dashed;
 }
 
-.reply-field__hint {
-  margin: 0.35rem 0 0;
-  font-size: 0.85rem;
-  font-style: italic;
-  color: var(--color-muted);
-}
-
 /* Cards: the party's names (checkboxes) and the dinner's mains (radios). */
 .reply-who {
   margin-bottom: 0.5rem;

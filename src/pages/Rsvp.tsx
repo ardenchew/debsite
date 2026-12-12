@@ -598,16 +598,10 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
                   placeholder="(401) 555-0123"
                   value={draft.phone}
                   aria-invalid={own?.field === 'phone' || undefined}
-                  aria-describedby={own?.field === 'phone' ? problemId : `${phoneId}-hint`}
+                  aria-describedby={own?.field === 'phone' ? problemId : undefined}
                   onChange={(e) => updateDraft(member.slug, { phone: e.target.value })}
                 />
-                {own?.field === 'phone' ? (
-                  message
-                ) : (
-                  <p className="reply-field__hint" id={`${phoneId}-hint`}>
-                    So we can reach {member.slug === self ? 'you' : member.first} over the weekend.
-                  </p>
-                )}
+                {own?.field === 'phone' && message}
               </div>
             )}
 
