@@ -4,6 +4,7 @@ import { EVENT_TIME_ZONE } from '../config/events';
 import type { AdminEvent } from '../events/shared';
 import { displayName, GUEST_LIMITS, validateGuestInput, type AdminGuest, type GuestInput } from '../guests/shared';
 import { statusLabel } from '../rsvp/labels';
+import { dishName, type DinnerMenu } from '../rsvp/menu';
 import { formatPhone, rsvpStatus } from '../rsvp/shared';
 import { AdminDialog } from './AdminDialog';
 
@@ -14,6 +15,8 @@ interface AdminGuestDialogProps {
   guests: AdminGuest[];
   /** Every event in schedule order, for the invitations. */
   events: AdminEvent[];
+  /** For the name of the main they chose. */
+  menu: DinnerMenu;
   onSave: (input: GuestInput) => Promise<unknown>;
   onDelete: () => Promise<void>;
   onClose: () => void;
@@ -46,7 +49,7 @@ function initialInput(guest: AdminGuest | null, guests: AdminGuest[]): GuestInpu
 }
 
 /** Add or edit a guest: name, party, invitations, and (read-only) their RSVP. */
-export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onClose }: AdminGuestDialogProps) {
+export function AdminGuestDialog({ guest, guests, events, menu, onSave, onDelete, onClose }: AdminGuestDialogProps) {
   const [input, setInput] = useState<GuestInput>(() => initialInput(guest, guests));
   const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -246,8 +249,8 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
                   <dl className="admin-rsvp__details">
                     <dt>Mobile</dt>
                     <dd>{rsvp.phone ? formatPhone(rsvp.phone) : '—'}</dd>
-                    <dt>Dietary</dt>
-                    <dd>{rsvp.dietary || '—'}</dd>
+                    <dt>Dinner</dt>
+                    <dd>{dishName(menu, rsvp.meal) ?? '—'}</dd>
                     {rsvp.updatedAt && (
                       <>
                         <dt>Updated</dt>

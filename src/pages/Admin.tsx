@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ApiError } from '../api/client';
+import { fetchMenu } from '../api/menu';
 import { fetchGuestPassword, saveAdminPassword, saveGuestPassword } from '../api/settings';
 import { AdminEventDialog } from '../components/AdminEventDialog';
 import { AdminGuestDialog } from '../components/AdminGuestDialog';
+import { AdminMenu } from '../components/AdminMenu';
 import { AdminGifts } from '../components/AdminGifts';
 import { AdminWelcome } from '../components/AdminWelcome';
 import { Layout } from '../components/Layout';
@@ -14,6 +16,7 @@ import { useAdminGuests } from '../hooks/useAdminGuests';
 import { useEvents } from '../hooks/useEvents';
 import { useUser } from '../hooks/useUser';
 import { statusLabel } from '../rsvp/labels';
+import { DEFAULT_MENU, dishName, type DinnerMenu } from '../rsvp/menu';
 import { formatPhone, rsvpStatus, type RsvpStatus } from '../rsvp/shared';
 import { matchesSearch } from '../utils/search';
 
@@ -55,6 +58,26 @@ function statusOf(guest: AdminGuest): RsvpStatus {
   return rsvpStatus({ events: guest.events, responses: guest.rsvp.responses });
 }
 
+/** The dinner menu, for the Dinner column and editor; null while loading. */
+function useMenu() {
+  const { user, password } = useUser();
+  const [value, set] = useState<DinnerMenu | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const slug = user?.slug;
+  useEffect(() => {
+    if (!slug || !password) return;
+    let cancelled = false;
+    fetchMenu({ slug, password }).then(
+      (menu) => !cancelled && set(menu),
+      (err: unknown) => !cancelled && setError(err instanceof ApiError ? err.message : 'Couldn’t load the dinner menu.'),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, password]);
+  return { value, set, error };
+}
+
 function PlusIcon() {
   return (
     <svg
@@ -75,7 +98,7 @@ function PlusIcon() {
 
 /**
  * Guests, events, RSVPs and add / edit / remove, laid out like ardenchew/wed's admin page: a
- * guest table (party, RSVP, mobile, dietary) with search, an event table, and a dialog for each.
+ * guest table (party, RSVP, mobile, dinner) with search, an event table, and a dialog for each.
  * Below them, the welcome letter and the Gifts section on Home, then the shared guest password and
  * the admin password. Admin sessions only (see AdminRoute); the API checks too.
  */
@@ -87,6 +110,7 @@ export default function Admin() {
   const { reload: reloadMyEvents } = useEvents();
   const [editing, setEditing] = useState<Editing>(null);
   const [query, setQuery] = useState('');
+  const menu = useMenu();
   const visibleGuests = useMemo(
     () => (guests ?? []).filter((guest) => matchesSearch(guest, query)),
     [guests, query],
@@ -182,7 +206,7 @@ export default function Admin() {
                   <th scope="col">Party</th>
                   <th scope="col">RSVP</th>
                   <th scope="col">Mobile</th>
-                  <th scope="col">Dietary</th>
+                  <th scope="col">Dinner</th>
                   <th scope="col">
                     <span className="sr-only">Actions</span>
                   </th>
@@ -207,7 +231,7 @@ export default function Admin() {
                       </span>
                     </td>
                     <td data-label="Mobile">{guest.rsvp.phone ? formatPhone(guest.rsvp.phone) : '—'}</td>
-                    <td data-label="Dietary">{guest.rsvp.dietary || '—'}</td>
+                    <td data-label="Dinner">{dishName(menu.value ?? DEFAULT_MENU, guest.rsvp.meal) ?? '—'}</td>
                     <td className="admin-table__actions">
                       <button
                         type="button"
@@ -313,6 +337,13 @@ export default function Admin() {
         )}
       </section>
 
+      {menu.value && <AdminMenu menu={menu.value} events={events} guests={guests} onSaved={menu.set} />}
+      {menu.error && (
+        <p className="admin__message" role="alert">
+          {menu.error}
+        </p>
+      )}
+
       <AdminWelcome />
 
       <AdminGifts />
@@ -325,6 +356,7 @@ export default function Admin() {
           guest={editingGuest}
           guests={guests}
           events={events}
+          menu={menu.value ?? DEFAULT_MENU}
           onSave={saveGuest}
           onDelete={() => (editingGuest ? afterGuestWrite(remove(editingGuest.slug)) : Promise.resolve())}
           onClose={() => setEditing(null)}

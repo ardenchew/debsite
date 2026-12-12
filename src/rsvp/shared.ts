@@ -3,6 +3,7 @@
  * Keep this file free of browser- and Worker-only APIs: both bundles import it.
  */
 import type { ApiEvent } from '../events/shared';
+import type { DinnerMenu, MealId } from './menu';
 
 /** One party member as the API returns them: who they are, what they're invited to, what they said. */
 export interface PartyMemberRsvp {
@@ -13,8 +14,8 @@ export interface PartyMemberRsvp {
   events: string[];
   /** Stored phone number (E.164-ish, e.g. `+14155550123`), or null if never given. */
   phone: string | null;
-  /** Free-text dietary restrictions, or null if none given. */
-  dietary: string | null;
+  /** The main course they chose for dinner (see `./menu`), or null if not chosen. */
+  meal: MealId | null;
   /** Event slug → attending. An event missing here has not been answered yet. */
   responses: Record<string, boolean>;
   updatedAt: string | null;
@@ -29,14 +30,19 @@ export interface PartyRsvpResponse {
   party: PartyMemberRsvp[];
   /** Every event anyone in the party is invited to, in schedule order. */
   events: ApiEvent[];
+  /** The dinner's mains and which event it is, so the form can ask for a choice. */
+  menu: DinnerMenu;
 }
 
 export interface GuestRsvpUpdate {
   slug: string;
   /** Required (here or already stored) whenever any response is `true`. */
   phone?: string;
-  /** Replaces the stored value when present; an empty string clears it. Omit to leave it as is. */
-  dietary?: string;
+  /**
+   * Their main course. Required (here or already stored) whenever they are attending the dinner
+   * (see `attendsDinner`). An empty string clears it; omit to leave it as is.
+   */
+  meal?: MealId | '';
   /** Only the events listed are changed; others keep their stored answer. */
   responses: Record<string, boolean>;
 }
@@ -74,9 +80,6 @@ export function normalizePhone(input: string): string | null {
   if (digits.length >= 11 && digits.length <= 15) return `+${digits}`;
   return null;
 }
-
-/** Longest dietary-restrictions answer the API accepts (the modal's input enforces it too). */
-export const DIETARY_MAX_LENGTH = 200;
 
 /** `+14155550123` → `(415) 555-0123`; other countries are shown as stored. */
 export function formatPhone(phone: string): string {

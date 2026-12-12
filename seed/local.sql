@@ -6,7 +6,8 @@
 -- straight in the real database and never written into this repo.
 INSERT OR IGNORE INTO settings (key, value, updated_at, updated_by) VALUES
   ('guest_password', 'guest123', '2026-12-11T00:00:00.000Z', 'debbie_kwan'),
-  ('admin_password', 'DeezNups', '2026-12-11T00:00:00.000Z', 'debbie_kwan');
+  ('admin_password', 'DeezNups', '2026-12-11T00:00:00.000Z', 'debbie_kwan'),
+  ('dinner_menu', '{"event":"reception","dishes":[{"id":"steak","name":"Filet of Beef","description":"Local test text: red wine jus, pommes purée"},{"id":"salmon","name":"Atlantic Salmon","description":"Local test text: beurre blanc, haricots verts"},{"id":"veggie","name":"Wild Mushroom Risotto","description":"Local test text: parmesan, fresh herbs (vegetarian)"}]}', '2026-12-11T00:00:00.000Z', 'debbie_kwan');
 
 INSERT OR IGNORE INTO guests
   (slug, first, last, nickname, is_admin, party_id, created_at, updated_at)
@@ -53,7 +54,7 @@ INSERT OR IGNORE INTO guest_events (guest_slug, event_slug) VALUES
   ('arden_chew', 'reception'), ('arden_chew', 'goodbye_brunch'),
   ('bernice_kwan', 'ceremony'), ('bernice_kwan', 'reception');
 
--- A two-person party with answers, so the Admin page's party, RSVP, mobile and dietary columns
+-- A two-person party with answers, so the Admin page's party, RSVP, mobile and dinner columns
 -- have something to show: Nora said yes to everything (and answered for Theo, who skips brunch).
 INSERT OR IGNORE INTO guests
   (slug, first, last, nickname, is_admin, party_id, created_at, updated_at)
@@ -67,9 +68,9 @@ INSERT OR IGNORE INTO guest_events (guest_slug, event_slug) VALUES
   ('theo_bell', 'welcome_party'), ('theo_bell', 'ceremony'),
   ('theo_bell', 'reception'), ('theo_bell', 'goodbye_brunch');
 
-INSERT OR IGNORE INTO guest_rsvps (guest_slug, phone, dietary, updated_at, updated_by) VALUES
-  ('nora_bell', '+14015550123', 'Vegetarian', '2026-12-11T00:00:00.000Z', 'nora_bell'),
-  ('theo_bell', '+14015550124', NULL, '2026-12-11T00:00:00.000Z', 'nora_bell');
+INSERT OR IGNORE INTO guest_rsvps (guest_slug, phone, meal, updated_at, updated_by) VALUES
+  ('nora_bell', '+14015550123', 'veggie', '2026-12-11T00:00:00.000Z', 'nora_bell'),
+  ('theo_bell', '+14015550124', 'steak', '2026-12-11T00:00:00.000Z', 'nora_bell');
 
 INSERT OR IGNORE INTO event_rsvps (guest_slug, event_slug, attending, updated_at, updated_by) VALUES
   ('nora_bell', 'welcome_party', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),
