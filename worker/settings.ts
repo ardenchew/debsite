@@ -1,5 +1,6 @@
 import { validatePassword } from '../src/guests/shared';
 import { DEFAULT_GIFTS, validateGifts, type GiftsInfo } from '../src/gifts/shared';
+import { DEFAULT_CUSTOM_PALETTE, validatePalette, type Palette } from '../src/themes/shared';
 import { DEFAULT_WELCOME, validateWelcome, type WelcomeLetter } from '../src/welcome/shared';
 import { HttpError } from './http';
 
@@ -118,4 +119,27 @@ export async function setGifts(db: D1Database, input: unknown, by: string): Prom
     await putSetting(db, GIFTS_KEYS[field], gifts[field], by);
   }
   return gifts;
+}
+
+/** The Admin page's custom theme palette (one JSON value), shown on its Themes tab only. */
+const CUSTOM_PALETTE = 'theme_custom';
+
+/** The custom palette, or a copy of the current theme until an admin saves one. */
+export async function getCustomPalette(db: D1Database): Promise<Palette> {
+  const saved = await getSetting(db, CUSTOM_PALETTE);
+  if (!saved) return DEFAULT_CUSTOM_PALETTE;
+  try {
+    const result = validatePalette(JSON.parse(saved));
+    return 'error' in result ? DEFAULT_CUSTOM_PALETTE : result.value;
+  } catch {
+    return DEFAULT_CUSTOM_PALETTE;
+  }
+}
+
+/** Saves the custom palette. It is only ever displayed on the Admin page, never applied. */
+export async function setCustomPalette(db: D1Database, input: unknown, by: string): Promise<Palette> {
+  const result = validatePalette(input);
+  if ('error' in result) throw new HttpError(400, result.error);
+  await putSetting(db, CUSTOM_PALETTE, JSON.stringify(result.value), by);
+  return result.value;
 }

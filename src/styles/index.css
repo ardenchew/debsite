@@ -62,8 +62,8 @@
  * src/theme.ts: open the site with ?theme=matcha). Harbor Regatta above stays the default.
  * Warm fog and blossom pinks from the user's palette card, forest green and cream sampled from the
  * reference wedding sites. Every text color passes AA on bg, surface and the Schedule's stripes.
- * The welcome band under the hero keeps the harbor blues (ink, ink-glow, on-dark) because they
- * match the photo. docs/themes.md has the full table and contrast ratios.
+ * The welcome band under the hero is deep forest instead of harbor navy (the user's call, to try
+ * it; the hero photo's foot fades into it too). docs/themes.md has the full table and ratios.
  */
 html[data-theme='matcha'] {
   --color-bg: #ddd3c9; /* Warm Fog */
@@ -76,14 +76,21 @@ html[data-theme='matcha'] {
   --color-border: #d3a19f; /* dusty rose between Berry Good and Blossom; decorative only */
   --color-on-primary: #fef8ef;
 
-  --color-accent-on-dark: #ecc4c3; /* Berry Good, 11.0:1 on ink, 8.5:1 on ink-glow */
+  /* The welcome band: deep forest. Text checked on ink and on the lighter ink-glow. */
+  --color-ink: #1c2519;
+  --color-ink-glow: #33402f;
+  --color-on-dark: #fef8ef; /* cream, 15.0:1 on ink, 10.4:1 on glow */
+  --color-on-dark-muted: #ddd3c9; /* Warm Fog, 10.7:1 on ink, 7.4:1 on glow */
+  --color-accent-on-dark: #ecc4c3; /* Berry Good, 10.0:1 on ink, 6.9:1 on glow */
+  --color-shadow: #060805;
   --color-paper: #f8f1e7;
   --color-grass: #606b57; /* grey-sage, sampled; collage art only */
 
-  /* Deeper, greener mown stripes than Harbor's 7%: band #babbaa. Text on it: muted 4.55,
-     primary and secondary 4.76, accent 4.61. Stronger fails AA for muted text. */
-  --color-court: #2e5a30;
-  --court-tint: 20%;
+  /* Deeper mown stripes than Harbor's 7%, in a cool bottle green so the mix with Warm Fog stays
+     grey-green, not olive (20% of a grass green read yellow): band #c2beb4. Text on it: muted
+     4.78, accent 4.84, primary 4.99. */
+  --color-court: #1e3a30;
+  --court-tint: 14%;
 }
 
 body {
@@ -3341,4 +3348,356 @@ button.admin-button--danger:hover:not(:disabled) {
     flex-basis: 100%;
     order: 1;
   }
+}
+
+/* Admin tabs: "Guests & site" and "Themes". */
+.admin-tabs {
+  display: flex;
+  gap: 1.75rem;
+  margin: 0 0 2rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.admin-tabs .admin-tabs__tab {
+  margin: 0 0 -1px;
+  padding: 0.6rem 0.1rem;
+  font-family: var(--font-accent);
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  color: var(--color-muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+
+.admin-tabs .admin-tabs__tab:hover {
+  color: var(--color-primary);
+  background: none;
+}
+
+.admin-tabs .admin-tabs__tab--active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-accent);
+}
+
+/*
+ * Themes tab: one card per palette. Each card's sample sets the site's own --color-* tokens from
+ * its palette (inline), so the headings, links and buttons inside it are drawn in those colors.
+ */
+.admin-themes__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+  margin-top: 1.25rem;
+}
+
+.theme-card-admin {
+  padding: 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.theme-card-admin__head h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.theme-card-admin__head p {
+  margin: 0.25rem 0 1rem;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.theme-card-admin__badge {
+  padding: 0.1rem 0.55rem;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-radius: 1rem;
+}
+
+.theme-sample {
+  overflow: hidden;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.theme-sample__nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  margin: 0.6rem 1rem 0;
+  padding: 0.35rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+}
+
+.theme-sample__brand {
+  font-family: var(--font-script);
+  font-size: 1.1rem;
+  line-height: 1.2;
+  color: var(--color-primary);
+}
+
+.theme-sample__links {
+  font-family: var(--font-accent);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+}
+
+.theme-sample__active {
+  color: var(--color-primary);
+  border-bottom: 1px solid var(--color-accent);
+}
+
+.theme-sample__hero {
+  padding: 1rem 1rem 1.1rem;
+  text-align: center;
+}
+
+.theme-sample__names {
+  font-family: var(--font-script);
+  font-size: 1.9rem;
+  line-height: 1.2;
+  color: var(--color-primary);
+}
+
+.theme-sample__eyebrow {
+  font-family: var(--font-accent);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  color: var(--color-text);
+}
+
+.theme-sample__eyebrow::after {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  margin: 0.35rem auto 0;
+  border-top: 1px solid var(--color-accent);
+}
+
+.theme-sample__count {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--color-primary);
+}
+
+.theme-sample__band {
+  padding: 0.9rem 1rem;
+  text-align: right;
+  color: var(--color-surface);
+  background: var(--color-ink);
+}
+
+.theme-sample__band p {
+  margin: 0 0 0.3rem;
+  opacity: 0.85;
+}
+
+.theme-sample__sign {
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+.theme-sample__schedule {
+  padding: 0.9rem 1rem;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--color-bg) 0 1.6rem,
+    var(--sample-stripe) 1.6rem 3.2rem
+  );
+}
+
+.theme-sample__heading {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-primary);
+}
+
+.theme-sample__event {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0.7rem;
+  background: var(--color-surface);
+  border-left: 3px solid var(--color-secondary);
+  box-shadow: 0 0.3rem 0.8rem color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
+.theme-sample__time {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--color-secondary);
+}
+
+.theme-sample__event-name {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--color-primary);
+}
+
+.theme-sample__meta {
+  font-family: var(--font-accent);
+  color: var(--color-accent);
+}
+
+.theme-sample__meta a {
+  margin-left: 0.35rem;
+  font-family: var(--font-body);
+}
+
+.theme-sample__buttons {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.2rem 1rem 1rem;
+}
+
+.theme-sample__buttons button {
+  margin: 0;
+  padding: 0.4rem 1rem;
+  font-size: 0.7rem;
+  pointer-events: none;
+}
+
+.theme-sample__buttons button.theme-sample__secondary {
+  color: var(--color-secondary);
+  background: transparent;
+  border-color: var(--color-secondary);
+}
+
+.theme-card-admin__swatches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem 0.75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+}
+
+.theme-card-admin__swatches li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.theme-card-admin__swatches code {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.theme-card-admin__chip {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid rgb(0 0 0 / 0.15);
+  border-radius: 2px;
+}
+
+.theme-card-admin__checks {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+}
+
+.theme-card-admin__checks summary {
+  cursor: pointer;
+  color: var(--color-primary);
+}
+
+.theme-card-admin__checks ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1rem;
+}
+
+.theme-card-admin__fail {
+  font-weight: 600;
+  color: #9b1c1c; /* an error red, deliberately outside the theme so a failure always stands out */
+}
+
+.admin-themes__editor {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.admin-themes__starts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.9rem;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.admin-themes__field {
+  display: grid;
+  grid-template-columns: 1fr 2.4rem 5.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.admin-themes__field input[type='color'] {
+  width: 2.4rem;
+  height: 1.8rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  background: none;
+  cursor: pointer;
+}
+
+.admin-themes__field--range {
+  grid-template-columns: 1fr 5.4rem 2.5rem;
+}
+
+.admin-themes__field input[type='range'] {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--color-primary);
+}
+
+.admin-themes__field .admin-themes__hex {
+  margin: 0;
+  padding: 0.2rem 0.4rem;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.8rem;
+}
+
+.admin-themes__editor button[type='submit'] {
+  justify-self: start;
+  margin-top: 0.5rem;
 }

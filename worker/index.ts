@@ -38,7 +38,17 @@ import { createEvent, deleteEvent, listAdminEvents, loadEvents, updateEvent } fr
 import { authenticate, lookupGuests, toProfile } from './guests';
 import { corsHeaders, errorResponse, HttpError, json, readJson, type Env } from './http';
 import { loadParty, saveParty } from './rsvp';
-import { getGifts, getGuestPassword, getWelcome, setAdminPassword, setGifts, setGuestPassword, setWelcome } from './settings';
+import {
+  getCustomPalette,
+  getGifts,
+  getGuestPassword,
+  getWelcome,
+  setAdminPassword,
+  setCustomPalette,
+  setGifts,
+  setGuestPassword,
+  setWelcome,
+} from './settings';
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -110,6 +120,12 @@ export default {
       if (pathname === '/admin/gifts' && method === 'PUT') {
         requireAdmin(self);
         return ok(await setGifts(db, await readJson(request), self.row.slug));
+      }
+
+      if (pathname === '/admin/theme-custom') {
+        requireAdmin(self);
+        if (method === 'GET') return ok(await getCustomPalette(db));
+        if (method === 'PUT') return ok(await setCustomPalette(db, await readJson(request), self.row.slug));
       }
 
       if (pathname === '/admin/events') {

@@ -118,9 +118,9 @@ https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,
 
 The pinks and warm fog from the user's strawberry-matcha palette card, with the forest green, grey
 sage and cream sampled from two reference wedding sites. It is a palette preview only: it keeps
-Harbor Regatta's fonts. The welcome band under the hero stays in the harbor blues (`ink`,
-`ink-glow`, `on-dark`, `on-dark-muted`, `shadow`) because they match the hero photo; only its
-brass accent turns berry pink.
+Harbor Regatta's fonts. The welcome band under the hero is deep forest instead of navy (first kept
+blue to match the photo, then switched at the user's request to try it); the photo's foot fades
+into it, and its accent is berry pink.
 
 Source colors: Warm Fog `#DDD3C9`, Berry Good `#ECC4C3`, Usu Koubai Blossom `#B97D7B` (palette
 card); forest `#455441` (RSVP block, sampled; the cabana stripes `#43523F`), grey-sage panel
@@ -131,24 +131,29 @@ card); forest `#455441` (RSVP block, sampled; the cabana stripes `#43523F`), gre
 | -------------- | --------- | -------------------------------------- | ----------------------------------------- |
 | bg             | `#DDD3C9` | Warm Fog, exact                        |                                           |
 | surface        | `#FEF8EF` | reference cream, exact                 |                                           |
-| text           | `#232C21` | forest, darkened                       | 9.79 bg, 13.68 surface, 7.41 stripe       |
-| muted          | `#464C3F` | sage, darkened                         | 6.02 bg, 8.41 surface, 4.55 stripe        |
-| primary        | `#3D4B3A` | forest `#455441`, deepened             | 6.28 bg, 8.78 surface, 4.76 stripe        |
-| secondary      | `#6B3937` | Blossom `#B97D7B`, deepened            | 6.28 bg, 8.78 surface, 4.76 stripe        |
-| accent         | `#6E3A3F` | Blossom, deepened, a touch cooler      | 6.08 bg, 8.50 surface, 4.61 stripe        |
+| text           | `#232C21` | forest, darkened                       | 9.79 bg, 13.68 surface, 7.79 stripe       |
+| muted          | `#464C3F` | sage, darkened                         | 6.02 bg, 8.41 surface, 4.78 stripe        |
+| primary        | `#3D4B3A` | forest `#455441`, deepened             | 6.28 bg, 8.78 surface, 4.99 stripe        |
+| secondary      | `#6B3937` | Blossom `#B97D7B`, deepened            | 6.28 bg, 8.78 surface, 5.00 stripe        |
+| accent         | `#6E3A3F` | Blossom, deepened, a touch cooler      | 6.08 bg, 8.50 surface, 4.84 stripe        |
 | border         | `#D3A19F` | between Berry Good and Blossom         | decorative                                |
 | on-primary     | `#FEF8EF` | cream                                  | 8.78 on primary, 8.78 on secondary        |
-| court          | `#2E5A30` | deep grass green, at `--court-tint` 20% | stripe band `#BABBAA`, tint only         |
-| accent-on-dark | `#ECC4C3` | Berry Good, exact                      | 10.99 on ink, 8.48 on ink-glow            |
+| court          | `#1E3A30` | cool bottle green, at `--court-tint` 14% | stripe band `#C2BEB4`, tint only        |
+| ink            | `#1C2519` | deep forest                            | the welcome band                          |
+| ink-glow       | `#33402F` | lighter forest                         | the pool behind the collage               |
+| on-dark        | `#FEF8EF` | cream                                  | 14.98 on ink, 10.38 on ink-glow           |
+| on-dark-muted  | `#DDD3C9` | Warm Fog                               | 10.72 on ink, 7.43 on ink-glow            |
+| accent-on-dark | `#ECC4C3` | Berry Good, exact                      | 9.98 on ink, 6.92 on ink-glow             |
+| shadow         | `#060805` | near-black green                       | shadows on the band                       |
 | paper          | `#F8F1E7` | warm cream                             | collage stock (art); primary 8.26 on it   |
 | grass          | `#606B57` | grey-sage panel, exact                 | collage stripes (art)                     |
-| ink, ink-glow, on-dark, on-dark-muted, shadow, silver, painting-sky, painting-grass | | unchanged from Harbor Regatta | |
+| silver, painting-sky, painting-grass | | unchanged from Harbor Regatta | |
 
 Why the shades moved: raw Blossom `#B97D7B` is 2.27:1 on Warm Fog and raw sage `#606B57` is
-3.81:1, so neither can carry text. The Schedule's stripes are deeper and greener than Harbor's
-(`--court-tint` 20% instead of 7%, at the user's request), which is why primary sits a shade below
-the sampled forest. At 20% the lowest text pairing on a stripe is muted at 4.55, so the stripes
-cannot go any darker without darkening the text colors again.
+3.81:1, so neither can carry text. The Schedule's stripes are deeper than Harbor's (14% instead of
+7%). A first try used 20% of a grass green (`#2E5A30`), but mixed with Warm Fog it read
+yellow-olive, so the stripes now use a cool bottle green, which stays grey-green. Primary sits a
+shade below the sampled forest so text stays AA on the stripes.
 
 What clashes or needs a decision:
 
@@ -157,8 +162,18 @@ What clashes or needs a decision:
 - **Sign-in.** The watercolor's sky is blue. The `painting-*` tokens are sampled from the painting,
   so they stay unchanged; the card itself turns cream, rose and forest. It reads fine, but it is
   the one blue-led view.
-- **Welcome band.** Kept navy on purpose (it matches the photo). The collage's shadows and caption
-  are navy-tinted, which is consistent with the band. Inside it, the ticket and grass-court scrap
-  pick up rose and sage.
+- **Welcome band.** Now deep forest. The hero photo's dark navy clothing sits right above it, so
+  this is the pairing to judge; Harbor's navy band matched the photo more closely. Inside it, the
+  ticket and grass-court scrap pick up rose and sage.
 - **Fonts.** The references use a thin, high-contrast serif in caps for titles plus a flowing
   script (for example Bodoni Moda or Italiana in caps with Pinyon Script). Not applied.
+
+## Comparing themes on the Admin page
+
+The Admin page has a **Themes** tab (`#/admin?tab=themes`) that draws Harbor Regatta, Strawberry
+Matcha and a **Custom** palette as small samples of the site (menu, hero, the dark band, the
+Schedule's stripes, buttons), with swatches and contrast checks. It is for looking only: nothing
+there changes the site. Admins can edit Custom's colors (picker or hex) and stripe strength and save
+it (`settings.theme_custom`, JSON), so Debbie sees the same one. It starts from **Center Court**
+(above, plus stripes `#3D6A40` at 5% and a deep green band `#12301F`). The presets live in
+`src/themes/shared.ts`: keep them in step with the tokens in `src/styles/index.css`.
