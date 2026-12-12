@@ -10,7 +10,7 @@ import { cloudinaryUrl } from '../../utils/cloudinary';
  * so they are the same on every render.
  */
 
-const PHOTO = 'debsite/home_couple';
+const PHOTO = 'debsite/couple_3';
 
 /** A tiny seeded PRNG (mulberry32), for repeatable "hand-made" irregularity. */
 function rng(seed: number) {
@@ -121,11 +121,11 @@ export function LetterpressPhoto() {
       <div className="collage__card-photo">
         <img
           src={cloudinaryUrl(PHOTO, { w: 960, c: 'limit' })}
-          alt="Debbie and Devin, arm in arm"
+          alt="Devin lifting Debbie as she spreads her arms at sunset"
           loading="lazy"
           decoding="async"
           width={960}
-          height={520}
+          height={1440}
         />
       </div>
       <p className="collage__card-caption" aria-hidden="true">
