@@ -217,7 +217,16 @@ function answerOf(member: PartyMemberRsvp): { label: string; tone: Tone } {
 }
 
 /** Each guest as a small card: their name and answer, then their dinner and mobile. */
-function ReplySummary({ members, data }: { members: PartyMemberRsvp[]; data: PartyRsvpResponse }) {
+function ReplySummary({
+  members,
+  data,
+  onReply,
+}: {
+  members: PartyMemberRsvp[];
+  data: PartyRsvpResponse;
+  /** Given, a guest awaiting a reply gets a button to reply for just them. */
+  onReply?: (member: PartyMemberRsvp) => void;
+}) {
   return (
     <ul className="reply-summary">
       {members.map((member) => {
@@ -234,11 +243,25 @@ function ReplySummary({ members, data }: { members: PartyMemberRsvp[]; data: Par
                 {displayName(member)}
                 {data.party.length > 1 && member.slug === data.self && <span className="reply-you"> (you)</span>}
               </span>
-              <span className={`reply-badge reply-badge--${answer.tone}`}>
-                {(answer.tone === 'yes' || answer.tone === 'partial') && <AnswerIcon attending />}
-                {answer.tone === 'no' && <AnswerIcon attending={false} />}
-                {answer.label}
-              </span>
+              {onReply && answer.tone === 'pending' && member.events.length > 0 ? (
+                <button
+                  type="button"
+                  className="reply-badge reply-badge--pending reply-badge--action"
+                  onClick={() => onReply(member)}
+                  aria-label={`Awaiting reply: reply for ${member.first}`}
+                >
+                  Awaiting reply
+                  <svg className="reply-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                    <path d="M3 8 H12.5 M9 4.5 L12.5 8 L9 11.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              ) : (
+                <span className={`reply-badge reply-badge--${answer.tone}`}>
+                  {(answer.tone === 'yes' || answer.tone === 'partial') && <AnswerIcon attending />}
+                  {answer.tone === 'no' && <AnswerIcon attending={false} />}
+                  {answer.label}
+                </span>
+              )}
             </div>
             {(dinner || phone) && (
               <dl className="reply-summary__details">
@@ -284,6 +307,8 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
   const [saving, setSaving] = useState(false);
   // Who the last save was for, for the thank-you.
   const [savedFor, setSavedFor] = useState<string[]>([]);
+  // Whether "respond" was opened from a guest's pill on the summary, so Back returns there.
+  const [fromSummary, setFromSummary] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
 
@@ -329,10 +354,18 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
   };
 
   const startChanging = () => {
-    const pending = party.filter((member) => !hasAnswered(member));
     setDrafts(initialDrafts(party));
-    setSelected(new Set(pending.length > 0 ? pending.map((member) => member.slug) : [self]));
+    setSelected(new Set([self]));
+    setFromSummary(false);
     go(firstStep);
+  };
+
+  /** Straight to one guest's reply, from their "Awaiting reply" pill. */
+  const replyFor = (member: PartyMemberRsvp) => {
+    setDrafts(initialDrafts(party));
+    setSelected(new Set([member.slug]));
+    setFromSummary(true);
+    go('respond');
   };
 
   const goToRespond = () => {
@@ -410,13 +443,13 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
     return (
       <div className="reply-step" key="review">
         <ReplyHeader titleRef={titleRef} title="Your Reply" showReplyBy={pending.length > 0} />
-        <ReplySummary members={party} data={data} />
+        <ReplySummary members={party} data={data} onReply={replyFor} />
         {pending.length === 0 && RSVP_REPLY_BY && (
           <p className="reply-hint">You can change this until {replyByFormat.format(RSVP_REPLY_BY)}.</p>
         )}
         <div className="reply-actions">
           <button type="button" className="reply-button" onClick={startChanging}>
-            {pending.length > 0 ? 'Finish replying' : 'Change reply'}
+            Change reply
           </button>
           <button type="button" className="reply-link" onClick={onClose}>
             Close
@@ -620,7 +653,7 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
                 type="button"
                 className="reply-link"
                 disabled={saving}
-                onClick={() => (party.length > 1 ? go('who') : backToReview())}
+                onClick={() => (party.length > 1 && !fromSummary ? go('who') : backToReview())}
               >
                 Back
               </button>
