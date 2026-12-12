@@ -44,7 +44,7 @@ const PIECES: { key: string; place: Placement; art: ReactNode }[] = [
   },
   {
     key: 'bouquet',
-    place: { x: 1, y: 50, w: 38, r: -24, dr: -5, dx: '-1.5rem', dy: '1rem', from: 0.25, to: 0.75, lift: 1.4 },
+    place: { x: -2, y: 39, w: 43, r: -8, dr: -4, dx: '-1.5rem', dy: '1rem', from: 0.25, to: 0.75, lift: 1.4 },
     art: <Bouquet />,
   },
   {
@@ -76,7 +76,7 @@ const placementStyle = (p: Placement, layer: number): CSSProperties =>
 
 /**
  * A still life on the welcome section's dark ground: a silver tray stood on end, the couple's photo
- * on letterpress stock, a Centre Court ticket, a dried wildflower bouquet and a scrap of grass-court
+ * on letterpress stock, a Centre Court ticket, a calla-lily and orchid bouquet and a scrap of grass-court
  * paper. The first time it scrolls into view the pieces fade in one after another, each easing the
  * last short way into place, and then they stay put.
  *
