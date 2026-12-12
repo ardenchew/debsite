@@ -316,6 +316,8 @@ function ThemeCard({
         </div>
       </div>
 
+      {/* Swatches, fonts, the editor and checks: one block, so the cards line up row by row. */}
+      <div className="theme-card-admin__body">
       <ul className="theme-card-admin__swatches">
         {PALETTE_COLORS.map((key) => (
           <li key={key} title={COLOR_LABELS[key].use}>
@@ -373,6 +375,7 @@ function ThemeCard({
           })}
         </ul>
       </details>
+      </div>
     </article>
   );
 }
