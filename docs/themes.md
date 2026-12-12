@@ -69,6 +69,21 @@ material tokens color the collage's drawn objects only, never text or page backg
 On the collage's paper, `primary` text is 11.41:1 and `accent` 4.74:1. If the theme changes,
 re-derive `ink` as a darker shade of the new primary and recheck the `on-dark` tokens.
 
+### Welcome letter band (rose photo)
+
+The welcome letter sits on a frosted-glass card over a champagne-toned photo of roses
+(`public/img/welcome-roses-*`). The photo and card look the same in every theme, so these tokens
+are not themed. The card's veil is `sepia` at 58% (62% at 56rem and below, where the rose can sit
+behind it), over a 16px backdrop blur. Contrast is measured on the veil over the brightest pixel
+of the photo behind the card, from screenshots at 375, 768, 1024, 1280, 1440 and 1920 wide.
+
+| Token         | Hex       | Contrast / use                                         |
+| ------------- | --------- | ------------------------------------------------------ |
+| sepia         | `#2B2018` | the photo's deepest shade: band edges, the card's veil |
+| champagne     | `#F6EAD4` | hairlines (card, seam), the crest frame and diamond   |
+| on-photo      | `#FBF6EC` | sign-off and crest letters; 5.3 or better on the card  |
+| on-photo-muted| `#EFE4D0` | letter body; 4.5 or better on the card (lowest 1024px) |
+
 ## Center Court
 
 Clubhouse green and ivory (the Casino's trim), a touch of tennis purple, brass for early fall.

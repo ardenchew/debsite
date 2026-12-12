@@ -31,6 +31,14 @@
      recolor the band independently of primary. */
   --color-ink-glow: #1b2f4e;
 
+  /* The welcome letter's band: a champagne-toned photo of roses, the same in every theme, so these
+     tokens are not themed. Sepia is the photo's deepest shade (the hero's foot and the band's top
+     fade through it); the card's text is measured on the glass over the photo's brightest part. */
+  --color-sepia: #2b2018; /* espresso: band edges, the glass card's tint */
+  --color-champagne: #f6ead4; /* the glass card's hairlines */
+  --color-on-photo: #fbf6ec; /* letter sign-off on the glass card */
+  --color-on-photo-muted: #efe4d0; /* letter body on the glass card */
+
   /* Materials for the welcome collage's objects (art only, never text or page backgrounds). */
   --color-paper: #f2ece0; /* off-white letterpress stock */
   --color-silver: #b9bec6; /* behind the photo while it loads */
@@ -124,13 +132,6 @@ html[data-theme='matcha'] {
      (20% of a grass green read yellow): band #dfddd4. Text on it: muted 6.52, accent 6.59. */
   --color-court: #1e3a30;
   --court-tint: 14%;
-}
-
-/* In the preview themes, the welcome letter's sign-off picks up the band accent (chartreuse in
-   Chambord, berry in Matcha). Harbor Regatta leaves it in --color-on-dark. */
-html[data-theme] .welcome__letter .welcome__closing,
-html[data-theme] .welcome__letter .welcome__signature {
-  color: var(--color-accent-on-dark);
 }
 
 body {
@@ -931,31 +932,10 @@ fieldset {
   width: 100%;
   height: 100%;
   max-width: none;
-  /* The mask (alpha only) feathers the top into the haze behind it. The foot darkens instead. */
+  /* The mask (alpha only) feathers the top into the haze behind it. The foot ends cleanly, on the
+     welcome band's hairline. */
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 4.5%);
   mask-image: linear-gradient(to bottom, transparent, #000 4.5%);
-}
-
-/* The photo's foot sinks into the welcome band's ink below it, on an eased curve, so the light hero
-   flows straight into the dark band with no seam. */
-.hero__media::after {
-  content: '';
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 42%;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    color-mix(in srgb, var(--color-ink) 12%, transparent) 18%,
-    color-mix(in srgb, var(--color-ink) 35%, transparent) 38%,
-    color-mix(in srgb, var(--color-ink) 65%, transparent) 60%,
-    color-mix(in srgb, var(--color-ink) 90%, transparent) 82%,
-    var(--color-ink) 100%
-  );
 }
 
 /* The haze: from the top of the hero down to just inside the photo's top, fading out upwards. */
@@ -1070,53 +1050,216 @@ fieldset {
 }
 
 /*
- * Welcome, the dark band under the hero: a scroll-assembled collage on the left and a right-aligned
- * letter on the right. Phones stack them, collage first. A soft pool of harbor navy behind the
- * collage lifts the paper objects off the deeper ink.
+ * Welcome: two bands under the hero.
+ *
+ * The hero photo and the rose photo meet at a clean edge, marked by a fine champagne hairline with a
+ * small diamond at its centre, like two prints in one frame.
+ *
+ * The first carries the couple's letter on a frosted-glass card, over a photo of garden roses that
+ * was toned champagne and softly blurred ahead of time (public/img/welcome-roses-*). Film grain is
+ * laid over it here as a tiled SVG noise, so it stays crisp at any width and costs the image
+ * nothing. The card sits left of the large peach rose at upper right; phones stack the rose above
+ * the card. Its foot fades into the ink of the collage band below.
  */
 .welcome {
   position: relative;
-  overflow: clip; /* nothing (a rotated corner, a shadow) widens the page */
-  padding: clamp(4rem, 11vh, 7.5rem) 1.25rem;
-  color: var(--color-on-dark);
+  isolation: isolate;
+  overflow-x: clip; /* not y: the seam's diamond rises above the band's top edge */
+  display: grid;
+  align-items: center;
+  min-height: clamp(34rem, 92vh, 56rem);
+  padding: clamp(6rem, 14vh, 9rem) clamp(1.25rem, 5vw, 4rem) clamp(5rem, 12vh, 8rem);
+  color: var(--color-on-photo);
+  background: var(--color-sepia);
+}
+
+/* The hairline where the hero photo ends, with a diamond at its centre. */
+.welcome__seam {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in srgb, var(--color-champagne) 55%, transparent) 15%,
+    color-mix(in srgb, var(--color-champagne) 55%, transparent) 85%,
+    transparent
+  );
+}
+
+.welcome__seam::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0.4rem;
+  height: 0.4rem;
+  background: var(--color-champagne);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-sepia) 70%, transparent);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.welcome__photo,
+.welcome__photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.welcome__photo {
+  z-index: -3;
+}
+
+.welcome__photo img {
+  max-width: none;
+  object-fit: cover;
+  object-position: 70% 38%; /* the large rose stays right of centre at every width */
+}
+
+/* Edges: a soft shade under the hairline at the top, as if this photo were tucked under the hero's,
+   and the collage band's ink at the bottom. */
+.welcome::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
   background:
-    radial-gradient(ellipse 60% 70% at 30% 50%, var(--color-ink-glow), transparent 75%),
-    var(--color-ink);
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-sepia) 55%, transparent) 0%,
+      color-mix(in srgb, var(--color-sepia) 22%, transparent) 2.5rem,
+      transparent 7rem,
+      transparent calc(100% - 11rem),
+      color-mix(in srgb, var(--color-ink) 55%, transparent) calc(100% - 4rem),
+      var(--color-ink) 100%
+    );
+}
+
+/* Film grain: monochrome fractal noise, blended so it lightens and darkens the photo evenly. */
+.welcome::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.32;
+  mix-blend-mode: overlay;
+  /* Faded out at both edges, so the band meets the hero's sepia foot and the collage band's ink
+     exactly, with no strip where the grain would start. */
+  --grain-fade: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 5rem,
+    #000 calc(100% - 10rem),
+    transparent 100%
+  );
+  -webkit-mask-image: var(--grain-fade);
+  mask-image: var(--grain-fade);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
 }
 
 .welcome__inner {
+  width: 100%;
   max-width: 74rem;
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: clamp(2.5rem, 6vw, 6rem);
-  align-items: center;
 }
 
+/* The glass card: a sepia veil and a blur of the photo behind it, a champagne hairline and a finer
+   inset rule. Its text keeps AA over the brightest part of the photo behind it at every width (the
+   veil is heavier on phones, where the rose can sit behind the card). The card looks the same in
+   every theme: the themes' band accents (chartreuse, berry) fall short of AA on it. */
 .welcome__letter {
-  justify-self: end;
-  max-width: 29rem;
+  --crest-w: clamp(2.9rem, 4.5vw, 3.4rem);
+  --crest-gap: calc(var(--crest-w) / 2 + 0.2rem); /* half the break in the top rules */
+  position: relative;
+  box-sizing: border-box;
+  max-width: 32rem;
   min-height: 20rem; /* holds its place while the saved letter loads */
-  text-align: right;
+  padding: calc(var(--crest-w) * 0.58 + 1.25rem) clamp(1.5rem, 3.5vw, 2.75rem)
+    clamp(1.75rem, 3.5vw, 2.75rem);
+  text-align: left; /* the body; the sign-off sits at the right, as in a letter */
   white-space: pre-line; /* single line breaks typed on the Admin page show */
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--color-sepia) 55%, transparent);
+  background: color-mix(in srgb, var(--color-sepia) 58%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  backdrop-filter: blur(16px) saturate(1.1);
+  box-shadow: 0 1.75rem 3.5rem -1.75rem color-mix(in srgb, var(--color-shadow) 70%, transparent);
+  /* Fades in, rising a little, once the letter has loaded and the card scrolls into view. */
   opacity: 0;
-  transition: opacity 0.6s ease;
+  transform: translateY(0.75rem);
+  transition:
+    opacity 1.4s ease,
+    transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.welcome__letter--ready {
+.welcome__letter--ready.welcome__letter--seen {
   opacity: 1;
+  transform: none;
+}
+
+/* The frame: a champagne hairline and a finer rule inside it, both drawn as gradients so the top
+   edge can part around the crest, which sits on it. */
+.welcome__letter::before,
+.welcome__letter::after {
+  --rule: color-mix(in srgb, var(--color-champagne) 34%, transparent);
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--rule), var(--rule)) left top / calc(50% - var(--crest-gap)) 1px no-repeat,
+    linear-gradient(var(--rule), var(--rule)) right top / calc(50% - var(--crest-gap)) 1px no-repeat,
+    linear-gradient(var(--rule), var(--rule)) left bottom / 100% 1px no-repeat,
+    linear-gradient(var(--rule), var(--rule)) left top / 1px 100% no-repeat,
+    linear-gradient(var(--rule), var(--rule)) right top / 1px 100% no-repeat;
+}
+
+.welcome__letter::after {
+  --rule: color-mix(in srgb, var(--color-champagne) 16%, transparent);
+  inset: 0.55rem;
 }
 
 .welcome__letter p {
   margin: 0 0 1.1em;
-  color: var(--color-on-dark-muted);
+  color: var(--color-on-photo-muted);
 }
 
 .welcome__letter .welcome__closing {
   margin: 1.5rem 0 0;
   font-family: var(--font-display);
   font-style: italic;
-  color: var(--color-on-dark);
+  color: var(--color-on-photo);
+}
+
+/* The monogram crest sits on the card's top edge, centred in the break in its rules: champagne
+   scrollwork round the couple's D D, in the script face of the names at the top of the page. */
+.welcome__crest {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: block;
+  width: var(--crest-w);
+  height: auto;
+  transform: translate(-50%, -50%);
+  color: var(--color-champagne);
+  font-family: var(--font-script);
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--color-sepia) 60%, transparent));
+}
+
+.welcome__crest .monogram-crest__letters {
+  fill: var(--color-on-photo);
+}
+
+.welcome__letter .welcome__closing,
+.welcome__letter .welcome__signature {
+  text-align: right;
 }
 
 /* The signature matches the closing line: the display italic, at the letter's size. */
@@ -1124,18 +1267,46 @@ fieldset {
   margin: 0;
   font-family: var(--font-display);
   font-style: italic;
-  color: var(--color-on-dark);
+  color: var(--color-on-photo);
 }
 
+/* Phones and narrow tablets: the rose fills the top of the band and the card sits below it, over the
+   photo's darker lower part. */
 @media (max-width: 56rem) {
-  .welcome__inner {
-    grid-template-columns: minmax(0, 1fr);
+  .welcome {
+    align-items: end;
+    min-height: 0;
+    padding-top: clamp(16rem, 72vw, 30rem);
+    padding-bottom: clamp(3rem, 8vh, 5rem);
   }
 
-  .welcome .collage {
-    justify-self: center;
-    max-width: 32rem;
+  .welcome__photo img {
+    object-position: 74% 30%;
   }
+
+  .welcome__letter {
+    max-width: none;
+    margin: 0 auto;
+    background: color-mix(in srgb, var(--color-sepia) 62%, transparent); /* the rose can sit behind it */
+  }
+}
+
+/*
+ * The collage band: the scroll-assembled collage, centred on the dark ink with a soft pool of
+ * --color-ink-glow behind it to lift the paper objects.
+ */
+.welcome-collage {
+  position: relative;
+  overflow: clip; /* nothing (a rotated corner, a shadow) widens the page */
+  padding: clamp(3.5rem, 9vh, 6.5rem) 1.25rem clamp(4.5rem, 11vh, 7.5rem);
+  background:
+    radial-gradient(ellipse 50% 60% at 50% 50%, var(--color-ink-glow), transparent 75%),
+    var(--color-ink);
+}
+
+.welcome-collage .collage {
+  max-width: 34rem;
+  margin: 0 auto;
 }
 
 /*
@@ -1274,6 +1445,7 @@ fieldset {
   }
 
   .welcome__letter {
+    transform: none;
     transition: none;
   }
 }
