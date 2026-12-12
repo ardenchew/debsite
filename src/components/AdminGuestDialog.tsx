@@ -4,7 +4,8 @@ import { EVENT_TIME_ZONE } from '../config/events';
 import type { AdminEvent } from '../events/shared';
 import { displayName, GUEST_LIMITS, validateGuestInput, type AdminGuest, type GuestInput } from '../guests/shared';
 import { statusLabel } from '../rsvp/labels';
-import { formatPhone, rsvpStatus } from '../rsvp/shared';
+import { isMealId, type DinnerMenu, type MealId } from '../rsvp/menu';
+import { formatPhone, rsvpStatus, validateAdminRsvp, type AdminRsvpInput } from '../rsvp/shared';
 import { AdminDialog } from './AdminDialog';
 
 interface AdminGuestDialogProps {
@@ -14,7 +15,13 @@ interface AdminGuestDialogProps {
   guests: AdminGuest[];
   /** Every event in schedule order, for the invitations. */
   events: AdminEvent[];
+  /** For the name of the main they chose. */
+  menu: DinnerMenu;
   onSave: (input: GuestInput) => Promise<unknown>;
+  /** Changes the guest's RSVP (after any guest changes are saved). */
+  onSaveRsvp: (input: AdminRsvpInput) => Promise<unknown>;
+  /** Removes the guest's RSVP. */
+  onRemoveRsvp: () => Promise<unknown>;
   onDelete: () => Promise<void>;
   onClose: () => void;
 }
@@ -45,10 +52,44 @@ function initialInput(guest: AdminGuest | null, guests: AdminGuest[]): GuestInpu
   };
 }
 
-/** Add or edit a guest: name, party, invitations, and (read-only) their RSVP. */
-export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onClose }: AdminGuestDialogProps) {
+/** The RSVP part of the form: one answer for every invited event (all or nothing), phone, dinner. */
+interface RsvpDraft {
+  /** undefined: no answer yet (or an older reply that differs by event). */
+  attending: boolean | undefined;
+  phone: string;
+  meal: MealId | '';
+}
+
+function initialRsvp(guest: AdminGuest | null): RsvpDraft {
+  const rsvp = guest?.rsvp;
+  const answers = (guest?.events ?? []).map((slug) => rsvp?.responses[slug]);
+  const first = answers[0];
+  return {
+    attending: answers.length > 0 && answers.every((a) => a === first) ? first : undefined,
+    phone: rsvp?.phone ? formatPhone(rsvp.phone) : '',
+    meal: isMealId(rsvp?.meal) ? rsvp.meal : '',
+  };
+}
+
+const sameRsvp = (a: RsvpDraft, b: RsvpDraft) =>
+  a.attending === b.attending && a.phone.trim() === b.phone.trim() && a.meal === b.meal;
+
+/** Add or edit a guest: name, party, invitations, and their RSVP (changed or removed here too). */
+export function AdminGuestDialog({
+  guest,
+  guests,
+  events,
+  menu,
+  onSave,
+  onSaveRsvp,
+  onRemoveRsvp,
+  onDelete,
+  onClose,
+}: AdminGuestDialogProps) {
   const [input, setInput] = useState<GuestInput>(() => initialInput(guest, guests));
-  const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
+  const [rsvpStart, setRsvpStart] = useState<RsvpDraft>(() => initialRsvp(guest));
+  const [rsvpDraft, setRsvpDraft] = useState<RsvpDraft>(rsvpStart);
+  const [busy, setBusy] = useState<'save' | 'delete' | 'remove-rsvp' | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Everyone except this guest, by first name, for the party checklist.
   const candidates = useMemo(
@@ -65,6 +106,11 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
     setError(null);
   };
 
+  const setRsvp = (change: Partial<RsvpDraft>) => {
+    setRsvpDraft((current) => ({ ...current, ...change }));
+    setError(null);
+  };
+
   const fail = (caught: unknown) => {
     setError(caught instanceof ApiError ? caught.message : 'Something went wrong. Please try again.');
     setBusy(null);
@@ -77,9 +123,16 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
       setError(checked.error);
       return;
     }
+    const rsvpChanged = Boolean(guest) && !sameRsvp(rsvpDraft, rsvpStart);
+    const rsvpChecked = validateAdminRsvp({ ...rsvpDraft, attending: rsvpDraft.attending ?? null });
+    if (rsvpChanged && 'error' in rsvpChecked) {
+      setError(rsvpChecked.error);
+      return;
+    }
     setBusy('save');
     try {
       await onSave(checked.value);
+      if (rsvpChanged && 'value' in rsvpChecked) await onSaveRsvp(rsvpChecked.value);
       onClose();
     } catch (caught) {
       fail(caught);
@@ -98,8 +151,23 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
     }
   };
 
+  const handleRemoveRsvp = async () => {
+    if (!guest) return;
+    if (!window.confirm(`Remove ${displayName(guest)}’s RSVP? Their answer, mobile and dinner are cleared.`)) return;
+    setBusy('remove-rsvp');
+    try {
+      await onRemoveRsvp();
+      const cleared: RsvpDraft = { attending: undefined, phone: '', meal: '' };
+      setRsvpStart(cleared);
+      setRsvpDraft(cleared);
+      setBusy(null);
+    } catch (caught) {
+      fail(caught);
+    }
+  };
+
   const rsvp = guest?.rsvp;
-  const answered = rsvp && Object.keys(rsvp.responses).length > 0;
+  const hasRsvp = Boolean(rsvp && (Object.keys(rsvp.responses).length > 0 || rsvp.phone || rsvp.meal));
   const updater = rsvp?.updatedBy ? guests.find((g) => g.slug === rsvp.updatedBy) : undefined;
 
   return (
@@ -227,43 +295,77 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
                   {statusLabel({ events: guest.events, responses: rsvp.responses })}
                 </span>
               </h3>
-              {answered ? (
-                <>
-                  <ul className="admin-rsvp">
-                    {guest.events.map((slug) => (
-                      <li key={slug}>
-                        <span>{eventsBySlug.get(slug)?.name ?? slug}</span>
-                        <span className={`admin-rsvp__answer admin-rsvp__answer--${String(rsvp.responses[slug])}`}>
-                          {rsvp.responses[slug] === true
-                            ? 'Attending'
-                            : rsvp.responses[slug] === false
-                              ? 'Not attending'
-                              : 'No answer'}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <dl className="admin-rsvp__details">
-                    <dt>Mobile</dt>
-                    <dd>{rsvp.phone ? formatPhone(rsvp.phone) : '—'}</dd>
-                    <dt>Dietary</dt>
-                    <dd>{rsvp.dietary || '—'}</dd>
-                    {rsvp.updatedAt && (
-                      <>
-                        <dt>Updated</dt>
-                        <dd>
-                          {updatedFormatter.format(new Date(rsvp.updatedAt))}
-                          {rsvp.updatedBy && rsvp.updatedBy !== guest.slug
-                            ? ` by ${updater ? displayName(updater) : rsvp.updatedBy}`
-                            : ''}
-                        </dd>
-                      </>
-                    )}
-                  </dl>
-                </>
+              {guest.events.length === 0 ? (
+                <p className="admin-form__note">Not invited to any events yet.</p>
               ) : (
-                <p className="admin-form__note">No response yet.</p>
+                <>
+                  <fieldset className="admin-rsvp__answer">
+                    <legend className="sr-only">Answer for all {guest.events.length} invited events</legend>
+                    {(
+                      [
+                        [true, 'Accepts'],
+                        [false, 'Declines'],
+                      ] as const
+                    ).map(([value, label]) => (
+                      <label key={label} className="admin-check">
+                        <input
+                          type="radio"
+                          name="admin-rsvp-answer"
+                          checked={rsvpDraft.attending === value}
+                          onChange={() => setRsvp({ attending: value })}
+                        />
+                        <span>{label}</span>
+                      </label>
+                    ))}
+                    <span className="admin-form__note">
+                      {rsvpDraft.attending === undefined
+                        ? rsvp && Object.keys(rsvp.responses).length > 0
+                          ? 'Their older reply differs by event; choosing one replaces it.'
+                          : 'No response yet.'
+                        : `For all ${guest.events.length} invited events.`}
+                    </span>
+                  </fieldset>
+                  <div className="admin-form__row">
+                    <label className="admin-field">
+                      <span>Mobile</span>
+                      <input
+                        type="tel"
+                        value={rsvpDraft.phone}
+                        onChange={(e) => setRsvp({ phone: e.target.value })}
+                        autoComplete="off"
+                      />
+                    </label>
+                    <label className="admin-field">
+                      <span>Dinner</span>
+                      <select value={rsvpDraft.meal} onChange={(e) => setRsvp({ meal: e.target.value as MealId | '' })}>
+                        <option value="">Not chosen</option>
+                        {menu.dishes.map((dish) => (
+                          <option key={dish.id} value={dish.id}>
+                            {dish.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                </>
               )}
+              <div className="admin-rsvp__footer">
+                {rsvp.updatedAt && hasRsvp ? (
+                  <p className="admin-form__note">
+                    Updated {updatedFormatter.format(new Date(rsvp.updatedAt))}
+                    {rsvp.updatedBy && rsvp.updatedBy !== guest.slug
+                      ? ` by ${updater ? displayName(updater) : rsvp.updatedBy}`
+                      : ''}
+                  </p>
+                ) : (
+                  <span />
+                )}
+                {hasRsvp && (
+                  <button type="button" className="admin-link" onClick={handleRemoveRsvp} disabled={Boolean(busy)}>
+                    {busy === 'remove-rsvp' ? 'Removing…' : 'Remove RSVP'}
+                  </button>
+                )}
+              </div>
             </section>
           )}
 

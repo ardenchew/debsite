@@ -1,4 +1,5 @@
 import { validatePassword } from '../src/guests/shared';
+import { parseMenu, validateMenu, type DinnerMenu } from '../src/rsvp/menu';
 import { DEFAULT_GIFTS, validateGifts, type GiftsInfo } from '../src/gifts/shared';
 import { DEFAULT_WELCOME, validateWelcome, type WelcomeLetter } from '../src/welcome/shared';
 import { HttpError } from './http';
@@ -118,4 +119,20 @@ export async function setGifts(db: D1Database, input: unknown, by: string): Prom
     await putSetting(db, GIFTS_KEYS[field], gifts[field], by);
   }
   return gifts;
+}
+
+/** The dinner menu's settings key: JSON, see src/rsvp/menu.ts. */
+const MENU_KEY = 'dinner_menu';
+
+/** The dinner menu guests choose a main from (the default until an admin saves one). */
+export async function getMenu(db: D1Database): Promise<DinnerMenu> {
+  return parseMenu(await getSetting(db, MENU_KEY));
+}
+
+/** Saves the dinner menu. `eventSlugs` are the events that exist, one of which may be the dinner. */
+export async function setMenu(db: D1Database, input: unknown, eventSlugs: Set<string>, by: string): Promise<DinnerMenu> {
+  const result = validateMenu(input, eventSlugs);
+  if ('error' in result) throw new HttpError(400, result.error);
+  await putSetting(db, MENU_KEY, JSON.stringify(result.value), by);
+  return result.value;
 }

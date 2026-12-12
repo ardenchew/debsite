@@ -1,4 +1,5 @@
 import type { AdminGuest, GuestInput, GuestName, GuestProfile } from '../guests/shared';
+import type { AdminRsvpInput } from '../rsvp/shared';
 import { apiRequest, type Credentials } from './client';
 
 /** The guests a typed sign-in name could mean: none, one, or a few to choose from. */
@@ -18,3 +19,11 @@ export const updateGuest = (credentials: Credentials, slug: string, input: Guest
 
 export const deleteGuest = (credentials: Credentials, slug: string) =>
   apiRequest<{ deleted: string }>('DELETE', `/admin/guests/${encodeURIComponent(slug)}`, { credentials });
+
+/** Changes a guest's RSVP. Admins only. */
+export const updateGuestRsvp = (credentials: Credentials, slug: string, input: AdminRsvpInput) =>
+  apiRequest<AdminGuest>('PUT', `/admin/rsvps/${encodeURIComponent(slug)}`, { credentials, body: input });
+
+/** Removes a guest's RSVP. Admins only. */
+export const removeGuestRsvp = (credentials: Credentials, slug: string) =>
+  apiRequest<{ deleted: string }>('DELETE', `/admin/rsvps/${encodeURIComponent(slug)}`, { credentials });

@@ -6,13 +6,16 @@
  *   GET    /events              → details of the events the guest is invited to (no others)
  *   GET    /rsvp                → the guest's party, each member's invitations and answers, and
  *                                  the details of those events
- *   PUT    /rsvp                → save answers (plus phone and dietary restrictions) for that party
+ *   PUT    /rsvp                → save answers (plus phone and dinner choice) for that party
  *   GET    /welcome             → the welcome letter under the hero (the placeholder until saved)
  *   GET    /gifts               → the Gifts section's note and registry link (defaults until saved)
+ *   GET    /menu                → the dinner menu guests choose a main from (default until saved)
  *   GET    /admin/guests        → every guest, with party and RSVP              (admins only)
  *   POST   /admin/guests        → add a guest                                   (admins only)
  *   PUT    /admin/guests/:slug  → edit a guest                                  (admins only)
  *   DELETE /admin/guests/:slug  → remove a guest and their RSVP                 (admins only)
+ *   PUT    /admin/rsvps/:slug   → change a guest's RSVP (one answer for all events) (admins only)
+ *   DELETE /admin/rsvps/:slug   → remove a guest's RSVP                        (admins only)
  *   GET    /admin/events        → every event, with who's invited and their answers (admins only)
  *   POST   /admin/events        → add an event                                  (admins only)
  *   PUT    /admin/events/:slug  → edit an event and who's invited               (admins only)
@@ -24,6 +27,7 @@
  *                                  (admins only; it is never sent back)
  *   PUT    /admin/welcome       → save the welcome letter                      (admins only)
  *   PUT    /admin/gifts         → save the gifts note and registry link        (admins only)
+ *   PUT    /admin/menu          → save the dinner menu and which event it is   (admins only)
  *
  * Requests authenticate with HTTP Basic auth (`slug:password`): any guest with the shared guest
  * password, or a guest marked admin with the admin password. Both live in the `settings` table.
@@ -33,12 +37,22 @@
 import type { EventInput } from '../src/events/shared';
 import type { GuestInput } from '../src/guests/shared';
 import type { RsvpUpdateRequest } from '../src/rsvp/shared';
-import { createGuest, deleteGuest, listAdminGuests, requireAdmin, updateGuest } from './admin';
-import { createEvent, deleteEvent, listAdminEvents, loadEvents, updateEvent } from './events';
+import { createGuest, deleteGuest, listAdminGuests, removeRsvp, requireAdmin, updateGuest, updateRsvp } from './admin';
+import { createEvent, deleteEvent, eventSlugs, listAdminEvents, loadEvents, updateEvent } from './events';
 import { authenticate, lookupGuests, toProfile } from './guests';
 import { corsHeaders, errorResponse, HttpError, json, readJson, type Env } from './http';
 import { loadParty, saveParty } from './rsvp';
-import { getGifts, getGuestPassword, getWelcome, setAdminPassword, setGifts, setGuestPassword, setWelcome } from './settings';
+import {
+  getGifts,
+  getGuestPassword,
+  getMenu,
+  getWelcome,
+  setAdminPassword,
+  setGifts,
+  setGuestPassword,
+  setMenu,
+  setWelcome,
+} from './settings';
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -59,6 +73,7 @@ export default {
       if (pathname === '/events' && method === 'GET') return ok(await loadEvents(db, self.events));
       if (pathname === '/welcome' && method === 'GET') return ok(await getWelcome(db));
       if (pathname === '/gifts' && method === 'GET') return ok(await getGifts(db));
+      if (pathname === '/menu' && method === 'GET') return ok(await getMenu(db));
 
       if (pathname === '/rsvp') {
         if (method === 'GET') return ok(await loadParty(db, self));
@@ -82,6 +97,17 @@ export default {
         if (method === 'DELETE') {
           if (slug === self.row.slug) throw new HttpError(400, 'You can’t remove yourself.');
           await deleteGuest(db, slug);
+          return ok({ deleted: slug });
+        }
+      }
+
+      const adminRsvp = /^\/admin\/rsvps\/([a-z0-9_]+)$/.exec(pathname);
+      if (adminRsvp) {
+        requireAdmin(self);
+        const slug = adminRsvp[1];
+        if (method === 'PUT') return ok(await updateRsvp(db, slug, await readJson(request), self.row.slug));
+        if (method === 'DELETE') {
+          await removeRsvp(db, slug);
           return ok({ deleted: slug });
         }
       }
@@ -110,6 +136,11 @@ export default {
       if (pathname === '/admin/gifts' && method === 'PUT') {
         requireAdmin(self);
         return ok(await setGifts(db, await readJson(request), self.row.slug));
+      }
+
+      if (pathname === '/admin/menu' && method === 'PUT') {
+        requireAdmin(self);
+        return ok(await setMenu(db, await readJson(request), await eventSlugs(db), self.row.slug));
       }
 
       if (pathname === '/admin/events') {
