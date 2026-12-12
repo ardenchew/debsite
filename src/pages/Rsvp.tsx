@@ -91,7 +91,7 @@ function RingsOrnament() {
   );
 }
 
-/** The card's heading: a small-caps line over a script title, the reply-by date, and a fleuron. */
+/** The card's heading: an optional small-caps line, a script title, the reply-by date, a fleuron. */
 function ReplyHeader({
   titleRef,
   kicker,
@@ -100,19 +100,19 @@ function ReplyHeader({
   ornament = <FrameDivider className="reply-header__divider" />,
 }: {
   titleRef?: Ref<HTMLHeadingElement>;
-  kicker: string;
+  kicker?: string;
   title: string;
   showReplyBy: boolean;
   ornament?: ReactNode;
 }) {
   return (
     <header className="reply-header">
-      <p className="reply-header__kicker">{kicker}</p>
+      {kicker && <p className="reply-header__kicker">{kicker}</p>}
       <h2 id="rsvp-title" className="reply-header__title" ref={titleRef} tabIndex={-1}>
         {title}
       </h2>
       {showReplyBy && RSVP_REPLY_BY && (
-        <p className="reply-header__by">Kindly reply by {replyByFormat.format(RSVP_REPLY_BY)}</p>
+        <p className="reply-header__by">by {replyByFormat.format(RSVP_REPLY_BY)}</p>
       )}
       {ornament}
     </header>
@@ -386,7 +386,7 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
     const pending = party.filter((member) => !hasAnswered(member));
     return (
       <div className="reply-step" key="review">
-        <ReplyHeader titleRef={titleRef} kicker="Your reply is on file" title="Your Reply" showReplyBy={pending.length > 0} />
+        <ReplyHeader titleRef={titleRef} title="Your Reply" showReplyBy={pending.length > 0} />
         <p className="reply-lead">
           {pending.length === 0
             ? party.length === 1
@@ -441,7 +441,7 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
   if (step === 'who') {
     return (
       <div className="reply-step" key="who">
-        <ReplyHeader titleRef={titleRef} kicker="The favour of a reply is requested" title="Kindly Reply" showReplyBy />
+        <ReplyHeader titleRef={titleRef} title="Kindly Reply" showReplyBy />
         <fieldset className="reply-who">
           <legend className="reply-lead">For whom are you replying?</legend>
           <div className="reply-who__list">
@@ -489,7 +489,7 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
 
   return (
     <form className="reply-step" key="respond" onSubmit={submit} noValidate>
-      <ReplyHeader titleRef={titleRef} kicker="The favour of a reply is requested" title="Kindly Reply" showReplyBy />
+      <ReplyHeader titleRef={titleRef} title="Kindly Reply" showReplyBy />
 
       {selectedMembers.map((member) => {
         const draft = drafts[member.slug];
@@ -515,21 +515,13 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
             {member.events.length === 0 ? (
               <p className="reply-hint">{member.first} has no events to reply to yet.</p>
             ) : (
-              <>
-                <AcceptDecline
-                  name={`${id}-${member.slug}-reply`}
-                  legend={`${name}’s reply`}
-                  value={choice}
-                  onChange={(attending) => setAll(member, attending)}
-                  invalid={own?.field === 'answer'}
-                />
-                <p className="reply-hint">
-                  {member.events.length === 1
-                    ? `For the ${eventsBySlug.get(member.events[0])?.name ?? 'event'}.`
-                    : `For all ${member.events.length} events ${member.first} is invited to.`}
-                  {choice === undefined && hasAnswered(member) ? ' Their earlier reply differed by event.' : ''}
-                </p>
-              </>
+              <AcceptDecline
+                name={`${id}-${member.slug}-reply`}
+                legend={`${name}’s reply`}
+                value={choice}
+                onChange={(attending) => setAll(member, attending)}
+                invalid={own?.field === 'answer'}
+              />
             )}
             {own?.field === 'answer' && message}
 
@@ -619,7 +611,7 @@ export default function Rsvp({ onClose, onBusyChange }: { onClose: () => void; o
   if (data) return <ReplyFlow key={data.self} data={data} save={save} onClose={onClose} onBusyChange={onBusyChange} />;
   return (
     <div className="reply-step">
-      <ReplyHeader kicker="The favour of a reply is requested" title="Kindly Reply" showReplyBy />
+      <ReplyHeader title="Kindly Reply" showReplyBy />
       {loadError ? (
         <div className="reply-problem reply-problem--card" role="alert">
           <p>{loadError.message}</p>
