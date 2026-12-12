@@ -1,13 +1,19 @@
 # Theme directions
 
-Three candidate themes for the site, drawn up for the venue: the International Tennis Hall of
+Five candidate themes for the site, drawn up for the venue: the International Tennis Hall of
 Fame (the old Newport Casino) in Newport, Rhode Island, with a Wimbledon, late-summer-into-fall,
-Newport-coastal feel. The site currently uses **Harbor Regatta**.
+Newport-coastal feel. The site uses **Harbor Regatta**. Chambord (Debbie's brief) was the default
+briefly on 2026-12-12 before the user set Harbor Regatta back.
 
 To switch themes, change the `--color-*` and `--font-*` values at the top of
 `src/styles/index.css` and the Google Fonts `<link>` in `index.html`. Every pairing listed below
 was checked against WCAG AA (4.5:1 for normal text). While it exists, the `#/theme` page
-(`src/pages/ThemePreview.tsx`) shows all three side by side.
+(`src/pages/ThemePreview.tsx`) shows them side by side.
+
+To try a theme on the real site without changing it for anyone else, open the site with
+`?theme=<name>` (`chambord` or `matcha`): for example `/debsite/?theme=chambord#/home`. It sets
+`<html data-theme="chambord">`, whose token overrides live in `src/styles/index.css`, loads that
+theme's fonts, and remembers the choice in that browser (`src/theme.ts`). `?theme=default` goes back to the default.
 
 Token roles: `bg` is the page background, `surface` cards and inputs, `text` body copy, `muted`
 secondary text, `primary` headings, links and button fills, `secondary` hover and secondary
@@ -108,3 +114,120 @@ Fonts: **Fraunces** (display, 500/600, italic 500), **Crimson Pro** (body, 400/6
 ```
 https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Italianno&display=swap
 ```
+
+## Strawberry Matcha (preview: `?theme=matcha`)
+
+The pinks from the user's strawberry-matcha palette card (its Warm Fog now only as muted text on the
+dark band), with the forest green, grey sage and cream sampled from two reference wedding sites. Cream
+page, white cards. It is a palette preview only: it keeps
+Harbor Regatta's fonts. The welcome band under the hero is deep forest instead of navy (first kept
+blue to match the photo, then switched at the user's request to try it); the photo's foot fades
+into it, and its accent is berry pink.
+
+Source colors: Warm Fog `#DDD3C9`, Berry Good `#ECC4C3`, Usu Koubai Blossom `#B97D7B` (palette
+card); forest `#455441` (RSVP block, sampled; the cabana stripes `#43523F`), grey-sage panel
+`#606B57` (sampled through its translucency; lighter sage behind it `#969981`), cream `#FEF8EF`
+(sampled). The card's olives (Meadow Mauve `#928E5E`, Soldier Green `#575527`) are not used.
+
+| Token          | Hex       | From                                   | Contrast                                  |
+| -------------- | --------- | -------------------------------------- | ----------------------------------------- |
+| bg             | `#FEF8EF` | reference cream, exact                 |                                           |
+| surface        | `#FFFFFF` | white                                  |                                           |
+| text           | `#232C21` | forest, darkened                       | 13.68 bg, 14.45 surface, 10.61 stripe       |
+| muted          | `#464C3F` | sage, darkened                         | 8.41 bg, 8.88 surface, 6.52 stripe        |
+| primary        | `#3D4B3A` | forest `#455441`, deepened             | 8.78 bg, 9.27 surface, 6.81 stripe        |
+| secondary      | `#6B3937` | Blossom `#B97D7B`, deepened            | 8.78 bg, 9.27 surface, 6.81 stripe        |
+| accent         | `#6E3A3F` | Blossom, deepened, a touch cooler      | 8.50 bg, 8.97 surface, 6.59 stripe        |
+| border         | `#D3A19F` | between Berry Good and Blossom         | decorative                                |
+| on-primary     | `#FEF8EF` | cream                                  | 8.78 on primary, 8.78 on secondary        |
+| court          | `#1E3A30` | cool bottle green, at `--court-tint` 14% | stripe band `#DFDDD4`, tint only        |
+| ink            | `#1C2519` | deep forest                            | the welcome band                          |
+| ink-glow       | `#33402F` | lighter forest                         | the pool behind the collage               |
+| on-dark        | `#FEF8EF` | cream                                  | 14.98 on ink, 10.38 on ink-glow           |
+| on-dark-muted  | `#DDD3C9` | Warm Fog                               | 10.72 on ink, 7.43 on ink-glow            |
+| accent-on-dark | `#ECC4C3` | Berry Good, exact                      | 9.98 on ink, 6.92 on ink-glow             |
+| shadow         | `#060805` | near-black green                       | shadows on the band                       |
+| paper          | `#F8F1E7` | warm cream                             | collage stock (art); primary 8.26 on it   |
+| grass          | `#606B57` | grey-sage panel, exact                 | collage stripes (art)                     |
+| silver, painting-sky, painting-grass | | unchanged from Harbor Regatta | |
+
+Why the shades moved: Warm Fog was the page background at first, but as a mid-tone it laid a
+muted pink film over the whole site, so the page is now the references' cream with white cards,
+and Warm Fog stays as the dark band's muted text. The pinks come through the rose secondary and
+accent, the dusty-rose borders and the berry details on the dark band. Raw Blossom `#B97D7B` and
+raw sage `#606B57` are too light to carry text, so they are deepened for text roles. The Schedule's
+stripes are deeper than Harbor's (14% instead of 7%); a first try used 20% of a grass green
+(`#2E5A30`), which read yellow-olive, so they use a cool bottle green that stays grey-green.
+
+What clashes or needs a decision:
+
+- **Hero haze.** The page top is warm cream and the hero photo's sky is a cool grey-white; the shift
+  is slight now that the background is light.
+- **Sign-in.** The watercolor's sky is blue. The `painting-*` tokens are sampled from the painting,
+  so they stay unchanged; the card itself turns cream, rose and forest. It reads fine, but it is
+  the one blue-led view.
+- **Welcome band.** Now deep forest. The hero photo's dark navy clothing sits right above it, so
+  this is the pairing to judge; Harbor's navy band matched the photo more closely. Inside it, the
+  ticket and grass-court scrap pick up rose and sage.
+- **Fonts.** The references use a thin, high-contrast serif in caps for titles plus a flowing
+  script (for example Bodoni Moda or Italiana in caps with Pinyon Script). Not applied.
+
+## Chambord (preview: `?theme=chambord`)
+
+Debbie's brief: "hunter green and white stripes, chartreuse, chambord red and pink", and a slightly
+more girly vibe than Strawberry Matcha. At the user's request the page and cards now use Harbor
+Regatta's sailcloth `#F4F1EA` and white `#FFFFFF` (it started with a white page and blush cards); the pink lives in blush cards, pink borders and a raspberry accent; Chambord red is the
+secondary (headings' ampersand, outline buttons, event rules); chartreuse shows on the dark band (the
+sign-off) and the collage's grass-court scrap, never as text on a light ground (it fails there). It
+fonts load only while it's on (`THEME_FONTS` in `src/themes/fonts.ts`).
+
+| Role           | Hex       | Notes                                   | Contrast                                  |
+| -------------- | --------- | --------------------------------------- | ----------------------------------------- |
+| bg             | `#F4F1EA` | sailcloth, as Harbor Regatta            |                                           |
+| surface        | `#FFFFFF` | white cards, as Harbor Regatta          |                                           |
+| text           | `#1E3324` | deep hunter                             | 11.98 on bg, 13.51 on surface, 9.22 stripe |
+| muted          | `#4F5B53` | green-grey                              | 6.30 on bg, 4.85 on stripe                |
+| primary        | `#355E3B` | hunter green                            | 6.61 on bg; white on it 7.46              |
+| secondary      | `#7A1F3D` | Chambord red                            | 8.90 on bg, 6.85 on stripe                |
+| accent         | `#9E3560` | raspberry pink (small text, rules)      | 5.94 on bg, 4.57 on stripe                |
+| border         | `#F2BFCD` | pink, decorative only                   |                                           |
+| court / tint   | `#355E3B` at 18% | stripes `#D2D7CB` over sailcloth (22% failed accent: 4.29) |              |
+| ink / ink-glow | `#1F3B26` / `#355E3B` | the welcome band            |                                           |
+| on-dark        | `#FFFFFF` |                                         | 12.27 on ink, 7.46 on glow                |
+| on-dark-muted  | `#F4C2D0` | pink                                    | 7.87 on ink, 4.79 on glow                 |
+| accent-on-dark | `#C8D64F` | chartreuse                              | 7.70 on ink, 4.68 on glow                 |
+| grass (art)    | `#C8D64F` | chartreuse court scrap in the collage   |                                           |
+
+Fonts: **Bodoni Moda** (display: a high-contrast Didone, more fashion-invitation than Playfair),
+**Source Sans 3** (body, unchanged), **Italiana** (accent: airy thin capitals) and **Great Vibes**
+(script: rounder and looser than Pinyon Script).
+`https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Italiana&family=Great+Vibes&display=swap`
+
+Clashes to judge: the hunter band under the photo replaces navy (as in Matcha); hunter tints over a
+pink page turned grey in testing.
+
+## Comparing themes on the Admin page
+
+The Admin page has a **Themes** tab (`#/admin?tab=themes`) that draws Harbor Regatta (the site's
+theme), Chambord and a **Custom** palette side by side on desktop (stacked on phones), each as a small
+sample of the site (menu, hero, the dark band, the Schedule's stripes, buttons) in its own colors and
+fonts, with swatches, the font names and contrast checks. Nothing there changes the site for guests.
+
+- **Custom colors:** each color square is a color picker.
+- **Custom fonts:** a dropdown per role (headings, body, small capitals, script). Each option is drawn
+  in its own face with a sample line, and hovering or arrowing onto one shows it on the Custom sample
+  before it's picked. The offered fonts are `FONT_OPTIONS` in `src/themes/fonts.ts`; the Worker only
+  accepts those.
+- **Save selection** stores colors and fonts (`settings.theme_custom`, JSON) so every admin, Debbie
+  included, sees the same Custom card. It never applies it to the site. Palettes saved before fonts
+  existed keep Center Court's fonts.
+- **See it on the site** (Chambord and Custom) opens the whole site in that theme in a new tab,
+  only in that browser: `?theme=chambord`, or `?theme=custom&palette=…` with the current, even unsaved,
+  colors and fonts in the URL (`encodePalette`). Nothing is written to the database; the browser
+  remembers the preview until the banner's "Back to Harbor Regatta" link (`?theme=default`). Anyone with
+  such a link sees the same preview in their own browser only.
+
+Custom starts from **Center Court** (above, plus stripes `#3D6A40` at 5% and a deep green band
+`#12301F`; fonts Cormorant Garamond, Lato, Cormorant SC, Pinyon Script). Strawberry Matcha was
+dropped from the tab at the user's request; it is still previewable with `?theme=matcha`. The presets
+live in `src/themes/shared.ts`: keep them in step with the tokens in `src/styles/index.css`.

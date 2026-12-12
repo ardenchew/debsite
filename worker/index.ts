@@ -28,6 +28,8 @@
  *   PUT    /admin/welcome       → save the welcome letter                      (admins only)
  *   PUT    /admin/gifts         → save the gifts note and registry link        (admins only)
  *   PUT    /admin/menu          → save the dinner menu and which event it is   (admins only)
+ *   GET    /admin/theme-custom  → the Themes tab's custom palette              (admins only)
+ *   PUT    /admin/theme-custom  → save it (shown on the Admin page only)       (admins only)
  *
  * Requests authenticate with HTTP Basic auth (`slug:password`): any guest with the shared guest
  * password, or a guest marked admin with the admin password. Both live in the `settings` table.
@@ -43,11 +45,13 @@ import { authenticate, lookupGuests, toProfile } from './guests';
 import { corsHeaders, errorResponse, HttpError, json, readJson, type Env } from './http';
 import { loadParty, saveParty } from './rsvp';
 import {
+  getCustomPalette,
   getGifts,
   getGuestPassword,
   getMenu,
   getWelcome,
   setAdminPassword,
+  setCustomPalette,
   setGifts,
   setGuestPassword,
   setMenu,
@@ -136,6 +140,12 @@ export default {
       if (pathname === '/admin/gifts' && method === 'PUT') {
         requireAdmin(self);
         return ok(await setGifts(db, await readJson(request), self.row.slug));
+      }
+
+      if (pathname === '/admin/theme-custom') {
+        requireAdmin(self);
+        if (method === 'GET') return ok(await getCustomPalette(db));
+        if (method === 'PUT') return ok(await setCustomPalette(db, await readJson(request), self.row.slug));
       }
 
       if (pathname === '/admin/menu' && method === 'PUT') {

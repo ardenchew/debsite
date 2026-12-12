@@ -72,12 +72,21 @@ hard-code a color or font family elsewhere:
 Current theme, "Harbor Regatta" (a provisional pick; the user may switch): bg `#F4F1EA`, surface
 `#FFFFFF`, text `#15223B`, muted `#4E5A6E`, primary (harbor navy) `#1B2F4E`, secondary (hydrangea
 blue) `#46698E`, accent (brass) `#84622A`, border `#D6D0C2`; Playfair Display / Source Sans 3 /
-Cormorant SC. All three candidate themes, with hex values, fonts, Google Fonts URLs and contrast
-ratios, are kept in `docs/themes.md`: keep that file in step when the theme changes. The other
-two are "Center Court" (green, ivory, tennis purple, brass) and "Shingle & Rust" (green, rust,
-wheat). The temporary `#/theme` page (`src/pages/ThemePreview.tsx`, `.theme-*` styles, not in the
+Cormorant SC / Pinyon Script. The main alternative is "Chambord" (Debbie's brief: hunter green,
+Chambord red, pink, chartreuse on Harbor's sailcloth and white; Bodoni Moda / Italiana / Great
+Vibes). Every candidate theme, with hex values, fonts, Google Fonts URLs and contrast
+ratios, are kept in `docs/themes.md`: keep that file in step when the theme changes. The others
+are "Strawberry Matcha", "Center Court" (green, ivory, tennis purple, brass) and "Shingle & Rust"
+(green, rust, wheat). The temporary `#/theme` page (`src/pages/ThemePreview.tsx`, `.theme-*` styles, not in the
 menu) shows them side by side; once the theme is final, delete that page, its route and its
-styles, but keep `docs/themes.md`. Any new text and background pairing must pass WCAG AA (4.5:1,
+styles, but keep `docs/themes.md`. A candidate can be previewed on the real site without changing the
+default: `?theme=chambord` or `?theme=matcha` sets `<html data-theme="…">` (`src/theme.ts`, which
+also loads a preview theme's own fonts), whose overrides follow `:root` in `src/styles/index.css`.
+Style through the tokens and a preview theme works everywhere.
+The Admin page's Themes tab compares palettes and fonts for Debbie without applying them for guests
+(presets in `src/themes/shared.ts`, keep them in step with the CSS; an editable custom one, colors and
+fonts, in `settings`); its "See it on the site" links preview a theme, Custom included, in the
+admin's own browser only (`?theme=custom&palette=…`). Any new text and background pairing must pass WCAG AA (4.5:1,
 or 3:1 for large text).
 
 ## Hosting

@@ -1,7 +1,7 @@
 import { useEffect, type CSSProperties } from 'react';
 
 /**
- * Temporary page at #/theme: three candidate themes side by side, so the couple can pick one.
+ * Temporary page at #/theme: the candidate themes side by side, so the couple can pick one.
  * Not in the menu. Delete it (and its route and `.theme-*` styles) once a theme is chosen.
  */
 
@@ -64,8 +64,8 @@ const DIRECTIONS: Direction[] = [
     display: 'Playfair Display',
     body: 'Source Sans 3',
     script: 'Cormorant SC',
-    recommended: true,
     families: ['Playfair+Display:ital,wght@0,500;0,600;1,500', 'Source+Sans+3:ital,wght@0,400;0,600;1,400', 'Cormorant+SC:wght@500'],
+    recommended: true,
   },
   {
     name: 'Shingle & Rust',
@@ -84,6 +84,44 @@ const DIRECTIONS: Direction[] = [
     body: 'Crimson Pro',
     script: 'Italianno',
     families: ['Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500', 'Crimson+Pro:ital,wght@0,400;0,600;1,400', 'Italianno'],
+  },
+  {
+    name: 'Strawberry Matcha',
+    tagline:
+      'Cream with blossom pinks and forest green, and a forest band under the photo. Palette only: it keeps the current fonts. Try it on the real site with ?theme=matcha.',
+    palette: {
+      bg: '#FEF8EF',
+      surface: '#FFFFFF',
+      text: '#232C21',
+      muted: '#464C3F',
+      primary: '#3D4B3A',
+      secondary: '#6B3937',
+      accent: '#6E3A3F',
+      border: '#D3A19F',
+    },
+    display: 'Playfair Display',
+    body: 'Source Sans 3',
+    script: 'Pinyon Script',
+    families: ['Pinyon+Script'],
+  },
+  {
+    name: 'Chambord',
+    tagline:
+      'Debbie’s brief: hunter green and white stripes, chartreuse, Chambord red and pink, a little more girly, on Harbor’s sailcloth. Try it on the real site with ?theme=chambord.',
+    palette: {
+      bg: '#F4F1EA',
+      surface: '#FFFFFF',
+      text: '#1E3324',
+      muted: '#4F5B53',
+      primary: '#355E3B',
+      secondary: '#7A1F3D',
+      accent: '#9E3560',
+      border: '#F2BFCD',
+    },
+    display: 'Bodoni Moda',
+    body: 'Source Sans 3',
+    script: 'Great Vibes',
+    families: ['Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500', 'Italiana', 'Great+Vibes'],
   },
 ];
 
@@ -223,7 +261,7 @@ export default function ThemePreview() {
   return (
     <div className="theme-preview">
       <p className="theme-preview__intro">
-        Theme candidates for the wedding site. The site currently uses <strong>Harbor Regatta</strong>. All three are written up in docs/themes.md.
+        Theme candidates for the wedding site. The site currently uses <strong>Harbor Regatta</strong>. All of them are written up in docs/themes.md.
       </p>
       <div className="theme-grid">
         {DIRECTIONS.map((d) => (

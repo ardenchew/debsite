@@ -1,9 +1,9 @@
 /*
  * Theme: "Harbor Regatta". Harbor navy on sailcloth, hydrangea blue, a brass cleat. The other
- * candidate themes are in docs/themes.md. Build on these tokens rather than hard-coding colors or
- * fonts. The fonts are loaded in index.html. Every text color passes WCAG AA (4.5:1) on
- * --color-bg and --color-surface, and --color-on-primary passes on --color-primary and
- * --color-secondary.
+ * candidate themes are in docs/themes.md; Chambord and Strawberry Matcha can be previewed with
+ * ?theme=chambord / ?theme=matcha. Build on these tokens rather than hard-coding colors or fonts.
+ * The fonts are loaded in index.html. Every text color passes WCAG AA (4.5:1) on --color-bg and
+ * --color-surface, and --color-on-primary passes on --color-primary and --color-secondary.
  */
 :root {
   --color-bg: #f4f1ea; /* sailcloth */
@@ -27,6 +27,9 @@
   --color-on-dark-muted: #c3cad6; /* 10.6:1 on ink */
   --color-accent-on-dark: #c9a45c; /* polished brass, 7.4:1 on ink: small text, rules */
   --color-shadow: #04080f; /* shadows cast on the dark band */
+  /* The lighter pool behind the collage. Its own token (not --color-primary), so a theme can
+     recolor the band independently of primary. */
+  --color-ink-glow: #1b2f4e;
 
   /* Materials for the welcome collage's objects (art only, never text or page backgrounds). */
   --color-paper: #f2ece0; /* off-white letterpress stock */
@@ -41,6 +44,7 @@
   /* Grass-court green, only as a faint tint (the Schedule's mown stripes), never for text. At 7%
      over --color-bg every text color above still passes AA. */
   --color-court: #3d6a40;
+  --court-tint: 7%; /* how strongly the court shows in the Schedule's stripes */
 
   --nav-h: 3.5rem; /* the room the signed-in menu holds at the top of the page */
   --nav-float-h: 6rem; /* the floating menu card, script name and tabs */
@@ -51,6 +55,82 @@
   color: var(--color-text);
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Theme preview: "Chambord", Debbie's brief: hunter green stripes, chartreuse, Chambord red and pink,
+ * a little more girly. Applied only with ?theme=chambord (src/theme.ts, which also loads its fonts).
+ * Background and cards are Harbor Regatta's sailcloth and white (the user's call); pink borders and
+ * a raspberry accent; chartreuse on the dark band and the collage's court scrap. The stripes are
+ * hunter green at 18% (band #d2d7cb: muted 4.85, accent 4.57 on it). Every text color passes AA.
+ */
+html[data-theme='chambord'] {
+  --color-bg: #f4f1ea; /* sailcloth, as Harbor Regatta */
+  --color-surface: #ffffff; /* cards, inputs, as Harbor Regatta */
+  --color-text: #1e3324; /* 12.0:1 on bg */
+  --color-muted: #4f5b53; /* 6.3:1 on bg */
+  --color-primary: #355e3b; /* hunter green, 6.6:1 on bg */
+  --color-secondary: #7a1f3d; /* Chambord red, 8.9:1 on bg */
+  --color-accent: #9e3560; /* raspberry pink, 5.9:1 on bg: small text, rules, ornaments */
+  --color-border: #f2bfcd; /* pink; decorative only */
+  --color-on-primary: #ffffff;
+  --color-ink: #1f3b26;
+  --color-on-dark: #ffffff; /* 12.3:1 on ink, 7.5:1 on glow */
+  --color-on-dark-muted: #f4c2d0; /* pink, 7.9:1 on ink, 4.8:1 on glow */
+  --color-accent-on-dark: #c8d64f; /* chartreuse, 7.7:1 on ink, 4.7:1 on glow */
+  --color-shadow: #08120b;
+  --color-ink-glow: #355e3b;
+  --color-paper: #fff9f8;
+  --color-grass: #c8d64f; /* chartreuse court scrap in the collage (art only) */
+  --font-display: 'Bodoni Moda', 'Didot', Georgia, serif;
+  --font-accent: 'Italiana', 'Cormorant Garamond', Georgia, serif;
+  --font-script: 'Great Vibes', 'Pinyon Script', cursive;
+  --color-court: #355e3b;
+  --court-tint: 18%;
+}
+
+/*
+ * Theme preview: "Strawberry Matcha", applied only when <html data-theme="matcha"> (see
+ * src/theme.ts: open the site with ?theme=matcha). Harbor Regatta, above, is the default.
+ * Blossom pinks and Warm Fog from the user's palette card, forest green and cream sampled from the
+ * reference wedding sites. The page is the references' cream: Warm Fog as the page background
+ * washed everything out, so the pink now comes through the rose accents, borders and berry details.
+ * Every text color passes AA (6.5:1 or more) on bg, surface and the Schedule's stripes.
+ * The welcome band under the hero is deep forest instead of harbor navy (the user's call, to try
+ * it; the hero photo's foot fades into it too). docs/themes.md has the full table and ratios.
+ */
+html[data-theme='matcha'] {
+  --color-bg: #fef8ef; /* cream, sampled from the references */
+  --color-surface: #ffffff; /* cards, inputs */
+  --color-text: #232c21; /* 13.7:1 on bg */
+  --color-muted: #464c3f; /* 8.4:1 on bg */
+  --color-primary: #3d4b3a; /* forest: sampled #455441, a shade deeper; 8.8:1 on bg */
+  --color-secondary: #6b3937; /* Usu Koubai Blossom #b97d7b deepened for text; 8.8:1 */
+  --color-accent: #6e3a3f; /* rose-brown, 8.5:1 on bg: small text, rules, ornaments */
+  --color-border: #d3a19f; /* dusty rose between Berry Good and Blossom; decorative only */
+  --color-on-primary: #fef8ef;
+
+  /* The welcome band: deep forest. Text checked on ink and on the lighter ink-glow. */
+  --color-ink: #1c2519;
+  --color-ink-glow: #33402f;
+  --color-on-dark: #fef8ef; /* cream, 15.0:1 on ink, 10.4:1 on glow */
+  --color-on-dark-muted: #ddd3c9; /* Warm Fog, 10.7:1 on ink, 7.4:1 on glow */
+  --color-accent-on-dark: #ecc4c3; /* Berry Good, 10.0:1 on ink, 6.9:1 on glow */
+  --color-shadow: #060805;
+  --color-paper: #f8f1e7;
+  --color-grass: #606b57; /* grey-sage, sampled; collage art only */
+
+  /* Deeper mown stripes than Harbor's 7%, in a cool bottle green so they read grey-green, not olive
+     (20% of a grass green read yellow): band #dfddd4. Text on it: muted 6.52, accent 6.59. */
+  --color-court: #1e3a30;
+  --court-tint: 14%;
+}
+
+/* In the preview themes, the welcome letter's sign-off picks up the band accent (chartreuse in
+   Chambord, berry in Matcha). Harbor Regatta leaves it in --color-on-dark. */
+html[data-theme] .welcome__letter .welcome__closing,
+html[data-theme] .welcome__letter .welcome__signature {
+  color: var(--color-accent-on-dark);
 }
 
 body {
@@ -1000,7 +1080,7 @@ fieldset {
   padding: clamp(4rem, 11vh, 7.5rem) 1.25rem;
   color: var(--color-on-dark);
   background:
-    radial-gradient(ellipse 60% 70% at 30% 50%, var(--color-primary), transparent 75%),
+    radial-gradient(ellipse 60% 70% at 30% 50%, var(--color-ink-glow), transparent 75%),
     var(--color-ink);
 }
 
@@ -3121,7 +3201,7 @@ html.signin-page body {
 .schedule {
   --stripe: 6rem;
   --stripe-soft: 2px;
-  --stripe-tint: color-mix(in srgb, var(--color-court) 7%, var(--color-bg));
+  --stripe-tint: color-mix(in srgb, var(--color-court) var(--court-tint), var(--color-bg));
   background-color: var(--color-bg);
   /* One light band and one green band, tiled down the section. Tiling (rather than a repeating
      gradient across the whole box) keeps the bands seamless when the parallax shifts them. */
@@ -4167,4 +4247,607 @@ button.admin-button--danger:hover:not(:disabled) {
     flex-basis: 100%;
     order: 1;
   }
+}
+
+/* Admin tabs: "Guests & site" and "Themes". */
+.admin-tabs {
+  display: flex;
+  gap: 1.75rem;
+  margin: 0 0 2rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.admin-tabs .admin-tabs__tab {
+  margin: 0 0 -1px;
+  padding: 0.6rem 0.1rem;
+  font-family: var(--font-accent);
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  color: var(--color-muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+
+.admin-tabs .admin-tabs__tab:hover {
+  color: var(--color-primary);
+  background: none;
+}
+
+.admin-tabs .admin-tabs__tab--active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-accent);
+}
+
+/*
+ * Themes tab: one card per palette. Each card's sample sets the site's own --color-* tokens from
+ * its palette (inline), so the headings, links and buttons inside it are drawn in those colors.
+ */
+.admin-themes__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  margin-top: 1.25rem;
+}
+
+/* Desktop: all three themes side by side. */
+@media (min-width: 60rem) {
+  .admin-themes__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  /* A true side by side: every card shares the grid's rows (title area, sample, details), so the
+     samples and their swatches start at the same height in each column. */
+  .admin-themes__grid .theme-card-admin {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    align-self: stretch;
+    padding: 1rem;
+  }
+
+  .admin-themes__grid .theme-card-admin__head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* The link sits at the foot of the title area, level across the cards. */
+  .admin-themes__grid .theme-card-admin__preview {
+    margin-top: auto;
+  }
+}
+
+.theme-card-admin {
+  padding: 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.theme-card-admin__head h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.theme-card-admin__head p {
+  margin: 0.25rem 0 1rem;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.theme-card-admin__preview {
+  display: inline-block;
+  margin: -0.5rem 0 1rem;
+  line-height: 1.3;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.theme-card-admin__badge {
+  padding: 0.1rem 0.55rem;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-radius: 1rem;
+}
+
+.theme-sample {
+  overflow: hidden;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.theme-sample__nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  margin: 0.6rem 1rem 0;
+  padding: 0.35rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+}
+
+.theme-sample__brand {
+  font-family: var(--font-script);
+  font-size: 1.1rem;
+  line-height: 1.2;
+  color: var(--color-primary);
+}
+
+.theme-sample__links {
+  font-family: var(--font-accent);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+}
+
+.theme-sample__active {
+  color: var(--color-primary);
+  border-bottom: 1px solid var(--color-accent);
+}
+
+.theme-sample__hero {
+  padding: 1rem 1rem 1.1rem;
+  text-align: center;
+}
+
+.theme-sample__names {
+  font-family: var(--font-script);
+  font-size: 1.9rem;
+  line-height: 1.2;
+  color: var(--color-primary);
+}
+
+.theme-sample__eyebrow {
+  font-family: var(--font-accent);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  color: var(--color-text);
+}
+
+.theme-sample__eyebrow::after {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  margin: 0.35rem auto 0;
+  border-top: 1px solid var(--color-accent);
+}
+
+.theme-sample__count {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--color-primary);
+}
+
+.theme-sample__band {
+  padding: 0.9rem 1rem;
+  text-align: right;
+  color: var(--color-surface);
+  background: var(--color-ink);
+}
+
+.theme-sample__band p {
+  margin: 0 0 0.3rem;
+  opacity: 0.85;
+}
+
+.theme-sample__sign {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--color-accent-on-dark);
+}
+
+.theme-sample__schedule {
+  padding: 0.9rem 1rem;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--color-bg) 0 1.6rem,
+    var(--sample-stripe) 1.6rem 3.2rem
+  );
+}
+
+.theme-sample__heading {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-primary);
+}
+
+.theme-sample__event {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0.7rem;
+  background: var(--color-surface);
+  border-left: 3px solid var(--color-secondary);
+  box-shadow: 0 0.3rem 0.8rem color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
+.theme-sample__time {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--color-secondary);
+}
+
+.theme-sample__event-name {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--color-primary);
+}
+
+.theme-sample__meta {
+  font-family: var(--font-accent);
+  color: var(--color-accent);
+}
+
+.theme-sample__meta a {
+  margin-left: 0.35rem;
+  font-family: var(--font-body);
+}
+
+.theme-sample__buttons {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.2rem 1rem 1rem;
+}
+
+.theme-sample__buttons button {
+  margin: 0;
+  padding: 0.4rem 1rem;
+  font-size: 0.7rem;
+  pointer-events: none;
+}
+
+.theme-sample__buttons button.theme-sample__secondary {
+  color: var(--color-secondary);
+  background: transparent;
+  border-color: var(--color-secondary);
+}
+
+.theme-card-admin__swatches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem 0.75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+}
+
+.theme-card-admin__swatches li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.theme-card-admin__swatches li > span:not(.theme-card-admin__chip) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.theme-card-admin__swatches code {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.theme-card-admin__chip {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid rgb(0 0 0 / 0.15);
+  border-radius: 2px;
+}
+
+/* In the custom card the squares are color inputs: clicking one opens the color picker. */
+.theme-card-admin__chip--pick {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 1px solid rgb(0 0 0 / 0.25);
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3px var(--color-border);
+}
+
+.theme-card-admin__chip--pick::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.theme-card-admin__chip--pick::-webkit-color-swatch {
+  border: 0;
+  border-radius: 2px;
+}
+
+.theme-card-admin__chip--pick::-moz-color-swatch {
+  border: 0;
+  border-radius: 2px;
+}
+
+.theme-card-admin__chip--pick:hover {
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3px var(--color-primary);
+}
+
+.theme-card-admin__fonts {
+  display: grid;
+  gap: 0.2rem;
+  margin: 1rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.8rem;
+}
+
+.theme-card-admin__fonts div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.theme-card-admin__fonts dt {
+  color: var(--color-muted);
+}
+
+.theme-card-admin__fonts dd {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--color-text);
+}
+
+.theme-card-admin__fonts .theme-card-admin__script {
+  font-size: 1.4rem;
+  line-height: 1.1;
+}
+
+.admin-themes__actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.admin-themes__actions button {
+  margin: 0;
+}
+
+.theme-card-admin__checks {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+}
+
+.theme-card-admin__checks summary {
+  cursor: pointer;
+  color: var(--color-primary);
+}
+
+.theme-card-admin__checks ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1rem;
+}
+
+.theme-card-admin__fail {
+  font-weight: 600;
+  color: #9b1c1c; /* an error red, deliberately outside the theme so a failure always stands out */
+}
+
+.admin-themes__editor {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.admin-themes__starts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.9rem;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.admin-themes__field {
+  display: grid;
+  grid-template-columns: 1fr 2.4rem 5.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.admin-themes__field input[type='color'] {
+  width: 2.4rem;
+  height: 1.8rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  background: none;
+  cursor: pointer;
+}
+
+.admin-themes__field--range {
+  grid-template-columns: 1fr 5.4rem 2.5rem;
+}
+
+.admin-themes__field input[type='range'] {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--color-primary);
+}
+
+.admin-themes__field .admin-themes__hex {
+  margin: 0;
+  padding: 0.2rem 0.4rem;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.8rem;
+}
+
+
+/* While a theme preview is on (src/theme.ts): a small fixed note with the way back. */
+.theme-preview-banner {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  z-index: 1000;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.9rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.55rem 1.1rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--color-on-dark);
+  background: var(--color-ink);
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+  transform: translateX(-50%);
+}
+
+.theme-preview-banner a {
+  font-weight: 600;
+  color: var(--color-on-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The custom palette's font dropdowns: every option is drawn in its own face (FontPicker). */
+.admin-themes__fonts {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.font-picker {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.font-picker__label {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.font-picker__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--color-text);
+  text-align: left;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+
+.font-picker__button:hover,
+.font-picker__button[aria-expanded='true'] {
+  color: var(--color-text);
+  background: var(--color-bg);
+  border-color: var(--color-primary);
+}
+
+.font-picker__caret {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.font-picker__list {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  max-height: 20rem;
+  margin-top: 0.25rem;
+  padding: 0.25rem;
+  overflow-y: auto;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.18);
+}
+
+.font-picker__option {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  font-family: var(--font-body);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--color-text);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 3px;
+}
+
+.font-picker__option:hover,
+.font-picker__option:focus-visible {
+  color: var(--color-text);
+  background: var(--color-surface);
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+.font-picker__option[aria-selected='true'] {
+  background: var(--color-surface);
+}
+
+.font-picker__sample {
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.font-picker__name {
+  font-size: 0.75rem;
+  color: var(--color-muted);
 }
