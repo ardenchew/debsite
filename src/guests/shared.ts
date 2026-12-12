@@ -26,7 +26,7 @@ export interface GuestName {
 export interface AdminGuest extends GuestProfile {
   /** Guests sharing a party id can RSVP for each other; null = on their own. */
   partyId: string | null;
-  rsvp: Pick<PartyMemberRsvp, 'phone' | 'dietary' | 'responses' | 'updatedAt' | 'updatedBy'>;
+  rsvp: Pick<PartyMemberRsvp, 'phone' | 'meal' | 'responses' | 'updatedAt' | 'updatedBy'>;
   createdAt: string;
   updatedAt: string;
 }

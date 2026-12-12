@@ -25,7 +25,11 @@ admin passwords must never be written into any tracked file (code, migrations, s
 ## API and database
 
 The API is a Cloudflare Worker (`worker/`, config in `wrangler.jsonc`) using the `debsite` D1
-database: guests, events, invitations (`guest_events`), RSVPs and `settings`.
+database: guests, events, invitations (`guest_events`), RSVPs and `settings`. RSVPs are all-or-nothing
+per guest (one answer covers every event they're invited to), with a mobile number and, for guests
+coming to the dinner, a main course (`steak`, `salmon` or `veggie`). The dinner menu (each main's name
+and description, and which event is the dinner) is the `dinner_menu` setting, edited on the Admin
+page (`src/rsvp/menu.ts`).
 
 Sign-in: every guest uses one shared guest password (`settings.guest_password`, set on the Admin
 page). Guests with `is_admin = 1` who sign in with the admin password (`settings.admin_password`, also

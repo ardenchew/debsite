@@ -3,6 +3,7 @@
  * Keep this file free of browser- and Worker-only APIs: both bundles import it.
  */
 import type { ApiEvent } from '../events/shared';
+import { MEAL_IDS, type DinnerMenu, type MealId } from './menu';
 
 /** One party member as the API returns them: who they are, what they're invited to, what they said. */
 export interface PartyMemberRsvp {
@@ -13,8 +14,8 @@ export interface PartyMemberRsvp {
   events: string[];
   /** Stored phone number (E.164-ish, e.g. `+14155550123`), or null if never given. */
   phone: string | null;
-  /** Free-text dietary restrictions, or null if none given. */
-  dietary: string | null;
+  /** The main course they chose for dinner (see `./menu`), or null if not chosen. */
+  meal: MealId | null;
   /** Event slug → attending. An event missing here has not been answered yet. */
   responses: Record<string, boolean>;
   updatedAt: string | null;
@@ -29,14 +30,19 @@ export interface PartyRsvpResponse {
   party: PartyMemberRsvp[];
   /** Every event anyone in the party is invited to, in schedule order. */
   events: ApiEvent[];
+  /** The dinner's mains and which event it is, so the form can ask for a choice. */
+  menu: DinnerMenu;
 }
 
 export interface GuestRsvpUpdate {
   slug: string;
   /** Required (here or already stored) whenever any response is `true`. */
   phone?: string;
-  /** Replaces the stored value when present; an empty string clears it. Omit to leave it as is. */
-  dietary?: string;
+  /**
+   * Their main course. Required (here or already stored) whenever they are attending the dinner
+   * (see `attendsDinner`). An empty string clears it; omit to leave it as is.
+   */
+  meal?: MealId | '';
   /** Only the events listed are changed; others keep their stored answer. */
   responses: Record<string, boolean>;
 }
@@ -75,11 +81,33 @@ export function normalizePhone(input: string): string | null {
   return null;
 }
 
-/** Longest dietary-restrictions answer the API accepts (the modal's input enforces it too). */
-export const DIETARY_MAX_LENGTH = 200;
-
 /** `+14155550123` → `(415) 555-0123`; other countries are shown as stored. */
 export function formatPhone(phone: string): string {
   const match = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(phone);
   return match ? `(${match[1]}) ${match[2]}-${match[3]}` : phone;
+}
+
+/**
+ * Body of `PUT /admin/rsvps/:slug`: an admin changing a guest's RSVP. Admins may leave out a
+ * phone number or dinner choice that guests would have to give.
+ */
+export interface AdminRsvpInput {
+  /** One answer for every event the guest is invited to; null leaves their answers as they are. */
+  attending: boolean | null;
+  /** Empty clears it. */
+  phone: string;
+  /** Empty clears it. */
+  meal: MealId | '';
+}
+
+/** Checks an admin's RSVP edit; returns it tidied (phone normalised), or an error message. */
+export function validateAdminRsvp(input: unknown): { value: AdminRsvpInput } | { error: string } {
+  const raw = (input ?? {}) as Partial<Record<keyof AdminRsvpInput, unknown>>;
+  const attending = raw.attending === true || raw.attending === false ? raw.attending : null;
+  const phoneText = typeof raw.phone === 'string' ? raw.phone.trim() : '';
+  const phone = phoneText ? normalizePhone(phoneText) : '';
+  if (phone === null) return { error: 'That mobile number doesn’t look right.' };
+  const meal = raw.meal === undefined || raw.meal === '' ? '' : raw.meal;
+  if (meal !== '' && !(MEAL_IDS as readonly unknown[]).includes(meal)) return { error: 'Choose one of the dinner options.' };
+  return { value: { attending, phone, meal: meal as MealId | '' } };
 }
