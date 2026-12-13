@@ -41,12 +41,13 @@ const updatedFormatter = new Intl.DateTimeFormat('en-US', {
   minute: '2-digit',
 });
 
-function initialInput(guest: AdminGuest | null, guests: AdminGuest[]): GuestInput {
+/** The form's starting values. A new guest starts invited to every event; untick any they skip. */
+function initialInput(guest: AdminGuest | null, guests: AdminGuest[], events: AdminEvent[]): GuestInput {
   return {
     first: guest?.first ?? '',
     last: guest?.last ?? '',
     nickname: guest?.nickname ?? '',
-    events: guest?.events ?? [],
+    events: guest ? guest.events : events.map((event) => event.slug),
     partyMembers: guest?.partyId
       ? guests.filter((other) => other.partyId === guest.partyId && other.slug !== guest.slug).map((o) => o.slug)
       : [],
@@ -87,7 +88,7 @@ export function AdminGuestDialog({
   onDelete,
   onClose,
 }: AdminGuestDialogProps) {
-  const [input, setInput] = useState<GuestInput>(() => initialInput(guest, guests));
+  const [input, setInput] = useState<GuestInput>(() => initialInput(guest, guests, events));
   const [rsvpStart, setRsvpStart] = useState<RsvpDraft>(() => initialRsvp(guest));
   const [rsvpDraft, setRsvpDraft] = useState<RsvpDraft>(rsvpStart);
   const [busy, setBusy] = useState<'save' | 'delete' | 'remove-rsvp' | null>(null);
