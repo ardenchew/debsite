@@ -2165,6 +2165,11 @@ html:has(.rsvp-dialog[open]) {
   animation: reply-dietary-in 0.45s ease-out;
 }
 
+/* A quieter prompt than the mobile number's brass example, so the note doesn't invite filling in. */
+.rsvp-dialog .reply-field__input--text::placeholder {
+  color: var(--color-muted);
+}
+
 @keyframes reply-dietary-in {
   from {
     opacity: 0;

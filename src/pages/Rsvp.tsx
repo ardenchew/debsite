@@ -685,6 +685,7 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
                     className="reply-field__input reply-field__input--text"
                     rows={2}
                     maxLength={DIETARY_MAX_LENGTH}
+                    placeholder="Let us know here"
                     aria-label={`${member.first}’s dietary restrictions or allergies`}
                     value={draft.dietary}
                     aria-invalid={own?.field === 'dietary' || undefined}
