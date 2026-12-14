@@ -682,8 +682,8 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
                 {draft.hasDietary && (
                   <textarea
                     id={`${id}-${member.slug}-dietary`}
-                    className="reply-dietary__note"
-                    rows={3}
+                    className="reply-field__input reply-field__input--text"
+                    rows={2}
                     maxLength={DIETARY_MAX_LENGTH}
                     aria-label={`${member.first}’s dietary restrictions or allergies`}
                     value={draft.dietary}
