@@ -8,6 +8,7 @@ import { eventSlugs } from './events';
 import { loadGuest, loadGuests, toProfile, type Session } from './guests';
 import { HttpError, placeholders } from './http';
 import { loadRsvps } from './rsvp';
+import { getMenu } from './settings';
 import { validateAdminRsvp } from '../src/rsvp/shared';
 
 /** Only a session signed in with the admin password passes; being marked admin isn't enough. */
@@ -17,13 +18,13 @@ export function requireAdmin(session: Session): void {
 
 export async function listAdminGuests(db: D1Database, slugs?: string[]): Promise<AdminGuest[]> {
   const guests = await loadGuests(db, slugs);
-  const rsvps = await loadRsvps(db, guests);
+  const rsvps = await loadRsvps(db, guests, await getMenu(db));
   return guests.map((guest, i) => {
-    const { phone, meal, responses, updatedAt, updatedBy } = rsvps[i];
+    const { phone, meal, dietary, responses, updatedAt, updatedBy } = rsvps[i];
     return {
       ...toProfile(guest),
       partyId: guest.row.party_id,
-      rsvp: { phone, meal, responses, updatedAt, updatedBy },
+      rsvp: { phone, meal, dietary, responses, updatedAt, updatedBy },
       createdAt: guest.row.created_at,
       updatedAt: guest.row.updated_at,
     };
@@ -192,25 +193,25 @@ export async function deleteGuest(db: D1Database, slug: string): Promise<void> {
 
 /**
  * An admin sets a guest's RSVP: one answer for all their invitations (or leaves the answers), and
- * their phone and dinner choice. Unlike a guest's own reply, nothing is required.
+ * their phone, dinner choice and dietary note. Unlike a guest's own reply, nothing is required.
  */
 export async function updateRsvp(db: D1Database, slug: string, body: unknown, by: string): Promise<AdminGuest> {
   const guest = await loadGuest(db, slug);
   if (!guest) throw new HttpError(404, 'That guest no longer exists.');
-  const result = validateAdminRsvp(body);
+  const result = validateAdminRsvp(body, await getMenu(db));
   if ('error' in result) throw new HttpError(400, result.error);
-  const { attending, phone, meal } = result.value;
+  const { attending, phone, meal, dietary } = result.value;
   const now = new Date().toISOString();
   const statements: D1PreparedStatement[] = [
     db
       .prepare(
-        `INSERT INTO guest_rsvps (guest_slug, phone, meal, updated_at, updated_by)
-         VALUES (?, ?, ?, ?, ?)
+        `INSERT INTO guest_rsvps (guest_slug, phone, meal, dietary, updated_at, updated_by)
+         VALUES (?, ?, ?, ?, ?, ?)
          ON CONFLICT (guest_slug) DO UPDATE SET
-           phone = excluded.phone, meal = excluded.meal,
+           phone = excluded.phone, meal = excluded.meal, dietary = excluded.dietary,
            updated_at = excluded.updated_at, updated_by = excluded.updated_by`,
       )
-      .bind(slug, phone || null, meal || null, now, by),
+      .bind(slug, phone || null, meal || null, dietary || null, now, by),
   ];
   if (attending !== null) {
     // Answers are all or nothing: replace any per-event answers with one for every invitation.
@@ -231,7 +232,7 @@ export async function updateRsvp(db: D1Database, slug: string, body: unknown, by
   return updated;
 }
 
-/** An admin removes a guest's RSVP entirely: their answers, phone and dinner choice. */
+/** An admin removes a guest's RSVP entirely: their answers, phone, dinner choice and dietary note. */
 export async function removeRsvp(db: D1Database, slug: string): Promise<void> {
   const guest = await loadGuest(db, slug);
   if (!guest) throw new HttpError(404, 'That guest no longer exists.');

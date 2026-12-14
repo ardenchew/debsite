@@ -1,6 +1,7 @@
 import { displayName } from '../src/guests/shared';
 import { attendsDinner, isMealId, type DinnerMenu } from '../src/rsvp/menu';
 import {
+  cleanDietary,
   normalizePhone,
   type PartyMemberRsvp,
   type PartyRsvpResponse,
@@ -15,6 +16,7 @@ interface GuestRsvpRow {
   guest_slug: string;
   phone: string | null;
   meal: string | null;
+  dietary: string | null;
   updated_at: string;
   updated_by: string;
 }
@@ -25,8 +27,11 @@ interface EventRsvpRow {
   attending: number;
 }
 
-/** Each guest's RSVP, combined with what they're invited to (answers for other events are ignored). */
-export async function loadRsvps(db: D1Database, guests: GuestRecord[]): Promise<PartyMemberRsvp[]> {
+/**
+ * Each guest's RSVP, combined with what they're invited to (answers for other events are ignored).
+ * A meal that isn't on `menu` reads as not chosen.
+ */
+export async function loadRsvps(db: D1Database, guests: GuestRecord[], menu: DinnerMenu): Promise<PartyMemberRsvp[]> {
   if (guests.length === 0) return [];
   const slugs = guests.map((guest) => guest.row.slug);
   const [guestRows, eventRows] = await db.batch<GuestRsvpRow | EventRsvpRow>([
@@ -55,7 +60,8 @@ export async function loadRsvps(db: D1Database, guests: GuestRecord[]): Promise<
       last: row.last,
       events,
       phone: rsvp?.phone ?? null,
-      meal: isMealId(meal) ? meal : null,
+      meal: isMealId(menu, meal) ? meal : null,
+      dietary: rsvp?.dietary ?? '',
       responses,
       updatedAt: rsvp?.updated_at ?? null,
       updatedBy: rsvp?.updated_by ?? null,
@@ -70,12 +76,10 @@ export async function loadParty(db: D1Database, self: GuestRecord): Promise<Part
   const ordered = slugs
     .map((slug) => records.find((record) => record.row.slug === slug))
     .filter((record): record is GuestRecord => Boolean(record));
-  const party = await loadRsvps(db, ordered);
+  const menu = await getMenu(db);
+  const party = await loadRsvps(db, ordered, menu);
   // Details of every event anyone in the party is invited to (and nothing else), for the modal.
-  const [events, menu] = await Promise.all([
-    loadEvents(db, [...new Set(party.flatMap((member) => member.events))]),
-    getMenu(db),
-  ]);
+  const events = await loadEvents(db, [...new Set(party.flatMap((member) => member.events))]);
   return { self: self.row.slug, party, events, menu };
 }
 
@@ -121,7 +125,7 @@ export async function saveParty(db: D1Database, self: GuestRecord, body: RsvpUpd
 
     let meal = member.meal;
     if (update.meal !== undefined) {
-      if (update.meal !== '' && !isMealId(update.meal)) {
+      if (update.meal !== '' && !isMealId(menu, update.meal)) {
         throw new HttpError(400, `Choose one of the dinner options for ${name}.`, member.slug);
       }
       meal = update.meal || null;
@@ -130,16 +134,23 @@ export async function saveParty(db: D1Database, self: GuestRecord, body: RsvpUpd
       throw new HttpError(400, `Choose a dinner for ${name}.`, member.slug);
     }
 
+    let dietary = member.dietary;
+    if (update.dietary !== undefined) {
+      const cleaned = cleanDietary(update.dietary);
+      if ('error' in cleaned) throw new HttpError(400, cleaned.error, member.slug);
+      dietary = cleaned.value;
+    }
+
     statements.push(
       db
         .prepare(
-          `INSERT INTO guest_rsvps (guest_slug, phone, meal, updated_at, updated_by)
-           VALUES (?, ?, ?, ?, ?)
+          `INSERT INTO guest_rsvps (guest_slug, phone, meal, dietary, updated_at, updated_by)
+           VALUES (?, ?, ?, ?, ?, ?)
            ON CONFLICT (guest_slug) DO UPDATE SET
-             phone = excluded.phone, meal = excluded.meal,
+             phone = excluded.phone, meal = excluded.meal, dietary = excluded.dietary,
              updated_at = excluded.updated_at, updated_by = excluded.updated_by`,
         )
-        .bind(member.slug, phone, meal, now, by),
+        .bind(member.slug, phone, meal, dietary || null, now, by),
     );
     for (const [event, attending] of entries) {
       statements.push(
