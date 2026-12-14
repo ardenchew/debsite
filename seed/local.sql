@@ -68,9 +68,9 @@ INSERT OR IGNORE INTO guest_events (guest_slug, event_slug) VALUES
   ('theo_bell', 'welcome_party'), ('theo_bell', 'ceremony'),
   ('theo_bell', 'reception'), ('theo_bell', 'goodbye_brunch');
 
-INSERT OR IGNORE INTO guest_rsvps (guest_slug, phone, meal, updated_at, updated_by) VALUES
-  ('nora_bell', '+14015550123', 'veggie', '2026-12-11T00:00:00.000Z', 'nora_bell'),
-  ('theo_bell', '+14015550124', 'steak', '2026-12-11T00:00:00.000Z', 'nora_bell');
+INSERT OR IGNORE INTO guest_rsvps (guest_slug, phone, meal, dietary, updated_at, updated_by) VALUES
+  ('nora_bell', '+14015550123', 'veggie', 'Local test note: no shellfish', '2026-12-11T00:00:00.000Z', 'nora_bell'),
+  ('theo_bell', '+14015550124', 'steak', NULL, '2026-12-11T00:00:00.000Z', 'nora_bell');
 
 INSERT OR IGNORE INTO event_rsvps (guest_slug, event_slug, attending, updated_at, updated_by) VALUES
   ('nora_bell', 'welcome_party', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),

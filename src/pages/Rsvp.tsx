@@ -7,6 +7,7 @@ import { displayName } from '../guests/shared';
 import { useRsvp } from '../hooks/useRsvp';
 import { attendsDinner, dishName, type DinnerMenu, type MealId } from '../rsvp/menu';
 import {
+  DIETARY_MAX_LENGTH,
   formatPhone,
   normalizePhone,
   type GuestRsvpUpdate,
@@ -33,13 +34,14 @@ interface Draft {
   responses: Record<string, boolean>;
   phone: string;
   meal: MealId | null;
+  dietary: string;
 }
 
 /** A problem to point out: for one guest (and one of their fields), or for the whole card. */
 interface Problem {
   message: string;
   guest?: string;
-  field?: 'answer' | 'phone' | 'meal';
+  field?: 'answer' | 'phone' | 'meal' | 'dietary';
 }
 
 const replyByFormat = new Intl.DateTimeFormat('en-US', {
@@ -53,7 +55,12 @@ const initialDrafts = (party: PartyMemberRsvp[]): Record<string, Draft> =>
   Object.fromEntries(
     party.map((member) => [
       member.slug,
-      { responses: { ...member.responses }, phone: member.phone ? formatPhone(member.phone) : '', meal: member.meal },
+      {
+        responses: { ...member.responses },
+        phone: member.phone ? formatPhone(member.phone) : '',
+        meal: member.meal,
+        dietary: member.dietary,
+      },
     ]),
   );
 
@@ -209,7 +216,7 @@ type Tone = 'yes' | 'partial' | 'no' | 'pending';
 /** A guest's answer in a word: one answer covers all their events (older replies may differ). */
 function answerOf(member: PartyMemberRsvp): { label: string; tone: Tone } {
   if (member.events.length === 0) return { label: 'No events yet', tone: 'pending' };
-  const choice = allChoice({ responses: member.responses, phone: '', meal: null }, member.events);
+  const choice = allChoice({ responses: member.responses, phone: '', meal: null, dietary: '' }, member.events);
   if (choice === true) return { label: 'Accepts', tone: 'yes' };
   if (choice === false) return { label: 'Declines', tone: 'no' };
   if (attendsAny(member.events, member.responses)) return { label: 'Accepts in part', tone: 'partial' };
@@ -232,9 +239,10 @@ function ReplySummary({
       {members.map((member) => {
         const coming = attendsAny(member.events, member.responses);
         const dinner = attendsDinner(data.menu, member.events, (slug) => member.responses[slug] === true)
-          ? dishName(data.menu, member.meal)
+          ? (dishName(data.menu, member.meal) ?? 'Not chosen yet')
           : null;
         const phone = coming && member.phone ? formatPhone(member.phone) : null;
+        const dietary = coming && member.dietary ? member.dietary : null;
         const answer = answerOf(member);
         return (
           <li key={member.slug} className={`reply-summary__guest reply-summary__guest--${answer.tone}`}>
@@ -263,7 +271,7 @@ function ReplySummary({
                 </span>
               )}
             </div>
-            {(dinner || phone) && (
+            {(dinner || phone || dietary) && (
               <dl className="reply-summary__details">
                 {dinner && (
                   <div>
@@ -275,6 +283,12 @@ function ReplySummary({
                   <div>
                     <dt>Mobile</dt>
                     <dd>{phone}</dd>
+                  </div>
+                )}
+                {dietary && (
+                  <div>
+                    <dt>Dietary</dt>
+                    <dd>{dietary}</dd>
                   </div>
                 )}
               </dl>
@@ -406,11 +420,22 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
         setProblem({ guest: member.slug, field: 'meal', message: `Please choose a dinner for ${name}.` });
         return;
       }
+      const dietary = draft.dietary.replace(/\s+/g, ' ').trim();
+      if (dietary.length > DIETARY_MAX_LENGTH) {
+        setProblem({
+          guest: member.slug,
+          field: 'dietary',
+          message: `Please keep ${name}’s dietary notes under ${DIETARY_MAX_LENGTH} characters.`,
+        });
+        return;
+      }
       guests.push({
         slug: member.slug,
         responses,
         ...(phone ? { phone } : {}),
         ...(dinner && draft.meal ? { meal: draft.meal } : {}),
+        // Only kept for guests who are coming; declining clears it.
+        dietary: coming ? dietary : '',
       });
     }
     if (guests.length === 0) {
@@ -610,7 +635,7 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
                 <legend className="reply-field__label">
                   Dinner{menu.event && eventsBySlug.get(menu.event) ? ` at the ${eventsBySlug.get(menu.event)?.name}` : ''}
                 </legend>
-                <div className="reply-meal__list">
+                <div className={`reply-meal__list reply-meal__list--${Math.min(menu.dishes.length, 4)}`}>
                   {menu.dishes.map((dish) => (
                     <ChoiceInput
                       key={dish.id}
@@ -627,6 +652,27 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
                 </div>
                 {own?.field === 'meal' && message}
               </fieldset>
+            )}
+
+            {coming && (
+              <div className="reply-field reply-field--wide">
+                <label className="reply-field__label" htmlFor={`${id}-${member.slug}-dietary`}>
+                  Dietary restrictions or allergies<span className="sr-only"> for {member.first}</span>
+                  <span className="reply-field__optional"> (optional)</span>
+                </label>
+                <textarea
+                  id={`${id}-${member.slug}-dietary`}
+                  className="reply-field__input reply-field__input--text"
+                  rows={2}
+                  maxLength={DIETARY_MAX_LENGTH}
+                  placeholder="e.g. no shellfish, nut allergy"
+                  value={draft.dietary}
+                  aria-invalid={own?.field === 'dietary' || undefined}
+                  aria-describedby={own?.field === 'dietary' ? problemId : undefined}
+                  onChange={(e) => updateDraft(member.slug, { dietary: e.target.value })}
+                />
+                {own?.field === 'dietary' && message}
+              </div>
             )}
 
             {own && !own.field && message}

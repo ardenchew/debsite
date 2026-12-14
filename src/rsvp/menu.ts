@@ -1,17 +1,27 @@
 /**
- * The dinner menu guests choose a main course from when they RSVP. There are always three mains
- * (steak, salmon and a vegetarian dish, identified by `MEAL_IDS`); admins edit what each is called
- * and described as, and which event the dinner is, on the Admin page. Stored as JSON in the
- * `dinner_menu` setting. Shared by the site and the Worker, so it stays free of browser- and
- * Worker-only APIs.
+ * The dinner menu guests choose a main course from when they RSVP: one to four dishes, which
+ * admins add, remove, rename, describe and reorder on the Admin page, plus which event the dinner
+ * is. Stored as JSON in the `dinner_menu` setting. Shared by the site and the Worker, so it stays
+ * free of browser- and Worker-only APIs.
  */
 
-/** The three mains. The ids are stored with each RSVP, so they never change; their names can. */
-export const MEAL_IDS = ['steak', 'salmon', 'veggie'] as const;
-export type MealId = (typeof MEAL_IDS)[number];
+/**
+ * A dish's id is stored with each guest's choice, so it never changes once made (renaming keeps
+ * it). The first menus used `steak`, `salmon` and `veggie`; dishes added later get a random id.
+ */
+export type MealId = string;
 
-export const isMealId = (value: unknown): value is MealId =>
-  typeof value === 'string' && (MEAL_IDS as readonly string[]).includes(value);
+const MEAL_ID_PATTERN = /^[a-z0-9-]{1,32}$/;
+
+export const isMealIdShape = (value: unknown): value is MealId =>
+  typeof value === 'string' && MEAL_ID_PATTERN.test(value);
+
+/** Whether `value` is one of this menu's dishes. */
+export const isMealId = (menu: DinnerMenu, value: unknown): value is MealId =>
+  typeof value === 'string' && menu.dishes.some((dish) => dish.id === value);
+
+/** A fresh id for a newly added dish. */
+export const newMealId = () => `dish-${Math.random().toString(36).slice(2, 10)}`;
 
 export interface Dish {
   id: MealId;
@@ -27,11 +37,11 @@ export interface DinnerMenu {
    * event picked yet, so anyone attending any event is asked.
    */
   event: string;
-  /** Always the three mains, in `MEAL_IDS` order. */
+  /** One to four dishes, in the order guests see them. */
   dishes: Dish[];
 }
 
-export const MENU_LIMITS = { name: 60, description: 120 } as const;
+export const MENU_LIMITS = { name: 60, description: 120, minDishes: 1, maxDishes: 4 } as const;
 
 /** What shows until an admin saves the menu. PLACEHOLDER COPY: the couple rename them on Admin. */
 export const DEFAULT_MENU: DinnerMenu = {
@@ -63,24 +73,28 @@ export function attendsDinner(menu: DinnerMenu, events: string[], attending: (ev
 export const dishName = (menu: DinnerMenu, id: string | null | undefined): string | null =>
   menu.dishes.find((dish) => dish.id === id)?.name ?? null;
 
-/** Checks an edited menu; returns it trimmed (in `MEAL_IDS` order), or an error message. */
+/** Checks an edited menu; returns it trimmed (dishes in the order given), or an error message. */
 export function validateMenu(input: unknown, eventSlugs?: Set<string>): { value: DinnerMenu } | { error: string } {
   const raw = (input ?? {}) as { event?: unknown; dishes?: unknown };
   const text = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
   const event = text(raw.event);
   if (event && eventSlugs && !eventSlugs.has(event)) return { error: 'Choose one of the events for the dinner.' };
   const given = Array.isArray(raw.dishes) ? (raw.dishes as { id?: unknown; name?: unknown; description?: unknown }[]) : [];
+  if (given.length < MENU_LIMITS.minDishes) return { error: 'Add at least one dish.' };
+  if (given.length > MENU_LIMITS.maxDishes) return { error: `There can be at most ${MENU_LIMITS.maxDishes} dishes.` };
   const dishes: Dish[] = [];
-  for (const fallback of DEFAULT_MENU.dishes) {
-    const dish = given.find((d) => d && d.id === fallback.id);
-    const name = text(dish?.name);
-    const description = text(dish?.description);
-    if (!name) return { error: `Give the ${fallback.name.toLowerCase()} dish a name.` };
+  for (const [index, dish] of given.entries()) {
+    const id = dish?.id;
+    if (!isMealIdShape(id)) return { error: 'One of the dishes is malformed. Reload the page and try again.' };
+    if (dishes.some((d) => d.id === id)) return { error: 'Each dish can only appear once.' };
+    const name = text(dish.name);
+    const description = text(dish.description);
+    if (!name) return { error: `Give dish ${index + 1} a name.` };
     if (name.length > MENU_LIMITS.name) return { error: `Dish names must be under ${MENU_LIMITS.name} characters.` };
     if (description.length > MENU_LIMITS.description) {
       return { error: `Dish descriptions must be under ${MENU_LIMITS.description} characters.` };
     }
-    dishes.push({ id: fallback.id, name, description });
+    dishes.push({ id, name, description });
   }
   return { value: { event, dishes } };
 }
