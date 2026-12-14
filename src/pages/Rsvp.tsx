@@ -67,6 +67,13 @@ const initialDrafts = (party: PartyMemberRsvp[]): Record<string, Draft> =>
     ]),
   );
 
+/** Sizes a textarea to its text: one line when empty, growing as the guest types. */
+function fitToText(el: HTMLTextAreaElement | null) {
+  if (!el) return;
+  el.style.height = 'auto';
+  el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+}
+
 const hasAnswered = (member: PartyMemberRsvp) => member.events.some((slug) => member.responses[slug] !== undefined);
 
 /** True / false when all of the guest's events share that answer; otherwise undefined. */
@@ -683,14 +690,18 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
                   <textarea
                     id={`${id}-${member.slug}-dietary`}
                     className="reply-field__input reply-field__input--text"
-                    rows={2}
+                    rows={1}
+                    ref={fitToText}
                     maxLength={DIETARY_MAX_LENGTH}
-                    placeholder="Let us know here"
+                    placeholder="Dietary"
                     aria-label={`${member.first}’s dietary restrictions or allergies`}
                     value={draft.dietary}
                     aria-invalid={own?.field === 'dietary' || undefined}
                     aria-describedby={own?.field === 'dietary' ? problemId : undefined}
-                    onChange={(e) => updateDraft(member.slug, { dietary: e.target.value })}
+                    onChange={(e) => {
+                      fitToText(e.target);
+                      updateDraft(member.slug, { dietary: e.target.value });
+                    }}
                   />
                 )}
                 {own?.field === 'dietary' && message}
