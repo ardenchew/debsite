@@ -1260,6 +1260,11 @@ fieldset {
   transition-duration: 0.35s;
 }
 
+/* The <picture> only picks a format: its <img> sizes itself against the photo frame. */
+.polaroids__photo picture {
+  display: contents;
+}
+
 .polaroids__photo img {
   display: block;
   width: 100%;

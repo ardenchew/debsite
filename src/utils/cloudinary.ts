@@ -27,13 +27,21 @@ export interface CloudinaryOpts {
   a?: number;
   /** Gravity for a fill crop: `auto` keeps the subject (faces, people) in frame. */
   g?: 'auto' | 'faces';
+  /**
+   * Output format. Defaults to `auto`, which lets Cloudinary pick per browser — including JPEG XL
+   * for Safari. Name a format to rule that out (see `PolaroidGrid`).
+   */
+  f?: 'auto' | 'avif' | 'webp' | 'jpg';
+  /** Convert to this color space, e.g. `srgb` for photos exported with a wide-color profile. */
+  cs?: 'srgb';
 }
 
 const CLOUD = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 
 export function cloudinaryUrl(publicId: string, opts: CloudinaryOpts = {}): string {
   if (!CLOUD) return publicId;
-  const t: string[] = ['f_auto', `q_${opts.q ?? 'auto'}`];
+  const t: string[] = [`f_${opts.f ?? 'auto'}`, `q_${opts.q ?? 'auto'}`];
+  if (opts.cs) t.push(`cs_${opts.cs}`);
   if (opts.a) t.push(`a_${opts.a}`);
   if (opts.dpr) t.push(`dpr_${opts.dpr}`);
   if (opts.w) t.push(`w_${opts.w}`);

@@ -10,8 +10,17 @@ const PHOTOS = [
 ] as const;
 
 const WIDTHS = [320, 480, 720];
-const srcSet = (id: string) =>
-  WIDTHS.map((w) => `${cloudinaryUrl(id, { w, h: w, c: 'fill', g: 'auto' })} ${w}w`).join(', ');
+const SIZES = '(max-width: 56rem) 44vw, 15rem';
+
+/*
+ * Formats are named rather than left to `f_auto`: for iPhone Safari `f_auto` picks JPEG XL, and a
+ * photo exported with Apple's wide-color profile (couple_3) then failed to show on iPhones. Every
+ * photo is also converted to sRGB. The browser takes the first <source> it supports.
+ */
+type Format = 'avif' | 'webp' | 'jpg';
+const photoUrl = (id: string, w: number, f: Format) =>
+  cloudinaryUrl(id, { w, h: w, c: 'fill', g: 'auto', f, cs: 'srgb' });
+const srcSet = (id: string, f: Format) => WIDTHS.map((w) => `${photoUrl(id, w, f)} ${w}w`).join(', ');
 
 /** Most a photo turns toward the pointer, in degrees. */
 const MAX_TILT = 8;
@@ -34,7 +43,9 @@ export function PolaroidGrid({ shown }: { shown: boolean }) {
 }
 
 function Polaroid({ id, alt, index }: { id: string; alt: string; index: number }) {
-  const [failed, setFailed] = useState(false);
+  // A photo that fails is retried once as a plain JPEG before the grid falls back to a sepia tile.
+  const [attempt, setAttempt] = useState<'picture' | 'jpeg' | 'failed'>('picture');
+  const onError = () => setAttempt((a) => (a === 'picture' ? 'jpeg' : 'failed'));
 
   // The tilt follows the pointer: CSS turns the photo only where hover is real and motion is welcome.
   const tilt = (e: PointerEvent<HTMLDivElement>) => {
@@ -53,18 +64,33 @@ function Polaroid({ id, alt, index }: { id: string; alt: string; index: number }
   return (
     <figure className="polaroids__item" style={{ '--i': index } as CSSProperties}>
       <div className="polaroids__photo" onPointerMove={tilt} onPointerLeave={settle}>
-        {!failed && (
+        {attempt === 'picture' && (
+          <picture>
+            <source type="image/avif" srcSet={srcSet(id, 'avif')} sizes={SIZES} />
+            <source type="image/webp" srcSet={srcSet(id, 'webp')} sizes={SIZES} />
+            <img
+              src={photoUrl(id, 720, 'jpg')}
+              srcSet={srcSet(id, 'jpg')}
+              sizes={SIZES}
+              alt={alt}
+              width={720}
+              height={720}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              onError={onError}
+            />
+          </picture>
+        )}
+        {attempt === 'jpeg' && (
           <img
-            src={cloudinaryUrl(id, { w: 720, h: 720, c: 'fill', g: 'auto' })}
-            srcSet={srcSet(id)}
-            sizes="(max-width: 56rem) 44vw, 15rem"
+            src={photoUrl(id, 720, 'jpg')}
             alt={alt}
             width={720}
             height={720}
-            loading="lazy"
             decoding="async"
             draggable={false}
-            onError={() => setFailed(true)}
+            onError={onError}
           />
         )}
       </div>
