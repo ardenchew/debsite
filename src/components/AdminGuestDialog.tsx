@@ -6,6 +6,7 @@ import { displayName, GUEST_LIMITS, validateGuestInput, type AdminGuest, type Gu
 import { statusLabel } from '../rsvp/labels';
 import { isMealId, type DinnerMenu, type MealId } from '../rsvp/menu';
 import { DIETARY_MAX_LENGTH, formatPhone, rsvpStatus, validateAdminRsvp, type AdminRsvpInput } from '../rsvp/shared';
+import { matchesSearch } from '../utils/search';
 import { AdminDialog } from './AdminDialog';
 
 interface AdminGuestDialogProps {
@@ -40,12 +41,13 @@ const updatedFormatter = new Intl.DateTimeFormat('en-US', {
   minute: '2-digit',
 });
 
-function initialInput(guest: AdminGuest | null, guests: AdminGuest[]): GuestInput {
+/** The form's starting values. A new guest starts invited to every event; untick any they skip. */
+function initialInput(guest: AdminGuest | null, guests: AdminGuest[], events: AdminEvent[]): GuestInput {
   return {
     first: guest?.first ?? '',
     last: guest?.last ?? '',
     nickname: guest?.nickname ?? '',
-    events: guest?.events ?? [],
+    events: guest ? guest.events : events.map((event) => event.slug),
     partyMembers: guest?.partyId
       ? guests.filter((other) => other.partyId === guest.partyId && other.slug !== guest.slug).map((o) => o.slug)
       : [],
@@ -91,7 +93,7 @@ export function AdminGuestDialog({
   onDelete,
   onClose,
 }: AdminGuestDialogProps) {
-  const [input, setInput] = useState<GuestInput>(() => initialInput(guest, guests));
+  const [input, setInput] = useState<GuestInput>(() => initialInput(guest, guests, events));
   const [rsvpStart, setRsvpStart] = useState<RsvpDraft>(() => initialRsvp(guest, menu));
   const [rsvpDraft, setRsvpDraft] = useState<RsvpDraft>(rsvpStart);
   const [busy, setBusy] = useState<'save' | 'delete' | 'remove-rsvp' | null>(null);
@@ -104,6 +106,20 @@ export function AdminGuestDialog({
         .sort((a, b) => displayName(a).localeCompare(displayName(b))),
     [guests, guest],
   );
+  const [partyQuery, setPartyQuery] = useState('');
+  /** Everyone else in `other`'s party, by name. */
+  const partyMates = (other: AdminGuest) =>
+    other.partyId ? guests.filter((g) => g.partyId === other.partyId && g.slug !== other.slug) : [];
+  // A name matches its own guest and everyone in their party, so typing one name finds the party.
+  const shownCandidates = partyQuery.trim()
+    ? candidates.filter(
+        (candidate) =>
+          matchesSearch(candidate, partyQuery) || partyMates(candidate).some((mate) => matchesSearch(mate, partyQuery)),
+      )
+    : candidates;
+  const chosenNames = candidates
+    .filter((candidate) => input.partyMembers.includes(candidate.slug))
+    .map(displayName);
   const eventsBySlug = useMemo(() => new Map(events.map((event) => [event.slug, event])), [events]);
 
   const set = <K extends keyof GuestInput>(key: K, value: GuestInput[K]) => {
@@ -221,17 +237,26 @@ export function AdminGuestDialog({
               <p className="admin-form__note">
                 {input.partyMembers.length === 0
                   ? 'On their own. Tick anyone who should be in their party: party members can RSVP for each other.'
-                  : `With ${input.partyMembers.length} other${input.partyMembers.length === 1 ? '' : 's'}. Party members can RSVP for each other.`}
+                  : `With ${chosenNames.join(', ')}. Party members can RSVP for each other.`}
               </p>
+              <div className="admin-invite__tools">
+                <input
+                  type="search"
+                  className="admin-search"
+                  placeholder="Find a guest or party"
+                  aria-label="Filter the party list by name"
+                  value={partyQuery}
+                  onChange={(e) => setPartyQuery(e.target.value)}
+                />
+              </div>
               <div className="admin-checks__list">
-                {candidates.map((candidate) => {
+                {shownCandidates.length === 0 && <p className="admin-form__note">No guests match.</p>}
+                {shownCandidates.map((candidate) => {
                   const ticked = input.partyMembers.includes(candidate.slug);
                   // Someone in a different party moves over when ticked.
                   const elsewhere =
                     candidate.partyId && (!guest || candidate.partyId !== guest.partyId)
-                      ? guests
-                          .filter((g) => g.partyId === candidate.partyId && g.slug !== candidate.slug)
-                          .map(displayName)
+                      ? partyMates(candidate).map(displayName)
                       : [];
                   return (
                     <label key={candidate.slug} className="admin-check">

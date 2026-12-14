@@ -6,6 +6,7 @@ import { fetchGuestPassword, saveAdminPassword, saveGuestPassword } from '../api
 import { AdminEventDialog } from '../components/AdminEventDialog';
 import { AdminGuestDialog } from '../components/AdminGuestDialog';
 import { AdminMenu } from '../components/AdminMenu';
+import { AdminPager } from '../components/AdminPager';
 import { AdminGifts } from '../components/AdminGifts';
 import { AdminThemes } from '../components/AdminThemes';
 import { AdminWelcome } from '../components/AdminWelcome';
@@ -20,6 +21,7 @@ import { useUser } from '../hooks/useUser';
 import { statusLabel } from '../rsvp/labels';
 import { DEFAULT_MENU, dishName, type DinnerMenu } from '../rsvp/menu';
 import { formatPhone, rsvpStatus, type RsvpStatus } from '../rsvp/shared';
+import { ADMIN_PAGE_SIZE } from '../utils/pages';
 import { matchesSearch } from '../utils/search';
 
 type AdminTab = 'site' | 'themes';
@@ -124,11 +126,25 @@ export default function Admin() {
   const tab: AdminTab = searchParams.get('tab') === 'themes' ? 'themes' : 'site';
   const showTab = (next: AdminTab) => setSearchParams(next === 'site' ? {} : { tab: next }, { replace: true });
   const [query, setQuery] = useState('');
+  // Which guest page shows: a page number, or "wherever this guest is" right after adding them.
+  const [pageAt, setPageAt] = useState<{ page: number } | { slug: string }>({ page: 0 });
   const menu = useMenu();
   const visibleGuests = useMemo(
     () => (guests ?? []).filter((guest) => matchesSearch(guest, query)),
     [guests, query],
   );
+  const pageCount = Math.max(1, Math.ceil(visibleGuests.length / ADMIN_PAGE_SIZE));
+  const anchored = 'slug' in pageAt ? visibleGuests.findIndex((guest) => guest.slug === pageAt.slug) : -1;
+  // Clamped, so a delete on the last page (or a shorter list) never leaves an empty page showing.
+  const guestPage = Math.min(
+    pageCount - 1,
+    'page' in pageAt ? pageAt.page : Math.floor(Math.max(0, anchored) / ADMIN_PAGE_SIZE),
+  );
+  const pageGuests = visibleGuests.slice(guestPage * ADMIN_PAGE_SIZE, (guestPage + 1) * ADMIN_PAGE_SIZE);
+  const search = (next: string) => {
+    setQuery(next);
+    setPageAt({ page: 0 });
+  };
 
   const summary = useMemo(() => {
     const counts = { yes: 0, partial: 0, no: 0, pending: 0 };
@@ -164,8 +180,13 @@ export default function Admin() {
     reloadMyEvents();
     return out;
   };
-  const saveGuest = (input: GuestInput) =>
-    afterGuestWrite(editingGuest ? update(editingGuest.slug, input) : create(input));
+  const saveGuest = async (input: GuestInput) => {
+    if (editingGuest) return afterGuestWrite(update(editingGuest.slug, input));
+    const created = await afterGuestWrite(create(input));
+    // Show the page the new guest landed on.
+    setPageAt({ slug: created.slug });
+    return created;
+  };
   const saveEvent = (input: EventInput) =>
     afterEventWrite(editingEvent ? adminEvents.update(editingEvent.slug, input) : adminEvents.create(input));
 
@@ -212,7 +233,7 @@ export default function Admin() {
                 placeholder="Search guests"
                 aria-label="Search guests by name"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => search(e.target.value)}
                 disabled={!guests}
               />
               <button
@@ -251,7 +272,7 @@ export default function Admin() {
                     </tr>
                   </thead>
                   <tbody>
-                    {visibleGuests.map((guest) => (
+                    {pageGuests.map((guest) => (
                       <tr key={guest.slug}>
                         <td data-label="Guest">
                           <span className="admin-table__name">{displayName(guest)}</span>
@@ -288,10 +309,25 @@ export default function Admin() {
               </div>
             )}
 
+            {guests && (
+              <AdminPager
+                label="Guest pages"
+                page={guestPage}
+                total={visibleGuests.length}
+                onPage={(page) => {
+                  setPageAt({ page });
+                  // From the controls at the bottom, bring the new page's first rows back into view.
+                  // Focus stays on the button that was pressed.
+                  const heading = document.getElementById('admin-guests');
+                  if (heading && heading.getBoundingClientRect().top < 0) heading.scrollIntoView();
+                }}
+              />
+            )}
+
             {guests && guests.length > 0 && visibleGuests.length === 0 && (
               <p className="admin__message">
                 No guests match “{query.trim()}”.{' '}
-                <button type="button" className="admin-link" onClick={() => setQuery('')}>
+                <button type="button" className="admin-link" onClick={() => search('')}>
                   Clear search
                 </button>
               </p>

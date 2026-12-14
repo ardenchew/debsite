@@ -3970,6 +3970,7 @@ html.signin-page body {
 }
 
 .admin h2 {
+  scroll-margin-top: calc(var(--nav-h) + 1rem); /* clear of the sticky menu when paging */
   margin-bottom: 0.25rem;
 }
 
@@ -4004,7 +4005,8 @@ html.signin-page body {
   color: var(--color-muted);
 }
 
-.admin input.admin-search {
+/* Search boxes on the page and in the dialogs (which sit outside .admin). */
+input.admin-search {
   margin: 0;
   padding: 0.5rem 0.75rem;
   width: 100%;
@@ -5121,4 +5123,89 @@ button.admin-button--danger:hover:not(:disabled) {
 .font-picker__name {
   font-size: 0.75rem;
   color: var(--color-muted);
+}
+
+/* Guest table pages: "Showing 11–20 of 47" and "‹ Prev · 1 2 3 · Next ›". */
+.admin-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-top: 0.75rem;
+}
+
+.admin-pager__status {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.admin-pager__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.admin-pager__pages {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-pager button {
+  margin: 0;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--color-primary);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 2px;
+}
+
+.admin-pager button:hover {
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.admin-pager button[aria-current='page'] {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.admin-pager button[aria-disabled='true'] {
+  color: var(--color-muted);
+  background: none;
+  border-color: transparent;
+  cursor: default;
+}
+
+.admin-pager__gap {
+  padding: 0 0.25rem;
+  color: var(--color-muted);
+}
+
+@media (max-width: 40rem) {
+  .admin-pager {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-pager__controls {
+    justify-content: space-between;
+  }
+
+  .admin-pager__pages {
+    margin: 0;
+  }
 }

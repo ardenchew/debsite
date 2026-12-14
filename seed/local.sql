@@ -81,3 +81,63 @@ INSERT OR IGNORE INTO event_rsvps (guest_slug, event_slug, attending, updated_at
   ('theo_bell', 'ceremony', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),
   ('theo_bell', 'reception', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),
   ('theo_bell', 'goodbye_brunch', 0, '2026-12-11T00:00:00.000Z', 'nora_bell');
+
+-- Enough extra guests for the Admin page's guest table to run to three pages (10 a page), some
+-- in families so parties show. Invited to the ceremony and reception; no answers yet.
+INSERT OR IGNORE INTO guests
+  (slug, first, last, nickname, is_admin, party_id, created_at, updated_at)
+VALUES
+  ('ada_moreau', 'Ada', 'Moreau', NULL, 0, 'party_local_moreau', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('ben_moreau', 'Ben', 'Moreau', NULL, 0, 'party_local_moreau', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('cleo_ashford', 'Cleo', 'Ashford', NULL, 0, NULL, '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('dev_patel', 'Dev', 'Patel', NULL, 0, 'party_local_patel', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('elise_patel', 'Elise', 'Patel', NULL, 0, 'party_local_patel', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('finn_okafor', 'Finn', 'Okafor', NULL, 0, NULL, '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('gwen_larkin', 'Gwen', 'Larkin', NULL, 0, 'party_local_larkin', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('hugo_larkin', 'Hugo', 'Larkin', NULL, 0, 'party_local_larkin', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('iris_larkin', 'Iris', 'Larkin', NULL, 0, 'party_local_larkin', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('jonah_reyes', 'Jonah', 'Reyes', NULL, 0, NULL, '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('kira_tanaka', 'Kira', 'Tanaka', NULL, 0, 'party_local_tanaka', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('leo_tanaka', 'Leo', 'Tanaka', NULL, 0, 'party_local_tanaka', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('mae_whitlock', 'Mae', 'Whitlock', NULL, 0, NULL, '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('nico_alvarez', 'Nico', 'Alvarez', NULL, 0, NULL, '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('olive_hayes', 'Olive', 'Hayes', NULL, 0, 'party_local_hayes', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('paul_hayes', 'Paul', 'Hayes', NULL, 0, 'party_local_hayes', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('quinn_doyle', 'Quinn', 'Doyle', NULL, 0, NULL, '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('rosa_ibsen', 'Rosa', 'Ibsen', NULL, 0, 'party_local_ibsen', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('sam_ibsen', 'Sam', 'Ibsen', NULL, 0, 'party_local_ibsen', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('tess_vaughn', 'Tess', 'Vaughn', NULL, 0, NULL, '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('uma_shah', 'Uma', 'Shah', NULL, 0, 'party_local_shah', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('vic_shah', 'Vic', 'Shah', NULL, 0, 'party_local_shah', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('wren_calloway', 'Wren', 'Calloway', NULL, 0, NULL, '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('xavi_ortega', 'Xavi', 'Ortega', NULL, 0, NULL, '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('yara_nolan', 'Yara', 'Nolan', NULL, 0, 'party_local_nolan', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
+  ('zane_nolan', 'Zane', 'Nolan', NULL, 0, 'party_local_nolan', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z');
+
+INSERT OR IGNORE INTO guest_events (guest_slug, event_slug) VALUES
+  ('ada_moreau', 'ceremony'), ('ada_moreau', 'reception'),
+  ('ben_moreau', 'ceremony'), ('ben_moreau', 'reception'),
+  ('cleo_ashford', 'ceremony'), ('cleo_ashford', 'reception'),
+  ('dev_patel', 'ceremony'), ('dev_patel', 'reception'),
+  ('elise_patel', 'ceremony'), ('elise_patel', 'reception'),
+  ('finn_okafor', 'ceremony'), ('finn_okafor', 'reception'),
+  ('gwen_larkin', 'ceremony'), ('gwen_larkin', 'reception'),
+  ('hugo_larkin', 'ceremony'), ('hugo_larkin', 'reception'),
+  ('iris_larkin', 'ceremony'), ('iris_larkin', 'reception'),
+  ('jonah_reyes', 'ceremony'), ('jonah_reyes', 'reception'),
+  ('kira_tanaka', 'ceremony'), ('kira_tanaka', 'reception'),
+  ('leo_tanaka', 'ceremony'), ('leo_tanaka', 'reception'),
+  ('mae_whitlock', 'ceremony'), ('mae_whitlock', 'reception'),
+  ('nico_alvarez', 'ceremony'), ('nico_alvarez', 'reception'),
+  ('olive_hayes', 'ceremony'), ('olive_hayes', 'reception'),
+  ('paul_hayes', 'ceremony'), ('paul_hayes', 'reception'),
+  ('quinn_doyle', 'ceremony'), ('quinn_doyle', 'reception'),
+  ('rosa_ibsen', 'ceremony'), ('rosa_ibsen', 'reception'),
+  ('sam_ibsen', 'ceremony'), ('sam_ibsen', 'reception'),
+  ('tess_vaughn', 'ceremony'), ('tess_vaughn', 'reception'),
+  ('uma_shah', 'ceremony'), ('uma_shah', 'reception'),
+  ('vic_shah', 'ceremony'), ('vic_shah', 'reception'),
+  ('wren_calloway', 'ceremony'), ('wren_calloway', 'reception'),
+  ('xavi_ortega', 'ceremony'), ('xavi_ortega', 'reception'),
+  ('yara_nolan', 'ceremony'), ('yara_nolan', 'reception'),
+  ('zane_nolan', 'ceremony'), ('zane_nolan', 'reception');
