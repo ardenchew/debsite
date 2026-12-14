@@ -3,7 +3,7 @@
  * Keep this file free of browser- and Worker-only APIs: both bundles import it.
  */
 import type { ApiEvent } from '../events/shared';
-import { MEAL_IDS, type DinnerMenu, type MealId } from './menu';
+import { isMealId, type DinnerMenu, type MealId } from './menu';
 
 /** One party member as the API returns them: who they are, what they're invited to, what they said. */
 export interface PartyMemberRsvp {
@@ -14,8 +14,13 @@ export interface PartyMemberRsvp {
   events: string[];
   /** Stored phone number (E.164-ish, e.g. `+14155550123`), or null if never given. */
   phone: string | null;
-  /** The main course they chose for dinner (see `./menu`), or null if not chosen. */
+  /**
+   * The main course they chose for dinner (see `./menu`), or null if not chosen. Removing a dish
+   * from the menu clears it for everyone who chose it, so they're asked to choose again.
+   */
   meal: MealId | null;
+  /** Dietary restrictions or allergies, free text; empty if none given. */
+  dietary: string;
   /** Event slug → attending. An event missing here has not been answered yet. */
   responses: Record<string, boolean>;
   updatedAt: string | null;
@@ -43,12 +48,26 @@ export interface GuestRsvpUpdate {
    * (see `attendsDinner`). An empty string clears it; omit to leave it as is.
    */
   meal?: MealId | '';
+  /** Dietary restrictions or allergies (optional). An empty string clears it; omit to leave it. */
+  dietary?: string;
   /** Only the events listed are changed; others keep their stored answer. */
   responses: Record<string, boolean>;
 }
 
 export interface RsvpUpdateRequest {
   guests: GuestRsvpUpdate[];
+}
+
+/** How long a guest's dietary note may be. */
+export const DIETARY_MAX_LENGTH = 200;
+
+/** Tidies a dietary note (collapsed whitespace), or returns an error message if it's too long. */
+export function cleanDietary(input: unknown): { value: string } | { error: string } {
+  const value = typeof input === 'string' ? input.replace(/\s+/g, ' ').trim() : '';
+  if (value.length > DIETARY_MAX_LENGTH) {
+    return { error: `Please keep dietary notes under ${DIETARY_MAX_LENGTH} characters.` };
+  }
+  return { value };
 }
 
 /**
@@ -98,16 +117,20 @@ export interface AdminRsvpInput {
   phone: string;
   /** Empty clears it. */
   meal: MealId | '';
+  /** Empty clears it. */
+  dietary: string;
 }
 
 /** Checks an admin's RSVP edit; returns it tidied (phone normalised), or an error message. */
-export function validateAdminRsvp(input: unknown): { value: AdminRsvpInput } | { error: string } {
+export function validateAdminRsvp(input: unknown, menu: DinnerMenu): { value: AdminRsvpInput } | { error: string } {
   const raw = (input ?? {}) as Partial<Record<keyof AdminRsvpInput, unknown>>;
   const attending = raw.attending === true || raw.attending === false ? raw.attending : null;
   const phoneText = typeof raw.phone === 'string' ? raw.phone.trim() : '';
   const phone = phoneText ? normalizePhone(phoneText) : '';
   if (phone === null) return { error: 'That mobile number doesn’t look right.' };
   const meal = raw.meal === undefined || raw.meal === '' ? '' : raw.meal;
-  if (meal !== '' && !(MEAL_IDS as readonly unknown[]).includes(meal)) return { error: 'Choose one of the dinner options.' };
-  return { value: { attending, phone, meal: meal as MealId | '' } };
+  if (meal !== '' && !isMealId(menu, meal)) return { error: 'Choose one of the dinner options.' };
+  const dietary = cleanDietary(raw.dietary);
+  if ('error' in dietary) return dietary;
+  return { value: { attending, phone, meal: meal as MealId | '', dietary: dietary.value } };
 }

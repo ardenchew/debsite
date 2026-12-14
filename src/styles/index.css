@@ -2124,6 +2124,23 @@ html:has(.rsvp-dialog[open]) {
   box-shadow: 0 1px 0 0 var(--color-accent);
 }
 
+/* Dietary notes: the same underline, wider, as a short two-line note. */
+.rsvp-dialog .reply-field__input--text {
+  display: block;
+  width: min(100%, 22rem);
+  min-height: 3.6rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.reply-field__optional {
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
 .reply-field__input[aria-invalid='true'] {
   border-bottom-style: dashed;
 }
@@ -2143,9 +2160,36 @@ html:has(.rsvp-dialog[open]) {
   gap: 0.5rem;
 }
 
+/*
+ * The mains, laid out for how many there are: one centred card; two side by side; three stacked
+ * (a row of three is too narrow for their names, and 2 + 1 leaves an orphan); four in a 2 × 2 grid.
+ * Side by side only when the card is wide enough (it's measured, not the screen); otherwise every
+ * count stacks. Cards in a row share a height, so long names and descriptions wrap without
+ * making the grid ragged.
+ */
+.reply-meal {
+  container-type: inline-size;
+}
+
 .reply-meal__list {
   max-width: 22rem;
   margin: 0.35rem auto 0;
+}
+
+.reply-meal__list--1 {
+  max-width: 18rem;
+}
+
+@container (min-width: 26rem) {
+  .reply-meal__list--2,
+  .reply-meal__list--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 32rem;
+  }
+}
+
+.reply-card-choice--dish {
+  overflow-wrap: anywhere;
 }
 
 .rsvp-dialog .reply-card-choice {
@@ -4313,6 +4357,53 @@ button.admin-button--danger:hover:not(:disabled) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   gap: 0 1.5rem;
+}
+
+/* Dinner: one to four dishes, each with up / down / remove. */
+.admin-menu__dishes {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-menu__dish {
+  padding: 0.75rem 1rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+}
+
+.admin-menu__count {
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.admin-menu__tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+
+.admin-menu__add {
+  justify-self: start;
+}
+
+.admin-menu__warning {
+  color: var(--color-text);
+}
+
+.admin-menu__notes {
+  margin-top: 2rem;
+}
+
+.admin-menu__notes-list {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+}
+
+.admin-menu__notes-list li {
+  margin: 0.25rem 0;
 }
 
 /* Passwords */

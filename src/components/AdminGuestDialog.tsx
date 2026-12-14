@@ -5,7 +5,7 @@ import type { AdminEvent } from '../events/shared';
 import { displayName, GUEST_LIMITS, validateGuestInput, type AdminGuest, type GuestInput } from '../guests/shared';
 import { statusLabel } from '../rsvp/labels';
 import { isMealId, type DinnerMenu, type MealId } from '../rsvp/menu';
-import { formatPhone, rsvpStatus, validateAdminRsvp, type AdminRsvpInput } from '../rsvp/shared';
+import { DIETARY_MAX_LENGTH, formatPhone, rsvpStatus, validateAdminRsvp, type AdminRsvpInput } from '../rsvp/shared';
 import { matchesSearch } from '../utils/search';
 import { AdminDialog } from './AdminDialog';
 
@@ -54,27 +54,32 @@ function initialInput(guest: AdminGuest | null, guests: AdminGuest[], events: Ad
   };
 }
 
-/** The RSVP part of the form: one answer for every invited event (all or nothing), phone, dinner. */
+/** The RSVP part of the form: one answer for every invited event (all or nothing), phone, dinner, dietary note. */
 interface RsvpDraft {
   /** undefined: no answer yet (or an older reply that differs by event). */
   attending: boolean | undefined;
   phone: string;
   meal: MealId | '';
+  dietary: string;
 }
 
-function initialRsvp(guest: AdminGuest | null): RsvpDraft {
+function initialRsvp(guest: AdminGuest | null, menu: DinnerMenu): RsvpDraft {
   const rsvp = guest?.rsvp;
   const answers = (guest?.events ?? []).map((slug) => rsvp?.responses[slug]);
   const first = answers[0];
   return {
     attending: answers.length > 0 && answers.every((a) => a === first) ? first : undefined,
     phone: rsvp?.phone ? formatPhone(rsvp.phone) : '',
-    meal: isMealId(rsvp?.meal) ? rsvp.meal : '',
+    meal: rsvp && isMealId(menu, rsvp.meal) ? rsvp.meal : '',
+    dietary: rsvp?.dietary ?? '',
   };
 }
 
 const sameRsvp = (a: RsvpDraft, b: RsvpDraft) =>
-  a.attending === b.attending && a.phone.trim() === b.phone.trim() && a.meal === b.meal;
+  a.attending === b.attending &&
+  a.phone.trim() === b.phone.trim() &&
+  a.meal === b.meal &&
+  a.dietary.trim() === b.dietary.trim();
 
 /** Add or edit a guest: name, party, invitations, and their RSVP (changed or removed here too). */
 export function AdminGuestDialog({
@@ -89,7 +94,7 @@ export function AdminGuestDialog({
   onClose,
 }: AdminGuestDialogProps) {
   const [input, setInput] = useState<GuestInput>(() => initialInput(guest, guests, events));
-  const [rsvpStart, setRsvpStart] = useState<RsvpDraft>(() => initialRsvp(guest));
+  const [rsvpStart, setRsvpStart] = useState<RsvpDraft>(() => initialRsvp(guest, menu));
   const [rsvpDraft, setRsvpDraft] = useState<RsvpDraft>(rsvpStart);
   const [busy, setBusy] = useState<'save' | 'delete' | 'remove-rsvp' | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -140,7 +145,7 @@ export function AdminGuestDialog({
       return;
     }
     const rsvpChanged = Boolean(guest) && !sameRsvp(rsvpDraft, rsvpStart);
-    const rsvpChecked = validateAdminRsvp({ ...rsvpDraft, attending: rsvpDraft.attending ?? null });
+    const rsvpChecked = validateAdminRsvp({ ...rsvpDraft, attending: rsvpDraft.attending ?? null }, menu);
     if (rsvpChanged && 'error' in rsvpChecked) {
       setError(rsvpChecked.error);
       return;
@@ -169,11 +174,11 @@ export function AdminGuestDialog({
 
   const handleRemoveRsvp = async () => {
     if (!guest) return;
-    if (!window.confirm(`Remove ${displayName(guest)}’s RSVP? Their answer, mobile and dinner are cleared.`)) return;
+    if (!window.confirm(`Remove ${displayName(guest)}’s RSVP? Their answer, mobile, dinner and dietary note are cleared.`)) return;
     setBusy('remove-rsvp');
     try {
       await onRemoveRsvp();
-      const cleared: RsvpDraft = { attending: undefined, phone: '', meal: '' };
+      const cleared: RsvpDraft = { attending: undefined, phone: '', meal: '', dietary: '' };
       setRsvpStart(cleared);
       setRsvpDraft(cleared);
       setBusy(null);
@@ -363,7 +368,7 @@ export function AdminGuestDialog({
                     <label className="admin-field">
                       <span>Dinner</span>
                       <select value={rsvpDraft.meal} onChange={(e) => setRsvp({ meal: e.target.value as MealId | '' })}>
-                        <option value="">Not chosen</option>
+                        <option value="">{rsvp.meal === null && rsvpDraft.attending ? 'Needs a choice' : 'Not chosen'}</option>
                         {menu.dishes.map((dish) => (
                           <option key={dish.id} value={dish.id}>
                             {dish.name}
@@ -372,6 +377,15 @@ export function AdminGuestDialog({
                       </select>
                     </label>
                   </div>
+                  <label className="admin-field">
+                    <span>Dietary restrictions or allergies</span>
+                    <textarea
+                      rows={2}
+                      maxLength={DIETARY_MAX_LENGTH}
+                      value={rsvpDraft.dietary}
+                      onChange={(e) => setRsvp({ dietary: e.target.value })}
+                    />
+                  </label>
                 </>
               )}
               <div className="admin-rsvp__footer">

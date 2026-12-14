@@ -3,7 +3,7 @@ import { parseMenu, validateMenu, type DinnerMenu } from '../src/rsvp/menu';
 import { DEFAULT_GIFTS, validateGifts, type GiftsInfo } from '../src/gifts/shared';
 import { DEFAULT_CUSTOM_PALETTE, validatePalette, type Palette } from '../src/themes/shared';
 import { DEFAULT_WELCOME, validateWelcome, type WelcomeLetter } from '../src/welcome/shared';
-import { HttpError } from './http';
+import { HttpError, placeholders } from './http';
 
 /** The password every guest signs in with. Admins can read it back to guests. */
 const GUEST_PASSWORD = 'guest_password';
@@ -153,10 +153,19 @@ export async function getMenu(db: D1Database): Promise<DinnerMenu> {
   return parseMenu(await getSetting(db, MENU_KEY));
 }
 
-/** Saves the dinner menu. `eventSlugs` are the events that exist, one of which may be the dinner. */
+/**
+ * Saves the dinner menu. `eventSlugs` are the events that exist, one of which may be the dinner.
+ * Guests who chose a dish that's no longer on the menu have their choice cleared, so the RSVP card
+ * asks them to choose again and the Admin page shows them as needing a choice.
+ */
 export async function setMenu(db: D1Database, input: unknown, eventSlugs: Set<string>, by: string): Promise<DinnerMenu> {
   const result = validateMenu(input, eventSlugs);
   if ('error' in result) throw new HttpError(400, result.error);
+  const ids = result.value.dishes.map((dish) => dish.id);
   await putSetting(db, MENU_KEY, JSON.stringify(result.value), by);
+  await db
+    .prepare(`UPDATE guest_rsvps SET meal = NULL WHERE meal IS NOT NULL AND meal NOT IN (${placeholders(ids.length)})`)
+    .bind(...ids)
+    .run();
   return result.value;
 }
