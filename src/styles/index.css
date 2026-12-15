@@ -847,30 +847,41 @@ fieldset {
 }
 
 /*
- * Hero, the Home section. The couple's photo (2400 x 1300) sits low: the bottom of the screen cuts
- * it 55% of the way down, at their waists, and the rest (their legs) lies below the fold, fading
- * out at its foot. Above the photo, a haze made from its own top rows carries the overcast sky up
- * the screen and fades softly into the page; the text sits in that open space.
+ * Hero, the Home section. The couple's photo (4500 x 3000) sits low: the bottom of the screen cuts
+ * it 78% of the way down, below their hips with a band of grass showing, and the rest (their legs
+ * and the rest of the grass) lies below the fold. The top 43% of the photo is open, pale sky over the sea; it fades into the page over a
+ * long, eased mask, and the title area overlaps it, so the names and countdown sit in the sky.
+ *
+ * Measured on the photo: heads at 43% of its height, hands and hips at 66-68%; from head to hip
+ * the couple spans 37% to 62% of its width (her skirt flares to 66% below the fold). The sky behind the title is never darker than
+ * luminance 0.6, so the navy text stays above AA even where the photo shows fully.
  */
 .hero {
-  --photo-w: max(100vw, min(300vw, 180svh)); /* keep in step with PHOTO_SIZES in Hero.tsx */
-  --photo-h: calc(var(--photo-w) * 1300 / 2400);
-  --photo-above-fold: calc(var(--photo-h) * 0.55);
-  --sky-overlap: calc(var(--photo-h) * 0.05);
+  --photo-w: max(100vw, min(300vw, 160svh)); /* keep in step with PHOTO_SIZES in Hero.tsx */
+  --photo-h: calc(var(--photo-w) * 3000 / 4500);
+  /* The screen's bottom edge cuts the photo at 78%: below their hips, through the grass in front of
+     the sea, so a band of grass shows on opening. */
+  --photo-above-fold: calc(var(--photo-h) * 0.78);
+  /* The photo's sky above their heads that the title may overlap: down to 5% above the heads. */
+  --photo-sky: calc(var(--photo-h) * 0.38);
+  /* The middle of the couple from head to hip (49.5% across), to centre them where it's cropped. */
+  --photo-focus-x: 0.495;
   position: relative;
   isolation: isolate;
-  overflow-x: clip;
+  overflow: clip;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
+/* Fills the screen above the fold, less the photo's part, plus the sky the text may overlap. If the
+   text needs more room (a short screen), it pushes the photo down rather than cover their heads. */
 .hero__content {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   box-sizing: border-box;
   width: 100%;
-  min-height: calc(100svh - var(--nav-h) - var(--photo-above-fold));
+  min-height: calc(100svh - var(--nav-h) - var(--photo-above-fold) + var(--photo-sky));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -924,64 +935,48 @@ fieldset {
 
 .hero__media {
   position: relative;
+  z-index: 1;
   flex: none;
   width: var(--photo-w);
   height: var(--photo-h);
+  margin-top: calc(-1 * var(--photo-sky));
+  /* Shift the couple to the middle, but never so far that the photo stops covering the width. */
+  translate: clamp(
+      (100vw - var(--photo-w)) / 2,
+      var(--photo-w) * (0.5 - var(--photo-focus-x)),
+      (var(--photo-w) - 100vw) / 2
+    )
+    0;
 }
 
 .hero__photo {
-  position: relative;
-  z-index: 1;
   width: 100%;
   height: 100%;
   max-width: none;
-  /* The mask (alpha only) feathers the top into the haze behind it. The foot ends cleanly, on the
-     welcome band's hairline. */
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 4.5%);
-  mask-image: linear-gradient(to bottom, transparent, #000 4.5%);
-}
-
-/* The haze: from the top of the hero down to just inside the photo's top, fading out upwards. */
-.hero__sky {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(100% - var(--sky-overlap));
-  height: calc(100svh - var(--nav-h) - var(--photo-above-fold) + var(--sky-overlap));
-  min-height: var(--sky-overlap);
-  /* An eased fade (alpha only), so there is no visible edge where the haze ends. */
+  /* A long, eased fade (alpha only) from the page into the sky, fully shown just above their
+     heads. The foot ends cleanly, on the welcome band's hairline. */
   -webkit-mask-image: linear-gradient(
-    to top,
-    #000 0%,
-    rgb(0 0 0 / 0.8) 14%,
-    rgb(0 0 0 / 0.55) 30%,
-    rgb(0 0 0 / 0.3) 48%,
-    rgb(0 0 0 / 0.12) 66%,
-    rgb(0 0 0 / 0.03) 82%,
-    transparent 100%
+    to bottom,
+    transparent 0%,
+    rgb(0 0 0 / 0.04) 5%,
+    rgb(0 0 0 / 0.14) 11%,
+    rgb(0 0 0 / 0.3) 17%,
+    rgb(0 0 0 / 0.5) 23%,
+    rgb(0 0 0 / 0.7) 29%,
+    rgb(0 0 0 / 0.87) 34%,
+    #000 39%
   );
   mask-image: linear-gradient(
-    to top,
-    #000 0%,
-    rgb(0 0 0 / 0.8) 14%,
-    rgb(0 0 0 / 0.55) 30%,
-    rgb(0 0 0 / 0.3) 48%,
-    rgb(0 0 0 / 0.12) 66%,
-    rgb(0 0 0 / 0.03) 82%,
-    transparent 100%
+    to bottom,
+    transparent 0%,
+    rgb(0 0 0 / 0.04) 5%,
+    rgb(0 0 0 / 0.14) 11%,
+    rgb(0 0 0 / 0.3) 17%,
+    rgb(0 0 0 / 0.5) 23%,
+    rgb(0 0 0 / 0.7) 29%,
+    rgb(0 0 0 / 0.87) 34%,
+    #000 39%
   );
-}
-
-/* The photo's top 4% stretched to fill the haze and flipped, so its bottom edge is the photo's
-   top row; it overhangs the haze box so the blur has no soft edge inside it. */
-.hero__sky-fill {
-  position: absolute;
-  inset: -48px;
-  background-size: 100% 2500%;
-  background-position: center top;
-  background-repeat: no-repeat;
-  transform: scaleY(-1);
-  filter: blur(26px);
 }
 
 /* Countdown to the wedding, under the hero text. */
