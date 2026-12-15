@@ -31,19 +31,19 @@
      recolor the band independently of primary. */
   --color-ink-glow: #1b2f4e;
 
-  /* The welcome letter's band: a photo of roses toned hunter green, the same in every theme, so
+  /* The welcome letter's band: a photo of roses toned moss green, the same in every theme, so
      these tokens are not themed. The card's text is measured on the glass over the photo's
      brightest part. */
-  --color-sepia: #2b2018; /* espresso: the polaroids' film (the band itself is hunter now) */
+  --color-sepia: #2b2018; /* espresso: the polaroids' film (the band itself is moss now) */
   --color-champagne: #f6ead4; /* the glass card's hairlines */
   --color-on-photo: #fbf6ec; /* letter sign-off on the glass card */
   --color-on-photo-muted: #efe4d0; /* letter body on the glass card */
-  /* The rose band's green, so it sits under the hero's grass: Debbie's hunter green, laid over the
-     muted rose photo as a tone (never for text), and a deep hunter for the band's edges and the
-     glass card's veil, about as dark as the espresso it replaced so the card's text keeps its
-     contrast. Sepia stays for the polaroids' film. */
-  --color-hunter: #355e3b;
-  --color-hunter-deep: #16231a;
+  /* The rose band's greens, taken from the hero's grass so the two run together: a moss between
+     the grass and Debbie's hunter green, laid over the muted rose photo as a tone (never for
+     text), and the grass's deepest olive, which the hero's foot fades into and which edges the
+     band and veils the glass card. Sepia stays for the polaroids' film. */
+  --color-band-tone: #4f5a36;
+  --color-band-deep: #25261a;
 
   /* Materials of the welcome collage, since removed. Nothing on the page uses them now; the admin
      theme editor (src/themes/shared.ts) still sets them for its palettes. */
@@ -960,7 +960,7 @@ fieldset {
   height: 100%;
   max-width: none;
   /* A long, eased fade (alpha only) from the page into the sky, fully shown just above their
-     heads. The foot ends cleanly, on the welcome band's hairline. */
+     heads. The foot darkens into the welcome band (.hero__media::after). */
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0%,
@@ -982,6 +982,26 @@ fieldset {
     rgb(0 0 0 / 0.7) 29%,
     rgb(0 0 0 / 0.87) 34%,
     #000 39%
+  );
+}
+
+/* The foot of the photo: the grass darkens into the welcome band's deep olive, the color the band
+   starts with under its hairline, so the two photos meet without a hard edge. */
+.hero__media::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--color-band-deep) 35%, transparent) 45%,
+    color-mix(in srgb, var(--color-band-deep) 80%, transparent) 80%,
+    var(--color-band-deep)
   );
 }
 
@@ -1061,7 +1081,7 @@ fieldset {
  *
  * The first carries the couple's letter on a frosted-glass card, over a photo of garden roses that
  * was toned champagne and softly blurred ahead of time (public/img/welcome-roses-*), then muted and
- * toned hunter green here so the band sits under the hero's grass. Film grain is
+ * toned moss here, and edged in the grass's deep olive, so it runs on from the hero's grass. Film grain is
  * laid over it here as a tiled SVG noise, so it stays crisp at any width and costs the image
  * nothing. The card sits at the left with the couple's photos in a two-by-two grid beside it;
  * phones stack the card and the photos over the rose. Its foot
@@ -1083,7 +1103,7 @@ fieldset {
   /* Sepia under the photo while it loads; nothing in the overlap, where the schedule shows through. */
   background: linear-gradient(
     to bottom,
-    var(--color-hunter-deep) calc(100% - var(--welcome-overlap)),
+    var(--color-band-deep) calc(100% - var(--welcome-overlap)),
     transparent calc(100% - var(--welcome-overlap))
   );
 }
@@ -1114,7 +1134,7 @@ fieldset {
   width: 0.4rem;
   height: 0.4rem;
   background: var(--color-champagne);
-  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-hunter-deep) 70%, transparent);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-band-deep) 70%, transparent);
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
@@ -1135,23 +1155,23 @@ fieldset {
 .welcome__photo img {
   max-width: none;
   object-fit: cover;
-  /* Muted first, so the hunter tone below turns the roses a soft forest, not a yellow-green. */
-  filter: saturate(0.4);
+  /* Muted first, so the moss tone below turns the roses a soft sage, not a yellow-green. */
+  filter: saturate(0.35);
   object-position: 70% 38%; /* the large rose stays right of centre at every width */
 }
 
-/* The hunter tone over the roses: its hue and saturation, the photo's own light and shade. */
+/* The moss tone over the roses: its hue and saturation, the photo's own light and shade. */
 .welcome__photo::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--color-hunter);
+  background: var(--color-band-tone);
   mix-blend-mode: color;
-  opacity: 0.42;
+  opacity: 0.38;
 }
 
-/* Edges: a soft shade under the hairline at the top, as if this photo were tucked under the hero's,
-   and a long, eased fade into the schedule's sailcloth at the bottom. */
+/* Edges: at the top, the deep olive the hero's grass fades into, easing out over the roses, so the
+   two photos run together across the hairline; and at the bottom, a long, eased fade into the schedule's sailcloth at the bottom. */
 .welcome::after {
   content: '';
   position: absolute;
@@ -1161,9 +1181,10 @@ fieldset {
   background:
     linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--color-hunter-deep) 55%, transparent) 0%,
-      color-mix(in srgb, var(--color-hunter-deep) 22%, transparent) 2.5rem,
-      transparent 7rem,
+      var(--color-band-deep) 0%,
+      color-mix(in srgb, var(--color-band-deep) 70%, transparent) 3rem,
+      color-mix(in srgb, var(--color-band-deep) 30%, transparent) 7rem,
+      transparent 11rem,
       transparent calc(100% - var(--welcome-overlap) - 9rem),
       color-mix(in srgb, var(--color-bg) 14%, transparent) calc(100% - var(--welcome-overlap) - 6.5rem),
       color-mix(in srgb, var(--color-bg) 42%, transparent) calc(100% - var(--welcome-overlap) - 4rem),
@@ -1318,7 +1339,7 @@ fieldset {
   }
 }
 
-/* The glass card: a deep hunter veil and a blur of the photo behind it, a champagne hairline and a finer
+/* The glass card: a deep olive veil and a blur of the photo behind it, a champagne hairline and a finer
    inset rule. Its text keeps AA over the brightest part of the photo behind it at every width (the
    veil is heavier on phones, where the rose can sit behind the card). The card looks the same in
    every theme: the themes' band accents (chartreuse, berry) fall short of AA on it. */
@@ -1333,8 +1354,8 @@ fieldset {
     clamp(1.75rem, 3.5vw, 2.75rem);
   text-align: left; /* the body; the sign-off sits at the right, as in a letter */
   white-space: pre-line; /* single line breaks typed on the Admin page show */
-  text-shadow: 0 1px 2px color-mix(in srgb, var(--color-hunter-deep) 55%, transparent);
-  background: color-mix(in srgb, var(--color-hunter-deep) 58%, transparent);
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--color-band-deep) 55%, transparent);
+  background: color-mix(in srgb, var(--color-band-deep) 58%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(1.1);
   backdrop-filter: blur(16px) saturate(1.1);
   box-shadow: 0 1.75rem 3.5rem -1.75rem color-mix(in srgb, var(--color-shadow) 70%, transparent);
@@ -1401,7 +1422,7 @@ fieldset {
   transform: translate(-50%, -50%);
   color: var(--color-champagne);
   font-family: var(--font-script);
-  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--color-hunter-deep) 60%, transparent));
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--color-band-deep) 60%, transparent));
 }
 
 .welcome__crest .monogram-crest__letters {
@@ -1454,7 +1475,7 @@ fieldset {
   .welcome__letter {
     max-width: none;
     margin: 0 auto;
-    background: color-mix(in srgb, var(--color-hunter-deep) 62%, transparent); /* the rose can sit behind it */
+    background: color-mix(in srgb, var(--color-band-deep) 62%, transparent); /* the rose can sit behind it */
   }
 }
 
