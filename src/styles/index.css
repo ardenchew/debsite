@@ -2129,21 +2129,66 @@ html:has(.rsvp-dialog[open]) {
   box-shadow: 0 1px 0 0 var(--color-accent);
 }
 
-/* Dietary notes: the same underline, wider, as a short two-line note. */
+/* Dietary notes: a quiet checkbox under the dinner choice; ticking it opens the note below. */
+.reply-dietary {
+  margin-top: 1.25rem;
+}
+
+.rsvp-dialog .reply-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.reply-check__box {
+  width: 0.95rem;
+  height: 0.95rem;
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.reply-check:has(:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/*
+ * The note itself: the mobile number's underline, wider. One line tall, so the underline sits
+ * right under the placeholder; it grows with the text (fitToText in Rsvp.tsx).
+ */
 .rsvp-dialog .reply-field__input--text {
   display: block;
   width: min(100%, 22rem);
-  min-height: 3.6rem;
+  margin-top: 0.6rem;
+  overflow: hidden;
   font-family: var(--font-body);
   font-size: 1rem;
   line-height: 1.4;
-  resize: vertical;
+  resize: none;
+  animation: reply-dietary-in 0.45s ease-out;
 }
 
-.reply-field__optional {
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  text-transform: none;
+/* A quieter prompt than the mobile number's brass example, so the note doesn't invite filling in. */
+.rsvp-dialog .reply-field__input--text::placeholder {
+  color: var(--color-muted);
+}
+
+@keyframes reply-dietary-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rsvp-dialog .reply-field__input--text {
+    animation: none;
+  }
 }
 
 .reply-field__input[aria-invalid='true'] {

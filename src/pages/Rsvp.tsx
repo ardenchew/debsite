@@ -35,6 +35,8 @@ interface Draft {
   phone: string;
   meal: MealId | null;
   dietary: string;
+  /** Whether the "Dietary restrictions or allergies" box is ticked (and the note shown). */
+  hasDietary: boolean;
 }
 
 /** A problem to point out: for one guest (and one of their fields), or for the whole card. */
@@ -60,9 +62,17 @@ const initialDrafts = (party: PartyMemberRsvp[]): Record<string, Draft> =>
         phone: member.phone ? formatPhone(member.phone) : '',
         meal: member.meal,
         dietary: member.dietary,
+        hasDietary: member.dietary !== '',
       },
     ]),
   );
+
+/** Sizes a textarea to its text: one line when empty, growing as the guest types. */
+function fitToText(el: HTMLTextAreaElement | null) {
+  if (!el) return;
+  el.style.height = 'auto';
+  el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+}
 
 const hasAnswered = (member: PartyMemberRsvp) => member.events.some((slug) => member.responses[slug] !== undefined);
 
@@ -216,7 +226,7 @@ type Tone = 'yes' | 'partial' | 'no' | 'pending';
 /** A guest's answer in a word: one answer covers all their events (older replies may differ). */
 function answerOf(member: PartyMemberRsvp): { label: string; tone: Tone } {
   if (member.events.length === 0) return { label: 'No events yet', tone: 'pending' };
-  const choice = allChoice({ responses: member.responses, phone: '', meal: null, dietary: '' }, member.events);
+  const choice = allChoice({ responses: member.responses, phone: '', meal: null, dietary: '', hasDietary: false }, member.events);
   if (choice === true) return { label: 'Accepts', tone: 'yes' };
   if (choice === false) return { label: 'Declines', tone: 'no' };
   if (attendsAny(member.events, member.responses)) return { label: 'Accepts in part', tone: 'partial' };
@@ -420,7 +430,8 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
         setProblem({ guest: member.slug, field: 'meal', message: `Please choose a dinner for ${name}.` });
         return;
       }
-      const dietary = draft.dietary.replace(/\s+/g, ' ').trim();
+      // Unticking the box clears the note.
+      const dietary = draft.hasDietary ? draft.dietary.replace(/\s+/g, ' ').trim() : '';
       if (dietary.length > DIETARY_MAX_LENGTH) {
         setProblem({
           guest: member.slug,
@@ -655,22 +666,44 @@ function ReplyFlow({ data, save, onClose, onBusyChange }: FlowProps) {
             )}
 
             {coming && (
-              <div className="reply-field reply-field--wide">
-                <label className="reply-field__label" htmlFor={`${id}-${member.slug}-dietary`}>
-                  Dietary restrictions or allergies<span className="sr-only"> for {member.first}</span>
-                  <span className="reply-field__optional"> (optional)</span>
+              <div className="reply-dietary">
+                <label className="reply-check">
+                  <input
+                    type="checkbox"
+                    className="reply-check__box"
+                    checked={draft.hasDietary}
+                    aria-controls={draft.hasDietary ? `${id}-${member.slug}-dietary` : undefined}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      updateDraft(member.slug, { hasDietary: checked });
+                      if (checked) {
+                        const noteId = `${id}-${member.slug}-dietary`;
+                        requestAnimationFrame(() => document.getElementById(noteId)?.focus());
+                      }
+                    }}
+                  />
+                  <span>
+                    Dietary restrictions or allergies<span className="sr-only"> for {member.first}</span>
+                  </span>
                 </label>
-                <textarea
-                  id={`${id}-${member.slug}-dietary`}
-                  className="reply-field__input reply-field__input--text"
-                  rows={2}
-                  maxLength={DIETARY_MAX_LENGTH}
-                  placeholder="e.g. no shellfish, nut allergy"
-                  value={draft.dietary}
-                  aria-invalid={own?.field === 'dietary' || undefined}
-                  aria-describedby={own?.field === 'dietary' ? problemId : undefined}
-                  onChange={(e) => updateDraft(member.slug, { dietary: e.target.value })}
-                />
+                {draft.hasDietary && (
+                  <textarea
+                    id={`${id}-${member.slug}-dietary`}
+                    className="reply-field__input reply-field__input--text"
+                    rows={1}
+                    ref={fitToText}
+                    maxLength={DIETARY_MAX_LENGTH}
+                    placeholder="Dietary"
+                    aria-label={`${member.first}’s dietary restrictions or allergies`}
+                    value={draft.dietary}
+                    aria-invalid={own?.field === 'dietary' || undefined}
+                    aria-describedby={own?.field === 'dietary' ? problemId : undefined}
+                    onChange={(e) => {
+                      fitToText(e.target);
+                      updateDraft(member.slug, { dietary: e.target.value });
+                    }}
+                  />
+                )}
                 {own?.field === 'dietary' && message}
               </div>
             )}
