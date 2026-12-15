@@ -72,18 +72,24 @@ If the theme changes, re-derive `ink` as a darker shade of the new primary and r
 
 ### Welcome letter band (rose photo)
 
-The welcome letter sits on a frosted-glass card over a champagne-toned photo of roses
-(`public/img/welcome-roses-*`). The photo and card look the same in every theme, so these tokens
-are not themed. The card's veil is `sepia` at 58% (62% at 56rem and below, where the rose can sit
-behind it), over a 16px backdrop blur. Contrast is measured on the veil over the brightest pixel
-of the photo behind the card, from screenshots at 375, 768, 1024, 1280, 1440 and 1920 wide.
+The welcome letter sits on a frosted-glass card over a photo of roses (`public/img/welcome-roses-*`,
+toned champagne in the file). The page mutes it (`saturate(0.4)`) and lays `hunter` over it with
+`mix-blend-mode: color` at 42%, so the band reads as a soft forest green under the hero's grass
+(Debbie's hunter green, kept cool so it never turns yellow-green). The photo and card look the same
+in every theme, so these tokens are not themed. The card's veil is `hunter-deep` at 58% (62% at
+56rem and below, where the rose can sit behind it), over a 16px backdrop blur. Contrast is measured
+on the veil over the brightest pixel of the photo behind the card, from screenshots: at 1024 wide
+(the lowest before) letter body 5.04, sign-off 5.89 (espresso measured the same way: 4.97, 5.81); at
+375 wide body 4.83, sign-off 5.65.
 
-| Token         | Hex       | Contrast / use                                         |
-| ------------- | --------- | ------------------------------------------------------ |
-| sepia         | `#2B2018` | the photo's deepest shade: band edges, the card's veil |
-| champagne     | `#F6EAD4` | hairlines, crest, diamond; the photos' film warmth    |
-| on-photo      | `#FBF6EC` | sign-off and crest letters; 5.3 or better on the card  |
-| on-photo-muted| `#EFE4D0` | letter body; 4.5 or better on the card (lowest 1024px) |
+| Token         | Hex       | Contrast / use                                          |
+| ------------- | --------- | ------------------------------------------------------- |
+| hunter        | `#355E3B` | the tone over the rose photo; never text                |
+| hunter-deep   | `#16231A` | band edges, the card's veil                             |
+| sepia         | `#2B2018` | the polaroids' film only                                |
+| champagne     | `#F6EAD4` | hairlines, crest, diamond; the photos' film warmth     |
+| on-photo      | `#FBF6EC` | sign-off and crest letters; 5.6 or better on the card   |
+| on-photo-muted| `#EFE4D0` | letter body; 4.8 or better on the card (lowest: phones) |
 
 ## Center Court
 
