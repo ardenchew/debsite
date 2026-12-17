@@ -45,12 +45,10 @@
   --color-on-photo: #fbf6ec; /* letter sign-off on the glass card */
   --color-on-photo-muted: #efe4d0; /* letter body on the glass card */
 
-  /* The Plan your trip band: the water of the watercolor map of Newport, the same in every theme
-     since the map isn't themed. Every theme's text colors pass AA on --color-map-water (Harbor's
-     accent is lowest at 4.7:1). --color-map-wash is the map's own water, sampled: only behind the
-     map, never under text. */
+  /* The Plan your trip band: the pale water of the watercolor map of Newport, the same in every
+     theme since the map isn't themed. Behind the band's painted texture, and (lightened with
+     --color-surface) the clear wash its text sits on. Every theme's text colors pass AA on it. */
   --color-map-water: #e3edf5;
-  --color-map-wash: #cfe3ef;
 
   /* Materials of the welcome collage, since removed. Nothing on the page uses them now; the admin
      theme editor (src/themes/shared.ts) still sets them for its palettes. */
@@ -1519,7 +1517,7 @@ fieldset {
 }
 
 /* Gifts: the brass script title over the note and registry button, with the two Honey Deuces to
-   their right (between the title and the note on phones). Plain background. */
+   their left (between the title and the note on phones). Plain background. */
 .gifts__inner {
   max-width: 48rem;
   margin: 0 auto;
@@ -1527,10 +1525,10 @@ fieldset {
 
 .gifts__body {
   display: grid;
-  grid-template-columns: minmax(0, 26rem) minmax(0, 9.6rem);
+  grid-template-columns: minmax(0, 9.6rem) minmax(0, 26rem);
   grid-template-areas:
-    'title art'
-    'text art';
+    'art title'
+    'art text';
   grid-template-rows: auto 1fr;
   justify-content: center;
   align-items: center;
@@ -1966,28 +1964,33 @@ a.gifts__button:focus-visible {
   color: var(--color-muted);
 }
 
-/* Plan your trip: a band of the map's pale water. On wide screens the watercolor map of Newport
-   sits on the left, a little askew, its edges melting into the band; the heading and the list of
-   things to do are on the right. Each pin drops in once the map scrolls into view, and the chosen
+/* Plan your trip: a band of the map's own watercolor water (a patch of the painting, lightened a
+   little). On wide screens the heading and the list of things to do are on the left, each on a
+   soft clearing of paler wash, and the watercolor map of Newport is on the right, a little askew,
+   its edges melting into the painted water. Each pin drops in once the map scrolls into view, and the chosen
    thing's pin turns to the accent. Pins use --color-on-primary on --color-primary or --color-accent. */
 .info--plan {
-  /* Soft blooms of paler water over the band's blue: only ever lighter, so text keeps its contrast. */
+  isolation: isolate;
   background-color: var(--color-map-water);
-  background-image:
-    radial-gradient(ellipse 45% 35% at 78% 22%, color-mix(in srgb, var(--color-map-water), var(--color-surface) 55%), transparent),
-    radial-gradient(ellipse 40% 45% at 92% 85%, color-mix(in srgb, var(--color-map-water), var(--color-surface) 40%), transparent),
-    radial-gradient(ellipse 35% 30% at 10% 8%, color-mix(in srgb, var(--color-map-water), var(--color-surface) 35%), transparent);
+  background-image: url('/img/plan-water.jpg');
+  background-image: image-set(
+    url('/img/plan-water.avif') type('image/avif'),
+    url('/img/plan-water.webp') type('image/webp'),
+    url('/img/plan-water.jpg') type('image/jpeg')
+  );
+  background-size: cover;
+  background-position: center;
   /* The tilted map and its mat reach past the screen's edge on phones. */
   overflow-x: clip;
 }
 
 .plan__layout {
   display: grid;
-  grid-template-columns: minmax(0, 31rem) minmax(0, 27rem);
+  grid-template-columns: minmax(0, 27rem) minmax(0, 31rem);
   grid-template-areas:
-    'map head'
-    'map list'
-    'map aside';
+    'head map'
+    'list map'
+    'aside map';
   grid-template-rows: auto auto 1fr;
   justify-content: center;
   align-items: start;
@@ -1996,6 +1999,31 @@ a.gifts__button:focus-visible {
 
 .plan__head {
   grid-area: head;
+}
+
+/* The text's clearing: a soft-edged wash of paler water under the heading, the list and the aside.
+   The painted water's darkest dots show through it at no more than 15%, so every theme's text still
+   passes AA (lowest: 4.6:1). On wide screens the three clearings run together into one column. */
+/* Positioned, but no stacking context of their own: every clearing sits at z-index -1 in the
+   section's, under all of its text, so one clearing never veils a neighbour's words. */
+.plan__head,
+.plan__list,
+.plan__aside {
+  position: relative;
+}
+
+.plan__head::before,
+.plan__list::before,
+.plan__aside::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  /* The blur softens about 2rem in from the edge, so the inset keeps the text on the full wash. */
+  inset: -2.5rem -3rem;
+  background: color-mix(in srgb, color-mix(in srgb, var(--color-map-water), var(--color-surface) 50%) 85%, transparent);
+  border-radius: 2rem;
+  filter: blur(1rem);
+  pointer-events: none;
 }
 
 .plan__script {
@@ -2026,17 +2054,6 @@ a.gifts__button:focus-visible {
   isolation: isolate;
   align-self: center;
   transform: rotate(-2.5deg);
-}
-
-/* A pool of the map's own water spreading out behind it, so its faded edges sink into the band. */
-.plan__map::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -8% -10%;
-  background: radial-gradient(closest-side, var(--color-map-wash) 55%, transparent);
-  filter: blur(1.5rem);
-  pointer-events: none;
 }
 
 .plan__paper {
@@ -2305,6 +2322,15 @@ button.plan__pick:hover {
     grid-template-columns: minmax(0, 32rem);
     grid-template-areas: 'head' 'map' 'list' 'aside';
     grid-template-rows: none;
+  }
+
+  .info--plan {
+    background-image: url('/img/plan-water-tall.jpg');
+    background-image: image-set(
+      url('/img/plan-water-tall.avif') type('image/avif'),
+      url('/img/plan-water-tall.webp') type('image/webp'),
+      url('/img/plan-water-tall.jpg') type('image/jpeg')
+    );
   }
 
   .plan__head,
