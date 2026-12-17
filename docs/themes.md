@@ -207,8 +207,8 @@ Great Vibes), whose fonts are kept as `CHAMBORD_FONTS` in `src/themes/fonts.ts`.
 | text           | `#1E3324` | same        | 11.98 on bg, 13.51 on surface, 9.22 on a stripe       |
 | muted          | `#4F5B53` | same        | 6.30 on bg, 7.11 on surface, 4.85 on a stripe         |
 | primary        | `#355E3B` | same        | 6.61 on bg; white on it 7.46                          |
-| secondary      | `#BB8587` | `#765455`   | 5.87 on bg, 6.63 on surface; white on it 6.63         |
-| accent         | `#BB8587` | `#765455`   | 5.87 on bg, 6.63 on surface, 4.52 on a stripe         |
+| secondary      | `#BB8587` | `#874651`   | 6.15 on bg, 6.94 on surface; white on it 6.94         |
+| accent         | `#BB8587` | `#874651`   | 6.15 on bg, 6.94 on surface, 4.73 on a stripe         |
 | ornament       | `#BB8587` | same        | decorative only (2.73 on bg, 3.08 on surface)         |
 | border         | `#A4A27F` | same        | decorative only (2.31 on bg)                          |
 | court / tint   | `#365E3B` | at 18%      | stripes `#D2D7CB`                                     |
@@ -222,14 +222,19 @@ and 2.10:1 on a stripe, below AA's 4.5:1 for small text. White text on it is 3.0
 text color on it 4.39:1, so it can't be a button fill behind text either. So:
 
 - **Small accent text** (eyebrows, times, labels, "The wedding day", links' underlines, the RSVP
-  form's lines and focus rings): `--color-accent` is `#765455`, the same rose darkened until it
-  passes on every ground it sits on (4.52:1 on a stripe, its hardest).
+  form's lines and focus rings): `--color-accent` is `#874651`, the same rose darkened, keeping its
+  pink (6.15:1 on the background, 4.73:1 on a stripe, its hardest ground).
 - **Secondary text and fills** (hovers, outline buttons, the button hover fill behind white text):
-  `--color-secondary` is the same `#765455` (white on it 6.63:1).
+  `--color-secondary` is the same `#874651` (white on it 6.94:1).
 - **Ornaments** keep the chosen `#BB8587` through `--color-ornament` (list above).
 
-`#8C6465` would be the lightest rose that passes on the background (4.51:1), but it fails on a stripe
-(3.47:1), where the schedule's accent text sits.
+The first pass used `#765455`, which also passed but lost half the rose's saturation and read
+grey-brown next to the green: the site felt flat. On 2026-12-17 the user compared that with three
+layered variants drawn from their inspiration board (Olive Petal `#A3A380`, Golden Clover `#D7CE93`,
+Arctic Daisy `#EFEBCE`, Rose Blush `#D8A48F`, Peach Blossom `#BB8588`) and kept the plain richer rose.
+Rejected, for the record: a daisy-cream background (`#F3EFE0`, read as a yellow film), Golden Clover
+ornaments (`#A8994F`) and border (`#C9BD7E`), sage stripes (`#8A9A7A` at 35%), olive stripes
+(`#A3A380` at 35-50%), blush cards (`#FCF4EF`) and a deeper page (`#F0EDE5`) to lift the cards.
 
 ## Comparing themes on the Admin page
 

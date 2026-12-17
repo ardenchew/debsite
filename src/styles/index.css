@@ -2,7 +2,7 @@
  * Theme: "Chambord" (the default since 2026-12-17, the user's palette). Hunter green on sailcloth,
  * with a dusty rose and an olive border; Harbor Regatta's fonts. The rose as chosen (#bb8587) fails
  * as small text (2.7:1 on bg), so text, focus rings and fills behind text use a deeper shade of it
- * (--color-accent / --color-secondary, #765455) and the chosen rose stays on purely decorative rules
+ * (--color-accent / --color-secondary, #874651) and the chosen rose stays on purely decorative rules
  * and ornaments (--color-ornament). docs/themes.md lists every substitution with ratios. Harbor
  * Regatta and Strawberry Matcha can be previewed with ?theme=harbor / ?theme=matcha. Build on these
  * tokens rather than hard-coding colors or fonts. The fonts are loaded in index.html.
@@ -13,8 +13,8 @@
   --color-text: #1e3324; /* deep hunter, 12.0:1 on bg, 9.2:1 on a stripe */
   --color-muted: #4f5b53; /* green-grey, 6.3:1 on bg, 4.9:1 on a stripe */
   --color-primary: #355e3b; /* hunter green, 6.6:1 on bg; white on it 7.5:1 */
-  --color-secondary: #765455; /* the palette's rose #bb8587, deepened to pass as text (5.9:1 on bg) and behind white text (6.6:1) */
-  --color-accent: #765455; /* the same deepened rose: small text 5.9:1 on bg, 4.5:1 on a stripe; focus rings, input lines */
+  --color-secondary: #874651; /* the palette's rose #bb8587, deepened (keeping its pink) to pass as text (6.2:1 on bg) and behind white text (6.9:1) */
+  --color-accent: #874651; /* the same deepened rose: small text 6.2:1 on bg, 4.7:1 on a stripe; focus rings, input lines */
   --color-border: #a4a27f; /* olive; decorative only, not for text */
   --color-on-primary: #ffffff;
   /* The palette's rose exactly as chosen, for decorative rules, frames and ornaments only (the
@@ -5261,3 +5261,4 @@ button.admin-button--danger:hover:not(:disabled) {
     margin: 0;
   }
 }
+

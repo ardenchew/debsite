@@ -73,7 +73,7 @@ hard-code a color or font family elsewhere:
 
 Current theme, "Chambord" (the user's palette, a provisional pick; the user may switch): bg `#F4F1EA`,
 surface `#FFFFFF`, text `#1E3324`, muted `#4F5B53`, primary (hunter green) `#355E3B`, secondary and
-accent `#765455` (the user's rose `#BB8587`, deepened to pass as text), `--color-ornament` `#BB8587`
+accent `#874651` (the user's rose `#BB8587`, deepened to pass as text, keeping its pink), `--color-ornament` `#BB8587`
 (the rose as chosen, decorative rules and ornaments only), border (olive) `#A4A27F`; Playfair Display
 / Source Sans 3 / Cormorant SC / Pinyon Script. The previous default, "Harbor Regatta" (navy,
 sailcloth, hydrangea, brass, same fonts), is the `?theme=harbor` preview. Every candidate theme, with hex values, fonts, Google Fonts URLs and contrast

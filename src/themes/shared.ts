@@ -98,8 +98,8 @@ export const CHAMBORD: Palette = {
   muted: '#4F5B53',
   primary: '#355E3B',
   // The user's rose is #BB8587; as text it fails AA (2.7:1), so the site uses it deepened.
-  secondary: '#765455',
-  accent: '#765455',
+  secondary: '#874651',
+  accent: '#874651',
   border: '#A4A27F',
   court: '#365E3B',
   courtTint: 18,

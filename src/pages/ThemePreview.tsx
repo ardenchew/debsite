@@ -106,15 +106,15 @@ const DIRECTIONS: Direction[] = [
   {
     name: 'Chambord',
     tagline:
-      'The site’s theme: hunter green on sailcloth with a dusty rose (deepened to #765455 for text; #BB8587 on ornaments) and an olive border, in Harbor’s fonts.',
+      'The site’s theme: hunter green on sailcloth with a dusty rose (deepened to #874651 for text; #BB8587 on ornaments) and an olive border, in Harbor’s fonts.',
     palette: {
       bg: '#F4F1EA',
       surface: '#FFFFFF',
       text: '#1E3324',
       muted: '#4F5B53',
       primary: '#355E3B',
-      secondary: '#765455',
-      accent: '#765455',
+      secondary: '#874651',
+      accent: '#874651',
       border: '#A4A27F',
     },
     display: 'Playfair Display',
