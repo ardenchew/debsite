@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 
 /*
  * The weekend's practical information, in three sections between the Schedule and Gifts:
- * Accommodations (the Info tab's target, id "info"), Travel ("travel") and Plan your trip ("plan").
+ * Accommodations (the Info tab's target, id "info"), Travel ("travel") and Plan your trip ("plan",
+ * in PlanSection.tsx).
  * The copy is placeholder until the couple confirms it: anything not yet settled is marked with a
  * small "TBD" tag. It isn't editable from Admin yet.
  */
@@ -178,68 +179,6 @@ export function TravelSection() {
             </p>
           </article>
         </div>
-      </div>
-    </section>
-  );
-}
-
-const THINGS_TO_DO = [
-  {
-    name: 'The Cliff Walk',
-    text: 'Three and a half miles along the ocean, between the mansions’ lawns and the rocks. The first stretch from Memorial Boulevard is an easy, paved stroll.',
-  },
-  {
-    name: 'The Mansions',
-    text: 'The Breakers, Marble House and The Elms, the Gilded Age “summer cottages” of Bellevue Avenue, are open for tours.',
-  },
-  {
-    name: 'Bowen’s Wharf',
-    text: 'Cobblestones, shops and oyster bars on the harbor, with Bannister’s Wharf and Thames Street next door.',
-  },
-  {
-    name: 'Ocean Drive',
-    text: 'Ten miles of coastline by car or bike, past Brenton Point, a good place to watch the sun set over the bay.',
-  },
-  {
-    name: 'The Tennis Hall of Fame',
-    text: 'The museum in the old Newport Casino, where the US National Championships were first played in 1881.',
-  },
-  {
-    name: 'A sail on the harbor',
-    text: 'Schooners and harbor tours leave from the wharves through mid-October. Times and booking vary by season.',
-  },
-];
-
-export function PlanSection() {
-  return (
-    <section id="plan" className="section info info--plan" aria-labelledby="plan-title">
-      <div className="info__inner info__inner--wide">
-        <header className="plan__head">
-          <p className="plan__script" aria-hidden="true">
-            Newport
-          </p>
-          <h2 id="plan-title" className="plan__title">
-            Plan your trip
-          </h2>
-          <p className="info-head__lede">
-            If you can stay a little longer, here are a few of our favorite ways to spend an early
-            October day by the sea.
-          </p>
-        </header>
-
-        <ol className="plan__list">
-          {THINGS_TO_DO.map((thing, i) => (
-            <li key={thing.name} className="plan__item">
-              <span className="plan__number" aria-hidden="true">
-                No. {i + 1}
-              </span>
-              <h3 className="plan__name">{thing.name}</h3>
-              <p>{thing.text}</p>
-            </li>
-          ))}
-        </ol>
-
-        <p className="plan__aside">More recommendations, restaurants included, to come.</p>
       </div>
     </section>
   );

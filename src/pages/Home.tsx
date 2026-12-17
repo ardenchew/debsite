@@ -6,7 +6,8 @@ import { HOME_PATH, RSVP_PATH, SECTION_PARTS, SECTIONS, sectionForPath, type Scr
 import { FaqSection } from '../sections/FaqSection';
 import { GiftsSection } from '../sections/GiftsSection';
 import { Hero } from '../sections/Hero';
-import { AccommodationsSection, PlanSection, TravelSection } from '../sections/InfoSections';
+import { AccommodationsSection, TravelSection } from '../sections/InfoSections';
+import { PlanSection } from '../sections/PlanSection';
 import { ScheduleSection } from '../sections/ScheduleSection';
 import { WelcomeSection } from '../sections/WelcomeSection';
 import { prefersReducedMotion } from '../utils/motion';
