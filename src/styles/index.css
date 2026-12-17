@@ -1,35 +1,41 @@
 /*
- * Theme: "Harbor Regatta". Harbor navy on sailcloth, hydrangea blue, a brass cleat. The other
- * candidate themes are in docs/themes.md; Chambord and Strawberry Matcha can be previewed with
- * ?theme=chambord / ?theme=matcha. Build on these tokens rather than hard-coding colors or fonts.
- * The fonts are loaded in index.html. Every text color passes WCAG AA (4.5:1) on --color-bg and
- * --color-surface, and --color-on-primary passes on --color-primary and --color-secondary.
+ * Theme: "Chambord" (the default since 2026-12-17, the user's palette). Hunter green on sailcloth,
+ * with a dusty rose and an olive border; Harbor Regatta's fonts. The rose as chosen (#bb8587) fails
+ * as small text (2.7:1 on bg), so text, focus rings and fills behind text use a deeper shade of it
+ * (--color-accent / --color-secondary, #765455) and the chosen rose stays on purely decorative rules
+ * and ornaments (--color-ornament). docs/themes.md lists every substitution with ratios. Harbor
+ * Regatta and Strawberry Matcha can be previewed with ?theme=harbor / ?theme=matcha. Build on these
+ * tokens rather than hard-coding colors or fonts. The fonts are loaded in index.html.
  */
 :root {
   --color-bg: #f4f1ea; /* sailcloth */
   --color-surface: #ffffff; /* cards, inputs */
-  --color-text: #15223b; /* 14.1:1 on bg */
-  --color-muted: #4e5a6e; /* 6.2:1 on bg */
-  --color-primary: #1b2f4e; /* harbor navy, 11.9:1 on bg */
-  --color-secondary: #46698e; /* hydrangea blue, 5.1:1 on bg */
-  --color-accent: #84622a; /* brass, 5.0:1 on bg: small text, rules, ornaments */
-  --color-border: #d6d0c2; /* decorative only, not for text */
+  --color-text: #1e3324; /* deep hunter, 12.0:1 on bg, 9.2:1 on a stripe */
+  --color-muted: #4f5b53; /* green-grey, 6.3:1 on bg, 4.9:1 on a stripe */
+  --color-primary: #355e3b; /* hunter green, 6.6:1 on bg; white on it 7.5:1 */
+  --color-secondary: #765455; /* the palette's rose #bb8587, deepened to pass as text (5.9:1 on bg) and behind white text (6.6:1) */
+  --color-accent: #765455; /* the same deepened rose: small text 5.9:1 on bg, 4.5:1 on a stripe; focus rings, input lines */
+  --color-border: #a4a27f; /* olive; decorative only, not for text */
   --color-on-primary: #ffffff;
+  /* The palette's rose exactly as chosen, for decorative rules, frames and ornaments only (the
+     menu's frame and dots, the invitation cards' double rules and corners, the schedule's connector
+     lines and slot rules). At 2.7:1 on bg it is never used for text or controls. */
+  --color-ornament: #bb8587;
   /* Sampled from the sign-in page as drawn on a phone: the top row of its sky (under the wash) and
      the bottom row of the court. Only for the sign-in page's edge bands, browser bars and the area
      past the page, never for text. */
   --color-painting-sky: #d8dfd5;
   --color-painting-grass: #c4cf94;
 
-  /* The dark welcome band under the hero. Text tokens pass AA on --color-ink and --color-primary. */
-  --color-ink: #0e1a2e; /* deep harbor at night, darker than primary */
-  --color-on-dark: #f4f1ea; /* 15.4:1 on ink */
-  --color-on-dark-muted: #c3cad6; /* 10.6:1 on ink */
-  --color-accent-on-dark: #c9a45c; /* polished brass, 7.4:1 on ink: small text, rules */
-  --color-shadow: #04080f; /* shadows cast on the dark band */
+  /* The dark band. Text tokens pass AA on --color-ink and --color-ink-glow. */
+  --color-ink: #203b26; /* deep hunter */
+  --color-on-dark: #ffffff; /* 12.2:1 on ink */
+  --color-on-dark-muted: #d2d8d4; /* 8.5:1 on ink, 5.2:1 on ink-glow */
+  --color-accent-on-dark: #f4f1ea; /* sailcloth, 10.9:1 on ink, 6.6:1 on ink-glow */
+  --color-shadow: #08120b; /* shadows cast on the dark band */
   /* The lighter pool behind the collage. Its own token (not --color-primary), so a theme can
      recolor the band independently of primary. */
-  --color-ink-glow: #1b2f4e;
+  --color-ink-glow: #355e3b;
 
   /* The welcome letter's band: a champagne-toned photo of roses, the same in every theme, so these
      tokens are not themed. Sepia is the photo's deepest shade (the hero's foot and the band's top
@@ -42,17 +48,17 @@
   /* Materials of the welcome collage, since removed. Nothing on the page uses them now; the admin
      theme editor (src/themes/shared.ts) still sets them for its palettes. */
   --color-paper: #f2ece0; /* off-white letterpress stock */
-  --color-grass: #3e5c3a; /* mown grass court */
+  --color-grass: #365e3b; /* mown grass court */
 
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-accent: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif; /* small caps flourish */
   --font-script: 'Pinyon Script', 'Snell Roundhand', cursive; /* invitation script, display sizes only */
 
-  /* Grass-court green, only as a faint tint (the Schedule's mown stripes), never for text. At 7%
-     over --color-bg every text color above still passes AA. */
-  --color-court: #3d6a40;
-  --court-tint: 7%; /* how strongly the court shows in the Schedule's stripes */
+  /* Hunter green, only as a tint (the Schedule's mown stripes), never for text. At 18% over
+     --color-bg every text color above still passes AA on a stripe. */
+  --color-court: #365e3b;
+  --court-tint: 18%; /* hunter stripes #d2d7cb over the sailcloth */
 
   --nav-h: 3.5rem; /* the room the signed-in menu holds at the top of the page */
   --nav-float-h: 6rem; /* the floating menu card, script name and tabs */
@@ -69,40 +75,35 @@
 }
 
 /*
- * Theme preview: "Chambord", Debbie's brief: hunter green stripes, chartreuse, Chambord red and pink,
- * a little more girly. Applied only with ?theme=chambord (src/theme.ts, which also loads its fonts).
- * Background and cards are Harbor Regatta's sailcloth and white (the user's call); pink borders and
- * a raspberry accent; chartreuse on the dark band and the collage's court scrap. The stripes are
- * hunter green at 18% (band #d2d7cb: muted 4.85, accent 4.57 on it). Every text color passes AA.
+ * Theme preview: "Harbor Regatta", the previous default: harbor navy on sailcloth, hydrangea blue,
+ * a brass cleat. Applied only with ?theme=harbor (src/theme.ts). Same fonts as the default.
  */
-html[data-theme='chambord'] {
-  --color-bg: #f4f1ea; /* sailcloth, as Harbor Regatta */
-  --color-surface: #ffffff; /* cards, inputs, as Harbor Regatta */
-  --color-text: #1e3324; /* 12.0:1 on bg */
-  --color-muted: #4f5b53; /* 6.3:1 on bg */
-  --color-primary: #355e3b; /* hunter green, 6.6:1 on bg */
-  --color-secondary: #7a1f3d; /* Chambord red, 8.9:1 on bg */
-  --color-accent: #9e3560; /* raspberry pink, 5.9:1 on bg: small text, rules, ornaments */
-  --color-border: #f2bfcd; /* pink; decorative only */
+html[data-theme='harbor'] {
+  --color-bg: #f4f1ea; /* sailcloth */
+  --color-surface: #ffffff; /* cards, inputs */
+  --color-text: #15223b; /* 14.1:1 on bg */
+  --color-muted: #4e5a6e; /* 6.2:1 on bg */
+  --color-primary: #1b2f4e; /* harbor navy, 11.9:1 on bg */
+  --color-secondary: #46698e; /* hydrangea blue, 5.1:1 on bg */
+  --color-accent: #84622a; /* brass, 5.0:1 on bg: small text, rules, ornaments */
+  --color-border: #d6d0c2; /* decorative only, not for text */
   --color-on-primary: #ffffff;
-  --color-ink: #1f3b26;
-  --color-on-dark: #ffffff; /* 12.3:1 on ink, 7.5:1 on glow */
-  --color-on-dark-muted: #f4c2d0; /* pink, 7.9:1 on ink, 4.8:1 on glow */
-  --color-accent-on-dark: #c8d64f; /* chartreuse, 7.7:1 on ink, 4.7:1 on glow */
-  --color-shadow: #08120b;
-  --color-ink-glow: #355e3b;
-  --color-paper: #fff9f8;
-  --color-grass: #c8d64f; /* chartreuse court scrap in the collage (art only) */
-  --font-display: 'Bodoni Moda', 'Didot', Georgia, serif;
-  --font-accent: 'Italiana', 'Cormorant Garamond', Georgia, serif;
-  --font-script: 'Great Vibes', 'Pinyon Script', cursive;
-  --color-court: #355e3b;
-  --court-tint: 18%;
+  --color-ornament: #84622a; /* brass, as its accent */
+  --color-ink: #0e1a2e; /* deep harbor at night, darker than primary */
+  --color-on-dark: #f4f1ea; /* 15.4:1 on ink */
+  --color-on-dark-muted: #c3cad6; /* 10.6:1 on ink */
+  --color-accent-on-dark: #c9a45c; /* polished brass, 7.4:1 on ink: small text, rules */
+  --color-shadow: #04080f; /* shadows cast on the dark band */
+  --color-ink-glow: #1b2f4e;
+  --color-paper: #f2ece0; /* off-white letterpress stock */
+  --color-grass: #3e5c3a; /* mown grass court */
+  --color-court: #3d6a40;
+  --court-tint: 7%; /* how strongly the court shows in the Schedule's stripes */
 }
 
 /*
  * Theme preview: "Strawberry Matcha", applied only when <html data-theme="matcha"> (see
- * src/theme.ts: open the site with ?theme=matcha). Harbor Regatta, above, is the default.
+ * src/theme.ts: open the site with ?theme=matcha). Chambord, above, is the default.
  * Blossom pinks and Warm Fog from the user's palette card, forest green and cream sampled from the
  * reference wedding sites. The page is the references' cream: Warm Fog as the page background
  * washed everything out, so the pink now comes through the rose accents, borders and berry details.
@@ -120,6 +121,7 @@ html[data-theme='matcha'] {
   --color-accent: #6e3a3f; /* rose-brown, 8.5:1 on bg: small text, rules, ornaments */
   --color-border: #d3a19f; /* dusty rose between Berry Good and Blossom; decorative only */
   --color-on-primary: #fef8ef;
+  --color-ornament: #6e3a3f;
 
   /* The welcome band: deep forest. Text checked on ink and on the lighter ink-glow. */
   --color-ink: #1c2519;
@@ -345,7 +347,7 @@ fieldset {
   position: absolute;
   inset: 4px;
   z-index: -1;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-ornament) 45%, transparent);
   border-radius: calc(var(--nav-radius) - 4px);
   pointer-events: none;
   opacity: 0;
@@ -359,7 +361,7 @@ fieldset {
   top: 50%;
   width: 5px;
   height: 5px;
-  background: var(--color-accent);
+  background: var(--color-ornament);
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
@@ -469,7 +471,7 @@ fieldset {
   left: calc(var(--tab-gap) / -2);
   width: 4px;
   height: 4px;
-  background: color-mix(in srgb, var(--color-accent) 70%, transparent);
+  background: color-mix(in srgb, var(--color-ornament) 70%, transparent);
   transform: translate(-50%, -50%) rotate(45deg);
   pointer-events: none;
 }
@@ -720,7 +722,7 @@ fieldset {
     backdrop-filter: blur(12px);
     border: 1px solid var(--color-border);
     border-radius: var(--nav-radius);
-    outline: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+    outline: 1px solid color-mix(in srgb, var(--color-ornament) 45%, transparent);
     outline-offset: -5px;
     box-shadow: 0 1rem 2rem -0.5rem color-mix(in srgb, var(--color-primary) 25%, transparent);
   }
@@ -766,7 +768,7 @@ fieldset {
     width: 7rem;
     height: 1px;
     margin: 0.6rem 0 0.4rem;
-    background: linear-gradient(90deg, transparent, var(--color-accent) 30%, var(--color-accent) 70%, transparent);
+    background: linear-gradient(90deg, transparent, var(--color-ornament) 30%, var(--color-ornament) 70%, transparent);
   }
 
   .nav__panel-rule::after {
@@ -776,7 +778,7 @@ fieldset {
     top: 50%;
     width: 5px;
     height: 5px;
-    background: var(--color-accent);
+    background: var(--color-ornament);
     box-shadow: 0 0 0 3px var(--color-bg);
     transform: translate(-50%, -50%) rotate(45deg);
   }
@@ -919,7 +921,7 @@ fieldset {
   width: 3rem;
   height: 1px;
   margin: 0.5rem auto 0.55rem;
-  background: var(--color-accent);
+  background: var(--color-ornament);
 }
 
 .hero__media {
@@ -1812,12 +1814,12 @@ html:has(.rsvp-dialog[open]) {
 
 .rsvp-card::before {
   inset: 4px;
-  border: 1.5px solid var(--color-accent);
+  border: 1.5px solid var(--color-ornament);
 }
 
 .rsvp-card::after {
   inset: 10px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-ornament);
 }
 
 .rsvp-corner,
@@ -2494,7 +2496,7 @@ html:has(.rsvp-dialog[open]) {
 .reply-ornament {
   display: block;
   margin: 0.5rem auto 0;
-  color: var(--color-accent);
+  color: var(--color-ornament);
 }
 
 .reply-thanks {
@@ -2899,19 +2901,19 @@ html.signin-page body {
 
 .signin__card::before {
   inset: 4px;
-  border: 1.5px solid var(--color-accent);
+  border: 1.5px solid var(--color-ornament);
 }
 
 .signin__card::after {
   inset: 10px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-ornament);
 }
 
 .signin__corner,
 .signin__crest {
   position: absolute;
   z-index: 1;
-  color: var(--color-accent);
+  color: var(--color-ornament);
   pointer-events: none;
 }
 
@@ -3580,7 +3582,7 @@ html.signin-page body {
 
 /* The branches into and out of the focused day, traced in brass over the rest. */
 .bracket__branch--lit {
-  stroke: var(--color-accent);
+  stroke: var(--color-ornament);
   stroke-width: 1.25;
   stroke-dasharray: 1;
   animation: bracket-trace 0.6s ease-out both;
@@ -3726,7 +3728,7 @@ html.signin-page body {
   padding: 0.75rem 1rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-left: 3px solid var(--color-accent);
+  border-left: 3px solid var(--color-ornament);
   border-radius: 2px;
   box-shadow: 0 0.6rem 1.5rem color-mix(in srgb, var(--color-primary) 9%, transparent);
   transition:
