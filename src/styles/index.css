@@ -31,19 +31,13 @@
      recolor the band independently of primary. */
   --color-ink-glow: #1b2f4e;
 
-  /* The welcome letter's band: a photo of roses toned sage, the same in every theme, so
+  /* The welcome letter's band: a photo of roses in its own champagne, the same in every theme, so
      these tokens are not themed. The card's text is measured on the glass over the photo's
      brightest part. */
-  --color-sepia: #2b2018; /* espresso: the polaroids' film (the band itself is sage now) */
+  --color-sepia: #2b2018; /* espresso: the seam the hero fades into, the card's veil, the polaroids' film */
   --color-champagne: #f6ead4; /* the glass card's hairlines */
   --color-on-photo: #fbf6ec; /* letter sign-off on the glass card */
   --color-on-photo-muted: #efe4d0; /* letter body on the glass card */
-  /* The rose band's colors: a soft sage laid over the muted rose photo (never for text); a deep
-     olive that veils the glass card; and a near-black strip between the hero and the band, which
-     both photos fade into and the divider sits on. Sepia stays for the polaroids' film. */
-  --color-band-tone: #a3a380;
-  --color-band-deep: #25261a;
-  --color-band-black: #0b0c0a; /* the near-black strip the divider sits on */
 
   /* Materials of the welcome collage, since removed. Nothing on the page uses them now; the admin
      theme editor (src/themes/shared.ts) still sets them for its palettes. */
@@ -985,7 +979,8 @@ fieldset {
   );
 }
 
-/* The foot of the photo: the grass fades into the near-black strip that the divider sits on. */
+/* The foot of the photo: the grass fades softly into espresso, the color the welcome band starts
+   with under the divider, so the two photos meet without a hard edge. */
 .hero__media::after {
   content: '';
   position: absolute;
@@ -998,10 +993,9 @@ fieldset {
   background: linear-gradient(
     to bottom,
     transparent,
-    color-mix(in srgb, var(--color-band-black) 12%, transparent) 25%,
-    color-mix(in srgb, var(--color-band-black) 40%, transparent) 50%,
-    color-mix(in srgb, var(--color-band-black) 78%, transparent) 72%,
-    var(--color-band-black) 90%
+    color-mix(in srgb, var(--color-sepia) 13%, transparent) 30%,
+    color-mix(in srgb, var(--color-sepia) 38%, transparent) 60%,
+    color-mix(in srgb, var(--color-sepia) 85%, transparent)
   );
 }
 
@@ -1081,7 +1075,7 @@ fieldset {
  *
  * The first carries the couple's letter on a frosted-glass card, over a photo of garden roses that
  * was toned champagne and softly blurred ahead of time (public/img/welcome-roses-*), then muted and
- * toned sage here, under a near-black strip that the hero photo also fades into. Film grain is
+ * muted a little here, under an espresso shade that the hero photo also fades into. Film grain is
  * laid over it here as a tiled SVG noise, so it stays crisp at any width and costs the image
  * nothing. The card sits at the left with the couple's photos in a two-by-two grid beside it;
  * phones stack the card and the photos over the rose. Its foot
@@ -1103,7 +1097,7 @@ fieldset {
   /* Sepia under the photo while it loads; nothing in the overlap, where the schedule shows through. */
   background: linear-gradient(
     to bottom,
-    var(--color-band-deep) calc(100% - var(--welcome-overlap)),
+    var(--color-sepia) calc(100% - var(--welcome-overlap)),
     transparent calc(100% - var(--welcome-overlap))
   );
 }
@@ -1134,7 +1128,7 @@ fieldset {
   width: 0.4rem;
   height: 0.4rem;
   background: var(--color-champagne);
-  box-shadow: 0 0 0 0.2rem var(--color-band-black);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-sepia) 70%, transparent);
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
@@ -1155,34 +1149,13 @@ fieldset {
 .welcome__photo img {
   max-width: none;
   object-fit: cover;
-  /* Muted first, so the sage below turns the roses soft, not yellow-green. */
-  filter: saturate(0.35);
+  /* A little muted, so the roses' champagne sits quietly behind the card. */
+  filter: saturate(0.55);
   object-position: 70% 38%; /* the large rose stays right of centre at every width */
 }
 
-/* The sage over the roses, in two layers: a light veil that lifts the dark photo toward the sage,
-   then a color blend that gives it the sage's hue while keeping the photo's light and shade. */
-.welcome__photo::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: var(--color-band-tone);
-  opacity: 0.3;
-}
-
-.welcome__photo::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--color-band-tone);
-  z-index: 2;
-  mix-blend-mode: color;
-  opacity: 0.75;
-}
-
-/* Edges: at the top, the near-black strip under the divider (the hero's foot fades into it from
-   above), easing out over the roses; and at the bottom, a long, eased fade into the schedule's sailcloth at the bottom. */
+/* Edges: at the top, the espresso the hero's grass fades into, easing out over the roses, so the
+   two photos run together across the divider; and at the bottom, a long, eased fade into the schedule's sailcloth at the bottom. */
 .welcome::after {
   content: '';
   position: absolute;
@@ -1192,12 +1165,10 @@ fieldset {
   background:
     linear-gradient(
       to bottom,
-      var(--color-band-black) 0%,
-      var(--color-band-black) 1rem,
-      color-mix(in srgb, var(--color-band-black) 75%, transparent) 3.5rem,
-      color-mix(in srgb, var(--color-band-black) 38%, transparent) 7rem,
-      color-mix(in srgb, var(--color-band-black) 12%, transparent) 10.5rem,
-      transparent 14rem,
+      color-mix(in srgb, var(--color-sepia) 85%, transparent) 0%,
+      color-mix(in srgb, var(--color-sepia) 51%, transparent) 3.5rem,
+      color-mix(in srgb, var(--color-sepia) 21%, transparent) 7.5rem,
+      transparent 12rem,
       transparent calc(100% - var(--welcome-overlap) - 9rem),
       color-mix(in srgb, var(--color-bg) 14%, transparent) calc(100% - var(--welcome-overlap) - 6.5rem),
       color-mix(in srgb, var(--color-bg) 42%, transparent) calc(100% - var(--welcome-overlap) - 4rem),
@@ -1352,7 +1323,7 @@ fieldset {
   }
 }
 
-/* The glass card: a deep olive veil and a blur of the photo behind it, a champagne hairline and a finer
+/* The glass card: an espresso veil and a blur of the photo behind it, a champagne hairline and a finer
    inset rule. Its text keeps AA over the brightest part of the photo behind it at every width (the
    veil is heavier on phones, where the rose can sit behind the card). The card looks the same in
    every theme: the themes' band accents (chartreuse, berry) fall short of AA on it. */
@@ -1367,8 +1338,8 @@ fieldset {
     clamp(1.75rem, 3.5vw, 2.75rem);
   text-align: left; /* the body; the sign-off sits at the right, as in a letter */
   white-space: pre-line; /* single line breaks typed on the Admin page show */
-  text-shadow: 0 1px 2px color-mix(in srgb, var(--color-band-deep) 55%, transparent);
-  background: color-mix(in srgb, var(--color-band-deep) 58%, transparent);
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--color-sepia) 55%, transparent);
+  background: color-mix(in srgb, var(--color-sepia) 58%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(1.1);
   backdrop-filter: blur(16px) saturate(1.1);
   box-shadow: 0 1.75rem 3.5rem -1.75rem color-mix(in srgb, var(--color-shadow) 70%, transparent);
@@ -1435,7 +1406,7 @@ fieldset {
   transform: translate(-50%, -50%);
   color: var(--color-champagne);
   font-family: var(--font-script);
-  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--color-band-deep) 60%, transparent));
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--color-sepia) 60%, transparent));
 }
 
 .welcome__crest .monogram-crest__letters {
@@ -1488,7 +1459,7 @@ fieldset {
   .welcome__letter {
     max-width: none;
     margin: 0 auto;
-    background: color-mix(in srgb, var(--color-band-deep) 62%, transparent); /* the rose can sit behind it */
+    background: color-mix(in srgb, var(--color-sepia) 62%, transparent); /* the rose can sit behind it */
   }
 }
 
