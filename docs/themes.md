@@ -2,8 +2,8 @@
 
 Five candidate themes for the site, drawn up for the venue: the International Tennis Hall of
 Fame (the old Newport Casino) in Newport, Rhode Island, with a Wimbledon, late-summer-into-fall,
-Newport-coastal feel. The site uses **Harbor Regatta**. Chambord (Debbie's brief) was the default
-briefly on 2026-12-12 before the user set Harbor Regatta back.
+Newport-coastal feel. The site uses **Chambord** (the user's palette, from 2026-12-17). Before that
+it used Harbor Regatta, which stays available as a preview.
 
 To switch themes, change the `--color-*` and `--font-*` values at the top of
 `src/styles/index.css` and the Google Fonts `<link>` in `index.html`. Every pairing listed below
@@ -11,16 +11,21 @@ was checked against WCAG AA (4.5:1 for normal text). While it exists, the `#/the
 (`src/pages/ThemePreview.tsx`) shows them side by side.
 
 To try a theme on the real site without changing it for anyone else, open the site with
-`?theme=<name>` (`chambord` or `matcha`): for example `/debsite/?theme=chambord#/home`. It sets
-`<html data-theme="chambord">`, whose token overrides live in `src/styles/index.css`, loads that
-theme's fonts, and remembers the choice in that browser (`src/theme.ts`). `?theme=default` goes back to the default.
+`?theme=<name>` (`harbor` or `matcha`): for example `/?theme=harbor#/home`. It sets
+`<html data-theme="harbor">`, whose token overrides live in `src/styles/index.css`, loads that
+theme's fonts if it has its own, and remembers the choice in that browser (`src/theme.ts`). `?theme=default` goes back to the default.
 
 Token roles: `bg` is the page background, `surface` cards and inputs, `text` body copy, `muted`
 secondary text, `primary` headings, links and button fills, `secondary` hover and secondary
 buttons, `accent` small text, rules and ornaments (not large fills), `border` decorative lines
-only (never text). `on-primary` is text on a primary or secondary fill.
+only (never text). `on-primary` is text on a primary or secondary fill. `ornament` (added with
+Chambord) is for purely decorative rules, frames and ornaments: the menu card's frame, corner
+diamonds and dots, the menu panel's rule, the rule before the hero's date, the sign-in and RSVP
+cards' double rules and corner ornaments, the RSVP thank-you ornament, and the schedule's lit
+connector lines and slot rules. Each theme sets it to its accent unless a chosen color only works
+as decoration.
 
-## Harbor Regatta (current)
+## Harbor Regatta (previous default; preview: `?theme=harbor`)
 
 Harbor navy on sailcloth, hydrangea blue, a brass cleat.
 
@@ -192,44 +197,53 @@ What clashes or needs a decision:
 - **Fonts.** The references use a thin, high-contrast serif in caps for titles plus a flowing
   script (for example Bodoni Moda or Italiana in caps with Pinyon Script). Not applied.
 
-## Chambord (preview: `?theme=chambord`)
+## Chambord (current)
 
-Debbie's brief: "hunter green and white stripes, chartreuse, chambord red and pink", and a slightly
-more girly vibe than Strawberry Matcha. At the user's request the page and cards now use Harbor
-Regatta's sailcloth `#F4F1EA` and white `#FFFFFF` (it started with a white page and blush cards); the pink lives in blush cards, pink borders and a raspberry accent; Chambord red is the
-secondary (headings' ampersand, outline buttons, event rules); chartreuse shows on the dark band (the
-sign-off) and the collage's grass-court scrap, never as text on a light ground (it fails there). It
-fonts load only while it's on (`THEME_FONTS` in `src/themes/fonts.ts`).
+The user's palette (2026-12-17), drawn up in the Admin Themes tab: hunter green on Harbor Regatta's
+sailcloth and white, a dusty rose and an olive border, in Harbor Regatta's fonts. It replaced the
+first Chambord (Debbie's brief: Chambord red, raspberry pink, chartreuse, Bodoni Moda / Italiana /
+Great Vibes), whose fonts are kept as `CHAMBORD_FONTS` in `src/themes/fonts.ts`.
 
-| Role           | Hex       | Notes                                   | Contrast                                  |
-| -------------- | --------- | --------------------------------------- | ----------------------------------------- |
-| bg             | `#F4F1EA` | sailcloth, as Harbor Regatta            |                                           |
-| surface        | `#FFFFFF` | white cards, as Harbor Regatta          |                                           |
-| text           | `#1E3324` | deep hunter                             | 11.98 on bg, 13.51 on surface, 9.22 stripe |
-| muted          | `#4F5B53` | green-grey                              | 6.30 on bg, 4.85 on stripe                |
-| primary        | `#355E3B` | hunter green                            | 6.61 on bg; white on it 7.46              |
-| secondary      | `#7A1F3D` | Chambord red                            | 8.90 on bg, 6.85 on stripe                |
-| accent         | `#9E3560` | raspberry pink (small text, rules)      | 5.94 on bg, 4.57 on stripe                |
-| border         | `#F2BFCD` | pink, decorative only                   |                                           |
-| court / tint   | `#355E3B` at 18% | stripes `#D2D7CB` over sailcloth (22% failed accent: 4.29) |              |
-| ink / ink-glow | `#1F3B26` / `#355E3B` | the welcome band            |                                           |
-| on-dark        | `#FFFFFF` |                                         | 12.27 on ink, 7.46 on glow                |
-| on-dark-muted  | `#F4C2D0` | pink                                    | 7.87 on ink, 4.79 on glow                 |
-| accent-on-dark | `#C8D64F` | chartreuse                              | 7.70 on ink, 4.68 on glow                 |
-| grass (art)    | `#C8D64F` | chartreuse court scrap in the collage   |                                           |
+| Role           | Chosen    | On the site | Contrast on the site                                  |
+| -------------- | --------- | ----------- | ----------------------------------------------------- |
+| bg             | `#F4F1EA` | same        |                                                       |
+| surface        | `#FFFFFF` | same        |                                                       |
+| text           | `#1E3324` | same        | 11.98 on bg, 13.51 on surface, 9.22 on a stripe       |
+| muted          | `#4F5B53` | same        | 6.30 on bg, 7.11 on surface, 4.85 on a stripe         |
+| primary        | `#355E3B` | same        | 6.61 on bg; white on it 7.46                          |
+| secondary      | `#BB8587` | `#874651`   | 6.15 on bg, 6.94 on surface; white on it 6.94         |
+| accent         | `#BB8587` | `#874651`   | 6.15 on bg, 6.94 on surface, 4.73 on a stripe         |
+| ornament       | `#BB8587` | same        | decorative only (2.73 on bg, 3.08 on surface)         |
+| border         | `#A4A27F` | same        | decorative only (2.31 on bg)                          |
+| court / tint   | `#365E3B` | at 18%      | stripes `#D2D7CB`                                     |
+| ink / glow     | `#203B26` | / `#355E3B` | the dark band                                         |
+| on-dark        |           | `#FFFFFF`   | 12.24 on ink                                          |
+| on-dark-muted  |           | `#D2D8D4`   | 8.46 on ink, 5.15 on glow                             |
+| band accent    | `#F4F1EA` | same        | 10.86 on ink, 6.61 on glow                            |
 
-Fonts: **Bodoni Moda** (display: a high-contrast Didone, more fashion-invitation than Playfair),
-**Source Sans 3** (body, unchanged), **Italiana** (accent: airy thin capitals) and **Great Vibes**
-(script: rounder and looser than Pinyon Script).
-`https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Italiana&family=Great+Vibes&display=swap`
+**Where the chosen rose fails, and the fix.** `#BB8587` is 2.73:1 on the background, 3.08:1 on white
+and 2.10:1 on a stripe, below AA's 4.5:1 for small text. White text on it is 3.08:1 and the dark
+text color on it 4.39:1, so it can't be a button fill behind text either. So:
 
-Clashes to judge: the hunter band under the photo replaces navy (as in Matcha); hunter tints over a
-pink page turned grey in testing.
+- **Small accent text** (eyebrows, times, labels, "The wedding day", links' underlines, the RSVP
+  form's lines and focus rings): `--color-accent` is `#874651`, the same rose darkened, keeping its
+  pink (6.15:1 on the background, 4.73:1 on a stripe, its hardest ground).
+- **Secondary text and fills** (hovers, outline buttons, the button hover fill behind white text):
+  `--color-secondary` is the same `#874651` (white on it 6.94:1).
+- **Ornaments** keep the chosen `#BB8587` through `--color-ornament` (list above).
+
+The first pass used `#765455`, which also passed but lost half the rose's saturation and read
+grey-brown next to the green: the site felt flat. On 2026-12-17 the user compared that with three
+layered variants drawn from their inspiration board (Olive Petal `#A3A380`, Golden Clover `#D7CE93`,
+Arctic Daisy `#EFEBCE`, Rose Blush `#D8A48F`, Peach Blossom `#BB8588`) and kept the plain richer rose.
+Rejected, for the record: a daisy-cream background (`#F3EFE0`, read as a yellow film), Golden Clover
+ornaments (`#A8994F`) and border (`#C9BD7E`), sage stripes (`#8A9A7A` at 35%), olive stripes
+(`#A3A380` at 35-50%), blush cards (`#FCF4EF`) and a deeper page (`#F0EDE5`) to lift the cards.
 
 ## Comparing themes on the Admin page
 
-The Admin page has a **Themes** tab (`#/admin?tab=themes`) that draws Harbor Regatta (the site's
-theme), Chambord and a **Custom** palette side by side on desktop (stacked on phones), each as a small
+The Admin page has a **Themes** tab (`#/admin?tab=themes`) that draws Chambord (the site's
+theme), Harbor Regatta and a **Custom** palette side by side on desktop (stacked on phones), each as a small
 sample of the site (menu, hero, the dark band, the Schedule's stripes, buttons) in its own colors and
 fonts, with swatches, the font names and contrast checks. Nothing there changes the site for guests.
 
@@ -241,10 +255,10 @@ fonts, with swatches, the font names and contrast checks. Nothing there changes 
 - **Save selection** stores colors and fonts (`settings.theme_custom`, JSON) so every admin, Debbie
   included, sees the same Custom card. It never applies it to the site. Palettes saved before fonts
   existed keep Center Court's fonts.
-- **See it on the site** (Chambord and Custom) opens the whole site in that theme in a new tab,
-  only in that browser: `?theme=chambord`, or `?theme=custom&palette=…` with the current, even unsaved,
+- **See it on the site** (Harbor Regatta and Custom) opens the whole site in that theme in a new tab,
+  only in that browser: `?theme=harbor`, or `?theme=custom&palette=…` with the current, even unsaved,
   colors and fonts in the URL (`encodePalette`). Nothing is written to the database; the browser
-  remembers the preview until the banner's "Back to Harbor Regatta" link (`?theme=default`). Anyone with
+  remembers the preview until the banner's "Back to Chambord" link (`?theme=default`). Anyone with
   such a link sees the same preview in their own browser only.
 
 Custom starts from **Center Court** (above, plus stripes `#3D6A40` at 5% and a deep green band

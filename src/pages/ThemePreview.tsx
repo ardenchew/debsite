@@ -65,7 +65,6 @@ const DIRECTIONS: Direction[] = [
     body: 'Source Sans 3',
     script: 'Cormorant SC',
     families: ['Playfair+Display:ital,wght@0,500;0,600;1,500', 'Source+Sans+3:ital,wght@0,400;0,600;1,400', 'Cormorant+SC:wght@500'],
-    recommended: true,
   },
   {
     name: 'Shingle & Rust',
@@ -107,21 +106,22 @@ const DIRECTIONS: Direction[] = [
   {
     name: 'Chambord',
     tagline:
-      'Debbie’s brief: hunter green and white stripes, chartreuse, Chambord red and pink, a little more girly, on Harbor’s sailcloth. Try it on the real site with ?theme=chambord.',
+      'The site’s theme: hunter green on sailcloth with a dusty rose (deepened to #874651 for text; #BB8587 on ornaments) and an olive border, in Harbor’s fonts.',
     palette: {
       bg: '#F4F1EA',
       surface: '#FFFFFF',
       text: '#1E3324',
       muted: '#4F5B53',
       primary: '#355E3B',
-      secondary: '#7A1F3D',
-      accent: '#9E3560',
-      border: '#F2BFCD',
+      secondary: '#874651',
+      accent: '#874651',
+      border: '#A4A27F',
     },
-    display: 'Bodoni Moda',
+    display: 'Playfair Display',
     body: 'Source Sans 3',
-    script: 'Great Vibes',
-    families: ['Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500', 'Italiana', 'Great+Vibes'],
+    script: 'Pinyon Script',
+    families: ['Playfair+Display:ital,wght@0,500;0,600;1,500', 'Source+Sans+3:ital,wght@0,400;0,600;1,400', 'Cormorant+SC:wght@500', 'Pinyon+Script'],
+    recommended: true,
   },
 ];
 
@@ -261,7 +261,7 @@ export default function ThemePreview() {
   return (
     <div className="theme-preview">
       <p className="theme-preview__intro">
-        Theme candidates for the wedding site. The site currently uses <strong>Harbor Regatta</strong>. All of them are written up in docs/themes.md.
+        Theme candidates for the wedding site. The site currently uses <strong>Chambord</strong>. All of them are written up in docs/themes.md.
       </p>
       <div className="theme-grid">
         {DIRECTIONS.map((d) => (
