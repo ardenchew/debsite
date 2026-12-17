@@ -1781,8 +1781,8 @@ a.gifts__button:focus-visible {
 }
 
 /* Accommodations: the venue's photo, greyed and dimmed, under a soft sage wash (--color-ink mixed
-   into --color-bg), with only the large title over it, and the room block and nearby hotels as
-   deeper sage cards. Checked per theme against a white sky in the photo (dimmed to 72%): the
+   into --color-bg), with only large titles over it, the room block as one large framed card and
+   the nearby hotels as smaller cards, all in a deeper sage. Checked per theme against a white sky in the photo (dimmed to 72%): the
    title (large) passes 3:1 on the wash, and --color-on-dark, the only text color in the cards,
    passes 4.5:1 on them. The paler on-dark tokens don't pass on these sages, so they aren't used. */
 .info--stay {
@@ -1826,91 +1826,245 @@ a.gifts__button:focus-visible {
   border-color: color-mix(in srgb, var(--color-on-dark) 50%, transparent);
 }
 
+/* The room block: one large card in the site's Victorian frame (as the RSVP card's): notched
+   corners with scrolls, a double rule in --color-on-dark, and arched crests above and below whose
+   fill is the card's own sage. Opaque, so the frame's fills match it exactly. */
+.stay-block {
+  --crest: 26px;
+  position: relative;
+  max-width: 50rem;
+  margin: calc(var(--crest) + 0.5rem) auto 0;
+  filter: drop-shadow(0 1.25rem 2rem color-mix(in srgb, var(--color-shadow) 35%, transparent));
+}
+
+.stay-block .ornament-fill {
+  fill: var(--stay-card);
+}
+
+.stay-block__card {
+  position: relative;
+  padding: clamp(2.5rem, 5vw, 3.25rem) clamp(1.75rem, 6vw, 4rem) clamp(2.25rem, 4.5vw, 3rem);
+  text-align: center;
+  background: var(--stay-card);
+  -webkit-mask:
+    radial-gradient(circle at 0 0, transparent 16px, var(--color-text) 16.5px) 0 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, transparent 16px, var(--color-text) 16.5px) 100% 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent 16px, var(--color-text) 16.5px) 0 100% / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 16px, var(--color-text) 16.5px) 100% 100% / 51% 51%
+      no-repeat;
+  mask:
+    radial-gradient(circle at 0 0, transparent 16px, var(--color-text) 16.5px) 0 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, transparent 16px, var(--color-text) 16.5px) 100% 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent 16px, var(--color-text) 16.5px) 0 100% / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 16px, var(--color-text) 16.5px) 100% 100% / 51% 51%
+      no-repeat;
+}
+
+.stay-block__card::before,
+.stay-block__card::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.stay-block__card::before {
+  inset: 4px;
+  border: 1.5px solid color-mix(in srgb, var(--color-on-dark) 70%, transparent);
+}
+
+.stay-block__card::after {
+  inset: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-on-dark) 55%, transparent);
+}
+
+.stay-block__corner,
+.stay-block__crest {
+  position: absolute;
+  z-index: 1;
+  color: color-mix(in srgb, var(--color-on-dark) 85%, transparent);
+  pointer-events: none;
+}
+
+.stay-block__corner--tl {
+  top: 0;
+  left: 0;
+}
+
+.stay-block__corner--tr {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.stay-block__corner--bl {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+
+.stay-block__corner--br {
+  right: 0;
+  bottom: 0;
+  transform: scale(-1);
+}
+
+.stay-block__crest {
+  left: 50%;
+  margin-left: -60px;
+}
+
+.stay-block__crest--top {
+  top: calc(-1 * var(--crest) + 2px);
+}
+
+.stay-block__crest--bottom {
+  bottom: calc(-1 * var(--crest) + 2px);
+}
+
+.stay-block__kicker {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-accent);
+  font-size: 1.1rem;
+  letter-spacing: 0.18em;
+}
+
+.stay-block__name {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
+  line-height: 1.15;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-on-dark);
+}
+
+.stay-block__name .tbd {
+  font-family: var(--font-accent);
+  font-size: 0.42em;
+  letter-spacing: 0.12em;
+  text-transform: none;
+  vertical-align: 0.45em;
+}
+
+.stay-block__divider {
+  display: block;
+  width: 9rem;
+  height: auto;
+  margin: 1rem auto 1.1rem;
+  color: color-mix(in srgb, var(--color-on-dark) 85%, transparent);
+}
+
+.stay-block__note {
+  max-width: 32rem;
+  margin: 0 auto 1.75rem;
+}
+
+/* Nights, rate and cut-off side by side, between fine vertical rules. */
+.stay-block__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 36rem;
+  margin: 0 auto;
+}
+
+.stay-block__facts > div {
+  padding: 0.2rem 0.75rem;
+}
+
+.stay-block__facts > div + div {
+  border-left: 1px solid color-mix(in srgb, var(--color-on-dark) 35%, transparent);
+}
+
+.stay-block__facts dt {
+  margin-bottom: 0.2rem;
+  font-family: var(--font-accent);
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+}
+
+.stay-block__facts dd {
+  margin: 0;
+}
+
+.stay-block__soon {
+  margin: 1.75rem 0 0;
+  line-height: 1.4;
+  font-family: var(--font-accent);
+  font-size: 1.15rem;
+  letter-spacing: 0.14em;
+}
+
+/* "Nearby favorites": large engraved capitals, so it passes as large text on the wash. */
+.stay__nearby-title {
+  margin: clamp(3rem, 7vh, 4rem) 0 1.25rem;
+  text-align: center;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-on-dark);
+}
+
 .stay__cards {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(0.9rem, 1.6vw, 1.25rem);
-  margin: 0;
+  max-width: 54rem;
+  margin: 0 auto;
   padding: 0;
   list-style: none;
 }
 
 .stay-card {
-  padding: 1.75rem 1.25rem 1.5rem;
+  padding: 1.4rem 1.1rem 1.2rem;
   text-align: center;
-  font-size: 0.98rem;
-  line-height: 1.55;
+  font-size: 0.95rem;
+  line-height: 1.5;
   background: color-mix(in srgb, var(--stay-card) 92%, transparent);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   border: 1px solid color-mix(in srgb, var(--color-on-dark) 18%, transparent);
 }
 
-/* The room block, set apart by a fine inner rule. */
-.stay-card--block {
-  outline: 1px solid color-mix(in srgb, var(--color-on-dark) 45%, transparent);
-  outline-offset: -6px;
-}
-
 .stay-card p {
-  margin: 0 0 0.6rem;
-}
-
-.stay-card__kicker {
-  font-family: var(--font-accent);
-  font-size: 1rem;
-  letter-spacing: 0.16em;
+  margin: 0 0 0.5rem;
 }
 
 .stay-card__name {
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display);
   font-weight: 500;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   line-height: 1.3;
   color: var(--color-on-dark);
-}
-
-.stay-card__name .tbd {
-  font-size: 0.6em;
-  vertical-align: 0.25em;
 }
 
 .stay-card__address {
   font-style: italic;
 }
 
-.stay-card__facts {
-  display: grid;
-  gap: 0.6rem;
-  margin: 0;
-}
-
-.stay-card__facts dt {
-  font-family: var(--font-accent);
-  font-size: 0.95rem;
-  letter-spacing: 0.14em;
-}
-
-.stay-card__facts dd {
-  margin: 0;
-}
-
 .stay-card p.stay-card__soon {
-  margin: 1rem 0 0;
+  margin: 0.8rem 0 0;
   font-family: var(--font-accent);
-  font-size: 1.05rem;
+  font-size: 1rem;
   letter-spacing: 0.12em;
 }
 
-@media (max-width: 60rem) {
-  .stay__cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 36rem) {
+@media (max-width: 40rem) {
   .stay__cards {
     grid-template-columns: minmax(0, 1fr);
+    max-width: 26rem;
+  }
+
+  .stay-block__facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+
+  .stay-block__facts > div + div {
+    border-left: 0;
   }
 }
 

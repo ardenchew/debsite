@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { FrameCorner, FrameCrest, FrameDivider } from '../components/FrameOrnaments';
 import { cloudinaryUrl } from '../utils/cloudinary';
 
 /*
@@ -71,7 +72,8 @@ const NEARBY_HOTELS = [
 
 /**
  * Accommodations, the Info tab's target: the venue's photo under a soft sage wash, with only the
- * title in engraved capitals over it, and the room block and a few nearby hotels as sage cards.
+ * large titles over it. The room block is one large card in the site's Victorian frame (notched
+ * corners, a double rule, crests above and below); a few nearby hotels are smaller cards below.
  */
 export function AccommodationsSection() {
   return (
@@ -87,17 +89,23 @@ export function AccommodationsSection() {
       <div className="info__inner info__inner--wide stay__inner">
         <Head id="stay-title" title="Where to Stay" />
 
-        <ul className="stay__cards">
-          <li className="stay-card stay-card--block">
-            <p className="stay-card__kicker">Our room block</p>
-            <h3 className="stay-card__name">
+        <div className="stay-block">
+          <FrameCrest className="stay-block__crest stay-block__crest--top" emblem="rings" />
+          <article className="stay-block__card" aria-labelledby="stay-block-name">
+            <FrameCorner className="stay-block__corner stay-block__corner--tl" />
+            <FrameCorner className="stay-block__corner stay-block__corner--tr" />
+            <FrameCorner className="stay-block__corner stay-block__corner--bl" />
+            <FrameCorner className="stay-block__corner stay-block__corner--br" />
+            <p className="stay-block__kicker">Our room block</p>
+            <h3 id="stay-block-name" className="stay-block__name">
               Hotel to be announced <Tbd />
             </h3>
-            <p>
+            <FrameDivider className="stay-block__divider" />
+            <p className="stay-block__note">
               We’re holding rooms for the weekend. October is still a busy season in Newport, so we
               suggest booking early.
             </p>
-            <dl className="stay-card__facts">
+            <dl className="stay-block__facts">
               <div>
                 <dt>Nights</dt>
                 <dd>October 8 – 10, 2027</dd>
@@ -115,12 +123,16 @@ export function AccommodationsSection() {
                 </dd>
               </div>
             </dl>
-            <p className="stay-card__soon">Booking link coming soon</p>
-          </li>
+            <p className="stay-block__soon">Booking link coming soon</p>
+          </article>
+          <FrameCrest className="stay-block__crest stay-block__crest--bottom" emblem="tennis-ball" flip />
+        </div>
+
+        <h3 className="stay__nearby-title">Nearby favorites</h3>
+        <ul className="stay__cards">
           {NEARBY_HOTELS.map((hotel) => (
             <li key={hotel.name} className="stay-card">
-              <p className="stay-card__kicker">Nearby favorite</p>
-              <h3 className="stay-card__name">{hotel.name}</h3>
+              <h4 className="stay-card__name">{hotel.name}</h4>
               <p className="stay-card__address">{hotel.address}, Newport</p>
               <p>{hotel.note}</p>
               <p>{hotel.distance}</p>
