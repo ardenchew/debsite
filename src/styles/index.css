@@ -45,6 +45,13 @@
   --color-on-photo: #fbf6ec; /* letter sign-off on the glass card */
   --color-on-photo-muted: #efe4d0; /* letter body on the glass card */
 
+  /* The Plan your trip band: the water of the watercolor map of Newport, the same in every theme
+     since the map isn't themed. Every theme's text colors pass AA on --color-map-water (Harbor's
+     accent is lowest at 4.7:1). --color-map-wash is the map's own water, sampled: only behind the
+     map, never under text. */
+  --color-map-water: #e3edf5;
+  --color-map-wash: #cfe3ef;
+
   /* Materials of the welcome collage, since removed. Nothing on the page uses them now; the admin
      theme editor (src/themes/shared.ts) still sets them for its palettes. */
   --color-paper: #f2ece0; /* off-white letterpress stock */
@@ -1683,9 +1690,10 @@ a.gifts__button:focus-visible {
  * Info: three sections between the Schedule and Gifts, each its own band.
  * - Accommodations (#info): the plain page, with the room block as an engraved card.
  * - Travel: a solid band of the Schedule's court tint, edged by two chalk lines, three ways in.
- * - Plan your trip: a white band, a watercolor map of Newport whose pins match the things to do.
- * Every text color here passes AA on --color-bg, --color-surface and the court tint (the
- * Schedule's stripes, checked per theme at the top of this file).
+ * - Plan your trip: a band of the map's pale water, the watercolor map of Newport melting into it,
+ *   its pins matching the things to do.
+ * Every text color here passes AA on --color-bg, --color-surface, the court tint (the
+ * Schedule's stripes, checked per theme at the top of this file) and --color-map-water.
  */
 .info__inner {
   max-width: 44rem;
@@ -1958,12 +1966,17 @@ a.gifts__button:focus-visible {
   color: var(--color-muted);
 }
 
-/* Plan your trip: a white band. On wide screens the watercolor map of Newport sits on the left,
-   a little askew over a fine brass mat turned the other way; the heading and the list of things to
-   do are on the right. Each pin drops in once the map scrolls into view, and the chosen thing's
-   pin turns brass. Pins use --color-on-primary on --color-primary or --color-accent. */
+/* Plan your trip: a band of the map's pale water. On wide screens the watercolor map of Newport
+   sits on the left, a little askew, its edges melting into the band; the heading and the list of
+   things to do are on the right. Each pin drops in once the map scrolls into view, and the chosen
+   thing's pin turns to the accent. Pins use --color-on-primary on --color-primary or --color-accent. */
 .info--plan {
-  background: var(--color-surface);
+  /* Soft blooms of paler water over the band's blue: only ever lighter, so text keeps its contrast. */
+  background-color: var(--color-map-water);
+  background-image:
+    radial-gradient(ellipse 45% 35% at 78% 22%, color-mix(in srgb, var(--color-map-water), var(--color-surface) 55%), transparent),
+    radial-gradient(ellipse 40% 45% at 92% 85%, color-mix(in srgb, var(--color-map-water), var(--color-surface) 40%), transparent),
+    radial-gradient(ellipse 35% 30% at 10% 8%, color-mix(in srgb, var(--color-map-water), var(--color-surface) 35%), transparent);
   /* The tilted map and its mat reach past the screen's edge on phones. */
   overflow-x: clip;
 }
@@ -2010,17 +2023,19 @@ a.gifts__button:focus-visible {
 .plan__map {
   grid-area: map;
   position: relative;
+  isolation: isolate;
   align-self: center;
   transform: rotate(-2.5deg);
 }
 
-/* The mat: a fine brass rule just outside the map, turned a little the other way. */
+/* A pool of the map's own water spreading out behind it, so its faded edges sink into the band. */
 .plan__map::before {
   content: '';
   position: absolute;
-  inset: -0.9rem;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
-  transform: rotate(3.5deg);
+  z-index: -1;
+  inset: -8% -10%;
+  background: radial-gradient(closest-side, var(--color-map-wash) 55%, transparent);
+  filter: blur(1.5rem);
   pointer-events: none;
 }
 
@@ -2029,17 +2044,18 @@ a.gifts__button:focus-visible {
   aspect-ratio: 4 / 5;
 }
 
-/* The paint fades out at the paper's edges. Masks use only alpha: any opaque color would do. */
+/* The paint fades out well in from the paper's edges, and further at its corners, so the map has
+   no edge of its own. Masks use only alpha: any opaque color would do. */
 .plan__img {
+  --fade-x: linear-gradient(to right, transparent, var(--color-text) 16%, var(--color-text) 84%, transparent);
+  --fade-y: linear-gradient(to bottom, transparent, var(--color-text) 13%, var(--color-text) 87%, transparent);
+  --fade-corners: radial-gradient(ellipse 75% 72% at 50% 50%, var(--color-text) 55%, transparent);
+  display: block;
   width: 100%;
   height: 100%;
-  -webkit-mask-image:
-    linear-gradient(to right, transparent, var(--color-text) 6%, var(--color-text) 94%, transparent),
-    linear-gradient(to bottom, transparent, var(--color-text) 5%, var(--color-text) 95%, transparent);
+  -webkit-mask-image: var(--fade-x), var(--fade-y), var(--fade-corners);
   -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent, var(--color-text) 6%, var(--color-text) 94%, transparent),
-    linear-gradient(to bottom, transparent, var(--color-text) 5%, var(--color-text) 95%, transparent);
+  mask-image: var(--fade-x), var(--fade-y), var(--fade-corners);
   mask-composite: intersect;
 }
 
@@ -2301,11 +2317,6 @@ button.plan__pick:hover {
     width: min(100%, 26rem);
     margin: 2.25rem 0 0.75rem;
     transform: rotate(-1.5deg);
-  }
-
-  .plan__map::before {
-    inset: -0.5rem;
-    transform: rotate(2deg);
   }
 
   button.plan-pin {

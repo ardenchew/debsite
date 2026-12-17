@@ -1,9 +1,15 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
+import { resolveAsset } from '../utils/asset';
 import { prefersReducedMotion } from '../utils/motion';
 
-/** The watercolor map of Newport (2400 × 3000), with its own painted labels. */
-const MAP = 'debsite/map';
+/**
+ * The watercolor map of Newport (Cloudinary `debsite/map`, 2400 × 3000), with its "Newport, RI"
+ * lettering painted out, served from public/img at three widths.
+ */
+const MAP_WIDTHS = [800, 1200, 1800];
+const mapSrcSet = (ext: string) =>
+  MAP_WIDTHS.map((w) => `${resolveAsset(`img/newport-map-${w}.${ext}`)} ${w}w`).join(', ');
+const MAP_SIZES = '(max-width: 56rem) 92vw, 31rem';
 
 interface Thing {
   name: string;
@@ -89,7 +95,8 @@ function PinShape() {
 }
 
 /**
- * Plan your trip: a watercolor map of Newport, slightly askew, beside the list of things to do.
+ * Plan your trip: a watercolor map of Newport, slightly askew and melting into the band's pale
+ * water, beside the list of things to do.
  * As the map scrolls into view its pins drop in one by one. Choosing a thing on the list lights
  * its pin; choosing a pin opens its thing on the list.
  */
@@ -117,17 +124,21 @@ export function PlanSection() {
 
         <div ref={mapRef} className={landed ? 'plan__map plan__map--landed' : 'plan__map'}>
           <div className="plan__paper">
-            <img
-              className="plan__img"
-              src={cloudinaryUrl(MAP, { w: 1200, c: 'limit' })}
-              srcSet={cloudinarySrcSet(MAP, [600, 900, 1200, 1600, 2000])}
-              sizes="(max-width: 56rem) 92vw, 30rem"
-              width={2400}
-              height={3000}
-              alt="A watercolor map of Newport, Rhode Island: the harbor and Goat Island, the Newport Bridge, Bellevue Avenue's mansions along the Cliff Walk, and Ocean Drive round to Brenton Point."
-              loading="lazy"
-              decoding="async"
-            />
+            <picture>
+              <source type="image/avif" srcSet={mapSrcSet('avif')} sizes={MAP_SIZES} />
+              <source type="image/webp" srcSet={mapSrcSet('webp')} sizes={MAP_SIZES} />
+              <img
+                className="plan__img"
+                src={resolveAsset('img/newport-map-1200.jpg')}
+                srcSet={mapSrcSet('jpg')}
+                sizes={MAP_SIZES}
+                width={2400}
+                height={3000}
+                alt="A watercolor map of Newport, Rhode Island: the harbor and Goat Island, the Newport Bridge, Bellevue Avenue's mansions along the Cliff Walk, and Ocean Drive round to Brenton Point."
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
             {THINGS_TO_DO.map((thing, i) => (
               <button
                 key={thing.name}
