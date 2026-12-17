@@ -6,7 +6,7 @@ import { resolveAsset } from '../utils/asset';
 import { welcomeParagraphs } from '../welcome/shared';
 
 /**
- * The last section: a brass script title over a short note from the couple and a registry button,
+ * The section before the FAQ: a brass script title over a short note from the couple and a registry button,
  * with two Honey Deuces (the US Open's cocktail) mid-toast beside them. Admins edit the note, link and label on the Admin page; with no
  * link, a "coming soon" line stands in for the button.
  */
@@ -14,7 +14,7 @@ export function GiftsSection() {
   const gifts = useGifts();
   const url = gifts?.registryUrl && isRegistryUrl(gifts.registryUrl) ? gifts.registryUrl : '';
   return (
-    <section id="gifts" className="section section--last gifts" aria-labelledby="gifts-title">
+    <section id="gifts" className="section gifts" aria-labelledby="gifts-title">
       <div className="gifts__inner">
         <div className="gifts__body">
           <h2 id="gifts-title" className="gifts__title">
