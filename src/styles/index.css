@@ -1957,42 +1957,7 @@ a.gifts__button:focus-visible {
 
 .stay-block__note {
   max-width: 32rem;
-  margin: 0 auto 1.75rem;
-}
-
-/* Nights, rate and cut-off side by side, between fine vertical rules. */
-.stay-block__facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  max-width: 36rem;
   margin: 0 auto;
-}
-
-.stay-block__facts > div {
-  padding: 0.2rem 0.75rem;
-}
-
-.stay-block__facts > div + div {
-  border-left: 1px solid color-mix(in srgb, var(--color-on-dark) 35%, transparent);
-}
-
-.stay-block__facts dt {
-  margin-bottom: 0.2rem;
-  font-family: var(--font-accent);
-  font-size: 0.95rem;
-  letter-spacing: 0.14em;
-}
-
-.stay-block__facts dd {
-  margin: 0;
-}
-
-.stay-block__soon {
-  margin: 1.75rem 0 0;
-  line-height: 1.4;
-  font-family: var(--font-accent);
-  font-size: 1.15rem;
-  letter-spacing: 0.14em;
 }
 
 /* "Nearby favorites": large engraved capitals, so it passes as large text on the wash. */
@@ -2056,15 +2021,6 @@ a.gifts__button:focus-visible {
   .stay__cards {
     grid-template-columns: minmax(0, 1fr);
     max-width: 26rem;
-  }
-
-  .stay-block__facts {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.9rem;
-  }
-
-  .stay-block__facts > div + div {
-    border-left: 0;
   }
 }
 

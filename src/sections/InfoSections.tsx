@@ -105,25 +105,6 @@ export function AccommodationsSection() {
               We’re holding rooms for the weekend. October is still a busy season in Newport, so we
               suggest booking early.
             </p>
-            <dl className="stay-block__facts">
-              <div>
-                <dt>Nights</dt>
-                <dd>October 8 – 10, 2027</dd>
-              </div>
-              <div>
-                <dt>Rate</dt>
-                <dd>
-                  Group rate <Tbd />
-                </dd>
-              </div>
-              <div>
-                <dt>Book by</dt>
-                <dd>
-                  Cut-off date <Tbd />
-                </dd>
-              </div>
-            </dl>
-            <p className="stay-block__soon">Booking link coming soon</p>
           </article>
           <FrameCrest className="stay-block__crest stay-block__crest--bottom" emblem="tennis-ball" flip />
         </div>
