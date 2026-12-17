@@ -77,18 +77,22 @@ If the theme changes, re-derive `ink` as a darker shade of the new primary and r
 
 ### Welcome letter band (rose photo)
 
-The welcome letter sits on a frosted-glass card over a champagne-toned photo of roses
-(`public/img/welcome-roses-*`). The photo and card look the same in every theme, so these tokens
-are not themed. The card's veil is `sepia` at 58% (62% at 56rem and below, where the rose can sit
-behind it), over a 16px backdrop blur. Contrast is measured on the veil over the brightest pixel
-of the photo behind the card, from screenshots at 375, 768, 1024, 1280, 1440 and 1920 wide.
+The welcome letter sits on a frosted-glass card over a photo of roses (`public/img/welcome-roses-*`,
+toned champagne in the file), muted a little on the page (`saturate(0.55)`). The hero photo's foot
+fades softly into `sepia` (to 85%), and the band starts with the same shade under the divider
+before easing out over the roses by 12rem, so the two photos meet without a hard edge or a solid
+strip. The photo and card look the same in every theme, so these tokens are not themed. The card's
+veil is `sepia` at 58% (62% at 56rem and below, where the rose can sit behind it), over a 16px
+backdrop blur. Contrast is measured on the veil over the brightest pixel of the photo behind the
+card, from screenshots: at 1024 wide letter body 4.91, sign-off 5.74; at 375 wide body 5.10,
+sign-off 5.96.
 
-| Token         | Hex       | Contrast / use                                         |
-| ------------- | --------- | ------------------------------------------------------ |
-| sepia         | `#2B2018` | the photo's deepest shade: band edges, the card's veil |
-| champagne     | `#F6EAD4` | hairlines, crest, diamond; the photos' film warmth    |
-| on-photo      | `#FBF6EC` | sign-off and crest letters; 5.3 or better on the card  |
-| on-photo-muted| `#EFE4D0` | letter body; 4.5 or better on the card (lowest 1024px) |
+| Token         | Hex       | Contrast / use                                             |
+| ------------- | --------- | ---------------------------------------------------------- |
+| sepia         | `#2B2018` | espresso: the seam, the card veil, the polaroids' film     |
+| champagne     | `#F6EAD4` | hairlines, crest, diamond; the photos' film warmth        |
+| on-photo      | `#FBF6EC` | sign-off and crest letters; 5.7 or better on the card      |
+| on-photo-muted| `#EFE4D0` | letter body; 4.9 or better on the card                     |
 
 ## Center Court
 
