@@ -4368,7 +4368,7 @@ html.signin-page body {
   margin: 0 auto;
 }
 
-/* The title: "Schedule" in the display face, a fine brass rule with a small diamond at its centre,
+/* The title: "Schedule" in engraved capitals (--font-title, like the other section titles), a fine brass rule with a small diamond at its centre,
    and the weekend's dates in small caps. */
 .schedule__head {
   margin-bottom: clamp(2rem, 5vh, 3rem);
@@ -4377,8 +4377,12 @@ html.signin-page body {
 
 .schedule__head h2 {
   margin: 0;
-  font-size: clamp(2.25rem, 5vw, 2.75rem);
-  letter-spacing: 0.01em;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 5.5vw, 3.1rem);
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .schedule__flourish {
