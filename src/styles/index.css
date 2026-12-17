@@ -2010,11 +2010,15 @@ a.gifts__button:focus-visible {
   font-style: italic;
 }
 
-.stay-card p.stay-card__soon {
-  margin: 0.8rem 0 0;
-  font-family: var(--font-accent);
-  font-size: 1rem;
-  letter-spacing: 0.12em;
+.stay-card__newtab {
+  margin-left: 0.4em;
+  vertical-align: 0.05em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
 }
 
 @media (max-width: 40rem) {

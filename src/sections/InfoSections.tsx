@@ -113,13 +113,16 @@ export function AccommodationsSection() {
         <ul className="stay__cards">
           {NEARBY_HOTELS.map((hotel) => (
             <li key={hotel.name} className="stay-card">
-              <h4 className="stay-card__name">{hotel.name}</h4>
+              <h4 className="stay-card__name">
+                {hotel.name}
+                {/* Decorative for now: each hotel's link comes later. */}
+                <svg className="stay-card__newtab" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                  <path d="M6.5 3.5h-3v9h9v-3M9 2.5h4.5V7M13.5 2.5 7.5 8.5" />
+                </svg>
+              </h4>
               <p className="stay-card__address">{hotel.address}, Newport</p>
               <p>{hotel.note}</p>
               <p>{hotel.distance}</p>
-              <p className="stay-card__soon">
-                Link <Tbd />
-              </p>
             </li>
           ))}
         </ul>
