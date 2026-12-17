@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { cloudinaryUrl } from '../utils/cloudinary';
 
 /*
  * The weekend's practical information, in three sections between the Schedule and Gifts:
@@ -43,62 +44,92 @@ function Head({ id, kicker, title, children }: HeadProps) {
   );
 }
 
+/** The venue, the Newport Casino's piazza, behind Accommodations (Cloudinary, 724 × 483). */
+const VENUE_PHOTO = 'debsite/venue';
+
+/** Placeholder picks near the venue until the couple confirms them; not part of the room block. */
 const NEARBY_HOTELS = [
-  { name: 'Hotel Viking', note: 'Historic Hill, a short walk to the venue' },
-  { name: 'The Vanderbilt', note: 'Off Bellevue Avenue, a few minutes away' },
-  { name: 'Gurney’s Newport', note: 'On Goat Island, across the harbor' },
-  { name: 'Castle Hill Inn', note: 'On Ocean Drive, for a quieter stay' },
+  {
+    name: 'Hotel Viking',
+    address: 'One Bellevue Avenue',
+    note: 'A grand 1926 hotel on Historic Hill.',
+    distance: 'A short walk to the venue',
+  },
+  {
+    name: 'The Vanderbilt',
+    address: '41 Mary Street',
+    note: 'A Gilded Age mansion turned intimate hotel.',
+    distance: 'A few minutes from the venue',
+  },
+  {
+    name: 'Castle Hill Inn',
+    address: '590 Ocean Drive',
+    note: 'A quiet inn on the water at the mouth of the bay.',
+    distance: 'About 10 minutes by car',
+  },
 ];
 
+/**
+ * Accommodations, the Info tab's target: the venue's photo, softened under a deep wash, with the
+ * title in engraved capitals and the room block and a few nearby hotels as translucent cards.
+ */
 export function AccommodationsSection() {
   return (
     <section id="info" className="section info info--stay" aria-labelledby="stay-title">
-      <div className="info__inner">
-        <Head id="stay-title" kicker="Weekend Information" title="Accommodations">
+      <img
+        className="stay__photo"
+        src={cloudinaryUrl(VENUE_PHOTO, { w: 1200, c: 'limit' })}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+      />
+      <div className="info__inner info__inner--wide stay__inner">
+        <Head id="stay-title" kicker="Weekend Information" title="Where to Stay">
           We’re holding a block of rooms in Newport for the weekend of October 8 – 10. October is
           still a busy season here, so we suggest booking early.
         </Head>
 
-        <article className="stay-card" aria-labelledby="stay-block">
-          <p className="stay-card__kicker">Our room block</p>
-          <h3 id="stay-block" className="stay-card__name">
-            Hotel to be announced <Tbd />
-          </h3>
-          <dl className="stay-card__facts">
-            <div>
-              <dt>Nights</dt>
-              <dd>Friday, October 8 – Sunday, October 10, 2027</dd>
-            </div>
-            <div>
-              <dt>Rate</dt>
-              <dd>
-                Group rate <Tbd />
-              </dd>
-            </div>
-            <div>
-              <dt>Book by</dt>
-              <dd>
-                Cut-off date <Tbd />
-              </dd>
-            </div>
-          </dl>
-          <p className="stay-card__soon">Booking link coming soon</p>
-        </article>
+        <ul className="stay__cards">
+          <li className="stay-card stay-card--block">
+            <p className="stay-card__kicker">Our room block</p>
+            <h3 className="stay-card__name">
+              Hotel to be announced <Tbd />
+            </h3>
+            <dl className="stay-card__facts">
+              <div>
+                <dt>Nights</dt>
+                <dd>October 8 – 10, 2027</dd>
+              </div>
+              <div>
+                <dt>Rate</dt>
+                <dd>
+                  Group rate <Tbd />
+                </dd>
+              </div>
+              <div>
+                <dt>Book by</dt>
+                <dd>
+                  Cut-off date <Tbd />
+                </dd>
+              </div>
+            </dl>
+            <p className="stay-card__soon">Booking link coming soon</p>
+          </li>
+          {NEARBY_HOTELS.map((hotel) => (
+            <li key={hotel.name} className="stay-card">
+              <h3 className="stay-card__name">{hotel.name}</h3>
+              <p className="stay-card__address">{hotel.address}, Newport</p>
+              <p>{hotel.note}</p>
+              <p>{hotel.distance}</p>
+              <p className="stay-card__soon">
+                Link <Tbd />
+              </p>
+            </li>
+          ))}
+        </ul>
 
-        <div className="stay-nearby">
-          <h3 className="stay-nearby__title">Also nearby</h3>
-          <ul className="stay-nearby__list">
-            {NEARBY_HOTELS.map((hotel) => (
-              <li key={hotel.name}>
-                <span className="stay-nearby__name">{hotel.name}</span>
-                <span className="stay-nearby__note">{hotel.note}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="stay-nearby__aside">
-            A few of our favorites, not part of the block. Links <Tbd />
-          </p>
-        </div>
+        <p className="stay__aside">The three hotels are a few of our favorites, not part of the block.</p>
       </div>
     </section>
   );

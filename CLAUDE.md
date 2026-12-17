@@ -68,7 +68,8 @@ hard-code a color or font family elsewhere:
 - Fonts: `--font-display` (headings), `--font-body` (everything else), `--font-accent` (a
   small-caps or script face for an occasional flourish line, never body copy), `--font-script`
   (an engraved-invitation cursive for display lines such as the sign-in invitation, never body
-  copy or small text). They load from Google Fonts via the `<link>` in
+  copy or small text), `--font-title` (engraved capitals for section titles, set in uppercase;
+  not yet an Admin theme editor role, so every theme shares it). They load from Google Fonts via the `<link>` in
   `index.html`; changing a font means changing both.
 
 Current theme, "Chambord" (the user's palette, a provisional pick; the user may switch): bg `#F4F1EA`,

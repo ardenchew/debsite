@@ -59,6 +59,9 @@
   --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-accent: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif; /* small caps flourish */
   --font-script: 'Pinyon Script', 'Snell Roundhand', cursive; /* invitation script, display sizes only */
+  /* Engraved capitals for section titles (set in uppercase): fine, high-contrast and light. Not yet
+     one of the Admin theme editor's font roles, so every theme shares it. */
+  --font-title: 'Italiana', 'Didot', 'Bodoni 72', Georgia, serif;
 
   /* Hunter green, only as a tint (the Schedule's mown stripes), never for text. At 18% over
      --color-bg every text color above still passes AA on a stripe. */
@@ -1686,7 +1689,7 @@ a.gifts__button:focus-visible {
 
 /*
  * Info: three sections between the Schedule and Gifts, each its own band.
- * - Accommodations (#info): the plain page, with the room block as an engraved card.
+ * - Accommodations (#info): the venue's photo under a deep ink wash, the hotels as ink cards.
  * - Travel: a solid band of the Schedule's court tint, edged by two chalk lines, three ways in.
  * - Plan your trip: a band of the map's pale water, the watercolor map of Newport melting into it,
  *   its pins matching the things to do.
@@ -1718,8 +1721,12 @@ a.gifts__button:focus-visible {
 
 .info-head__title {
   margin: 0;
-  font-size: clamp(2.25rem, 5vw, 2.75rem);
-  letter-spacing: 0.01em;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 5.5vw, 3.1rem);
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .info-rule {
@@ -1773,142 +1780,163 @@ a.gifts__button:focus-visible {
   border-radius: 2px;
 }
 
-/* Accommodations: the room block as an engraved card, a double rule with a diamond top and bottom. */
-.stay-card {
+/* Accommodations: the venue's photo, softened and greyed, under a deep wash of --color-ink, with the
+   heading in engraved capitals and the room block and nearby hotels as translucent ink cards.
+   The wash is 86% ink behind the heading and the closing line (small text) and 55% between, where
+   only the large title or the cards (78% ink of their own) sit over it, so every text color on the
+   dark band passes AA even over the photo's white sky (title 3:1 as large text). */
+.info--stay {
   position: relative;
-  max-width: 30rem;
-  margin: 0 auto;
-  padding: 2.25rem clamp(1.25rem, 5vw, 2.5rem) 2rem;
-  text-align: center;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 2px;
-  outline: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
-  outline-offset: -7px;
-  box-shadow: 0 1.25rem 2.5rem -1.5rem color-mix(in srgb, var(--color-primary) 30%, transparent);
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(4rem, 10vh, 6rem);
+  color: var(--color-on-dark-muted);
+  background: var(--color-ink);
 }
 
-.stay-card::before,
-.stay-card::after {
+.stay__photo {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 60%;
+  filter: grayscale(0.45);
+  transform: scale(1.03);
+}
+
+.info--stay::before {
+  --wash-deep: color-mix(in srgb, var(--color-ink) 86%, transparent);
+  --wash: color-mix(in srgb, var(--color-ink) 55%, transparent);
   content: '';
   position: absolute;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  background: var(--color-accent);
-  box-shadow: 0 0 0 4px var(--color-surface);
-  transform: translate(-50%, -50%) rotate(45deg);
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--wash-deep) 0,
+    var(--wash-deep) 22rem,
+    var(--wash) 30rem,
+    var(--wash) calc(100% - 15rem),
+    var(--wash-deep) calc(100% - 10rem)
+  );
 }
 
-.stay-card::before {
-  top: 7px;
+.info--stay .info-head__kicker,
+.info--stay .info-rule {
+  color: var(--color-accent-on-dark);
 }
 
-.stay-card::after {
-  top: calc(100% - 7px);
+.info--stay .info-head__title {
+  color: var(--color-on-dark);
+}
+
+.info--stay .info-head__lede {
+  color: var(--color-on-dark-muted);
+}
+
+.info--stay .tbd {
+  color: var(--color-accent-on-dark);
+  border-color: color-mix(in srgb, var(--color-accent-on-dark) 50%, transparent);
+}
+
+.stay__cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.9rem, 1.6vw, 1.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stay-card {
+  padding: 1.75rem 1.25rem 1.5rem;
+  text-align: center;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  background: color-mix(in srgb, var(--color-ink) 78%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  border: 1px solid color-mix(in srgb, var(--color-on-dark) 16%, transparent);
+}
+
+/* The room block, set apart by a fine inner rule. */
+.stay-card--block {
+  outline: 1px solid color-mix(in srgb, var(--color-accent-on-dark) 45%, transparent);
+  outline-offset: -6px;
+}
+
+.stay-card p {
+  margin: 0 0 0.6rem;
 }
 
 .stay-card__kicker {
-  margin: 0 0 0.3rem;
   font-family: var(--font-accent);
-  font-size: 1.05rem;
+  font-size: 1rem;
   letter-spacing: 0.16em;
-  color: var(--color-accent);
+  color: var(--color-accent-on-dark);
 }
 
 .stay-card__name {
-  margin: 0 0 1.25rem;
-  font-size: 1.6rem;
+  margin: 0 0 0.85rem;
+  font-weight: 500;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  color: var(--color-on-dark);
 }
 
 .stay-card__name .tbd {
-  font-size: 0.55em;
-  vertical-align: 0.35em;
+  font-size: 0.6em;
+  vertical-align: 0.25em;
+}
+
+.stay-card__address {
+  font-style: italic;
 }
 
 .stay-card__facts {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.6rem;
   margin: 0;
 }
 
 .stay-card__facts dt {
   font-family: var(--font-accent);
   font-size: 0.95rem;
-  letter-spacing: 0.16em;
-  color: var(--color-muted);
+  letter-spacing: 0.14em;
+  color: var(--color-accent-on-dark);
 }
 
 .stay-card__facts dd {
   margin: 0;
+  color: var(--color-on-dark);
 }
 
-.stay-card__soon {
-  margin: 1.5rem 0 0;
+.stay-card p.stay-card__soon {
+  margin: 1rem 0 0;
   font-family: var(--font-accent);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   letter-spacing: 0.12em;
-  color: var(--color-accent);
+  color: var(--color-accent-on-dark);
 }
 
-.stay-nearby {
-  max-width: 38rem;
-  margin: clamp(2.5rem, 6vh, 3.5rem) auto 0;
-}
-
-/* "Also nearby" between two fine rules. */
-.stay-nearby__title {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: 0 0 1.25rem;
-  font-family: var(--font-accent);
-  font-weight: 400;
-  font-size: 1.15rem;
-  letter-spacing: 0.16em;
-  color: var(--color-muted);
-}
-
-.stay-nearby__title::before,
-.stay-nearby__title::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--color-border);
-}
-
-.stay-nearby__list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem 2.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.stay-nearby__list li {
-  display: grid;
-  gap: 0.1rem;
-  padding-left: 1rem;
-  border-left: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
-}
-
-.stay-nearby__name {
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  color: var(--color-primary);
-}
-
-.stay-nearby__note {
-  font-size: 0.95rem;
-  color: var(--color-muted);
-}
-
-.stay-nearby__aside {
-  margin: 1.25rem 0 0;
+.stay__aside {
+  margin: 1.75rem 0 0;
   text-align: center;
   font-size: 0.95rem;
-  color: var(--color-muted);
+}
+
+@media (max-width: 60rem) {
+  .stay__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 36rem) {
+  .stay__cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Travel: the court tint as one band, with a chalk line just inside its top and bottom. */
@@ -2035,11 +2063,13 @@ a.gifts__button:focus-visible {
 }
 
 .plan__title {
-  margin: 0.1rem 0 0;
-  font-family: var(--font-accent);
-  font-weight: 600;
-  font-size: clamp(1.35rem, 3vw, 1.6rem);
-  letter-spacing: 0.18em;
+  margin: 0.15rem 0 0;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3.6vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--color-primary);
 }
 
@@ -2373,10 +2403,6 @@ button.plan__pick:hover {
 }
 
 @media (max-width: 36rem) {
-  .stay-nearby__list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .plan__text p {
     margin-left: 0.25rem;
   }
