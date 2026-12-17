@@ -2,18 +2,19 @@ import { Countdown } from '../components/Countdown';
 import { WEDDING_DATE } from '../config/wedding';
 import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
 
-const PHOTO = 'debsite/home_couple';
+const PHOTO = 'debsite/hero';
 
 /**
  * Must match `.hero`'s `--photo-w` in index.css: the photo's rendered width, for `sizes`. It is
- * at least the screen's width, three times it at most (so a phone shows the couple, the middle
- * third) and no wider than 180% of the screen's height (so the text above keeps its room).
+ * at least the screen's width and at most 300% of it (so a phone is mostly the couple, who span
+ * the middle quarter of the frame from head to hip), and no wider than 160% of the screen's height (so a landscape screen
+ * shows the whole width and the sky above the couple keeps its room).
  */
-const PHOTO_SIZES = 'max(100vw, min(300vw, 180vh))';
+const PHOTO_SIZES = 'max(100vw, min(300vw, 160vh))';
 
 /**
- * The top of the page: the couple's photo sits low, with the screen's bottom edge at their waists,
- * and the sky above it melts into the page, where the names, place, date and countdown sit.
+ * The top of the page: the couple's photo sits low, with the screen's bottom edge just below their
+ * hips (a band of grass showing), and its open sky fades into the page, where the names, place, date and countdown sit.
  */
 export function Hero() {
   return (
@@ -27,24 +28,14 @@ export function Hero() {
         <Countdown target={WEDDING_DATE} label="Countdown to Match Day" />
       </div>
       <div className="hero__media">
-        {/*
-          The photo's top rows, flipped, stretched and blurred into a haze that carries its overcast
-          sky up the screen and fades out into the page. It is drawn from a small copy.
-        */}
-        <div className="hero__sky" aria-hidden="true">
-          <div
-            className="hero__sky-fill"
-            style={{ backgroundImage: `url("${cloudinaryUrl(PHOTO, { w: 640, c: 'limit' })}")` }}
-          />
-        </div>
         <img
           className="hero__photo"
           src={cloudinaryUrl(PHOTO, { w: 1600, c: 'limit' })}
-          srcSet={cloudinarySrcSet(PHOTO, [640, 960, 1280, 1600, 2000, 2400])}
+          srcSet={cloudinarySrcSet(PHOTO, [640, 960, 1280, 1600, 2000, 2400, 3000])}
           sizes={PHOTO_SIZES}
-          width={2400}
-          height={1300}
-          alt="Debbie and Devin, arm in arm in tall autumn brush under an overcast sky"
+          width={4500}
+          height={3000}
+          alt="Debbie and Devin holding hands in tall grass on a bluff above the sea, under a wide, pale cloudy sky"
           fetchPriority="high"
         />
       </div>

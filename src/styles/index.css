@@ -31,10 +31,10 @@
      recolor the band independently of primary. */
   --color-ink-glow: #1b2f4e;
 
-  /* The welcome letter's band: a champagne-toned photo of roses, the same in every theme, so these
-     tokens are not themed. Sepia is the photo's deepest shade (the hero's foot and the band's top
-     fade through it); the card's text is measured on the glass over the photo's brightest part. */
-  --color-sepia: #2b2018; /* espresso: band edges, the glass card's tint */
+  /* The welcome letter's band: a photo of roses in its own champagne, the same in every theme, so
+     these tokens are not themed. The card's text is measured on the glass over the photo's
+     brightest part. */
+  --color-sepia: #2b2018; /* espresso: the seam the hero fades into, the card's veil, the polaroids' film */
   --color-champagne: #f6ead4; /* the glass card's hairlines */
   --color-on-photo: #fbf6ec; /* letter sign-off on the glass card */
   --color-on-photo-muted: #efe4d0; /* letter body on the glass card */
@@ -847,30 +847,41 @@ fieldset {
 }
 
 /*
- * Hero, the Home section. The couple's photo (2400 x 1300) sits low: the bottom of the screen cuts
- * it 55% of the way down, at their waists, and the rest (their legs) lies below the fold, fading
- * out at its foot. Above the photo, a haze made from its own top rows carries the overcast sky up
- * the screen and fades softly into the page; the text sits in that open space.
+ * Hero, the Home section. The couple's photo (4500 x 3000) sits low: the bottom of the screen cuts
+ * it 78% of the way down, below their hips with a band of grass showing, and the rest (their legs
+ * and the rest of the grass) lies below the fold. The top 43% of the photo is open, pale sky over the sea; it fades into the page over a
+ * long, eased mask, and the title area overlaps it, so the names and countdown sit in the sky.
+ *
+ * Measured on the photo: heads at 43% of its height, hands and hips at 66-68%; from head to hip
+ * the couple spans 37% to 62% of its width (her skirt flares to 66% below the fold). The sky behind the title is never darker than
+ * luminance 0.6, so the navy text stays above AA even where the photo shows fully.
  */
 .hero {
-  --photo-w: max(100vw, min(300vw, 180svh)); /* keep in step with PHOTO_SIZES in Hero.tsx */
-  --photo-h: calc(var(--photo-w) * 1300 / 2400);
-  --photo-above-fold: calc(var(--photo-h) * 0.55);
-  --sky-overlap: calc(var(--photo-h) * 0.05);
+  --photo-w: max(100vw, min(300vw, 160svh)); /* keep in step with PHOTO_SIZES in Hero.tsx */
+  --photo-h: calc(var(--photo-w) * 3000 / 4500);
+  /* The screen's bottom edge cuts the photo at 78%: below their hips, through the grass in front of
+     the sea, so a band of grass shows on opening. */
+  --photo-above-fold: calc(var(--photo-h) * 0.78);
+  /* The photo's sky above their heads that the title may overlap: down to 5% above the heads. */
+  --photo-sky: calc(var(--photo-h) * 0.38);
+  /* The middle of the couple from head to hip (49.5% across), to centre them where it's cropped. */
+  --photo-focus-x: 0.495;
   position: relative;
   isolation: isolate;
-  overflow-x: clip;
+  overflow: clip;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
+/* Fills the screen above the fold, less the photo's part, plus the sky the text may overlap. If the
+   text needs more room (a short screen), it pushes the photo down rather than cover their heads. */
 .hero__content {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   box-sizing: border-box;
   width: 100%;
-  min-height: calc(100svh - var(--nav-h) - var(--photo-above-fold));
+  min-height: calc(100svh - var(--nav-h) - var(--photo-above-fold) + var(--photo-sky));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -924,64 +935,68 @@ fieldset {
 
 .hero__media {
   position: relative;
+  z-index: 1;
   flex: none;
   width: var(--photo-w);
   height: var(--photo-h);
+  margin-top: calc(-1 * var(--photo-sky));
+  /* Shift the couple to the middle, but never so far that the photo stops covering the width. */
+  translate: clamp(
+      (100vw - var(--photo-w)) / 2,
+      var(--photo-w) * (0.5 - var(--photo-focus-x)),
+      (var(--photo-w) - 100vw) / 2
+    )
+    0;
 }
 
 .hero__photo {
-  position: relative;
-  z-index: 1;
   width: 100%;
   height: 100%;
   max-width: none;
-  /* The mask (alpha only) feathers the top into the haze behind it. The foot ends cleanly, on the
-     welcome band's hairline. */
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 4.5%);
-  mask-image: linear-gradient(to bottom, transparent, #000 4.5%);
+  /* A long, eased fade (alpha only) from the page into the sky, fully shown just above their
+     heads. The foot darkens into the welcome band (.hero__media::after). */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgb(0 0 0 / 0.04) 5%,
+    rgb(0 0 0 / 0.14) 11%,
+    rgb(0 0 0 / 0.3) 17%,
+    rgb(0 0 0 / 0.5) 23%,
+    rgb(0 0 0 / 0.7) 29%,
+    rgb(0 0 0 / 0.87) 34%,
+    #000 39%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgb(0 0 0 / 0.04) 5%,
+    rgb(0 0 0 / 0.14) 11%,
+    rgb(0 0 0 / 0.3) 17%,
+    rgb(0 0 0 / 0.5) 23%,
+    rgb(0 0 0 / 0.7) 29%,
+    rgb(0 0 0 / 0.87) 34%,
+    #000 39%
+  );
 }
 
-/* The haze: from the top of the hero down to just inside the photo's top, fading out upwards. */
-.hero__sky {
+/* The foot of the photo: the grass fades softly into espresso, the color the welcome band starts
+   with under the divider, so the two photos meet without a hard edge. */
+.hero__media::after {
+  content: '';
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(100% - var(--sky-overlap));
-  height: calc(100svh - var(--nav-h) - var(--photo-above-fold) + var(--sky-overlap));
-  min-height: var(--sky-overlap);
-  /* An eased fade (alpha only), so there is no visible edge where the haze ends. */
-  -webkit-mask-image: linear-gradient(
-    to top,
-    #000 0%,
-    rgb(0 0 0 / 0.8) 14%,
-    rgb(0 0 0 / 0.55) 30%,
-    rgb(0 0 0 / 0.3) 48%,
-    rgb(0 0 0 / 0.12) 66%,
-    rgb(0 0 0 / 0.03) 82%,
-    transparent 100%
+  bottom: 0;
+  height: 20%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--color-sepia) 13%, transparent) 30%,
+    color-mix(in srgb, var(--color-sepia) 38%, transparent) 60%,
+    color-mix(in srgb, var(--color-sepia) 85%, transparent)
   );
-  mask-image: linear-gradient(
-    to top,
-    #000 0%,
-    rgb(0 0 0 / 0.8) 14%,
-    rgb(0 0 0 / 0.55) 30%,
-    rgb(0 0 0 / 0.3) 48%,
-    rgb(0 0 0 / 0.12) 66%,
-    rgb(0 0 0 / 0.03) 82%,
-    transparent 100%
-  );
-}
-
-/* The photo's top 4% stretched to fill the haze and flipped, so its bottom edge is the photo's
-   top row; it overhangs the haze box so the blur has no soft edge inside it. */
-.hero__sky-fill {
-  position: absolute;
-  inset: -48px;
-  background-size: 100% 2500%;
-  background-position: center top;
-  background-repeat: no-repeat;
-  transform: scaleY(-1);
-  filter: blur(26px);
 }
 
 /* Countdown to the wedding, under the hero text. */
@@ -1059,7 +1074,8 @@ fieldset {
  * small diamond at its centre, like two prints in one frame.
  *
  * The first carries the couple's letter on a frosted-glass card, over a photo of garden roses that
- * was toned champagne and softly blurred ahead of time (public/img/welcome-roses-*). Film grain is
+ * was toned champagne and softly blurred ahead of time (public/img/welcome-roses-*), then muted and
+ * muted a little here, under an espresso shade that the hero photo also fades into. Film grain is
  * laid over it here as a tiled SVG noise, so it stays crisp at any width and costs the image
  * nothing. The card sits at the left with the couple's photos in a two-by-two grid beside it;
  * phones stack the card and the photos over the rose. Its foot
@@ -1133,11 +1149,13 @@ fieldset {
 .welcome__photo img {
   max-width: none;
   object-fit: cover;
+  /* A little muted, so the roses' champagne sits quietly behind the card. */
+  filter: saturate(0.55);
   object-position: 70% 38%; /* the large rose stays right of centre at every width */
 }
 
-/* Edges: a soft shade under the hairline at the top, as if this photo were tucked under the hero's,
-   and a long, eased fade into the schedule's sailcloth at the bottom. */
+/* Edges: at the top, the espresso the hero's grass fades into, easing out over the roses, so the
+   two photos run together across the divider; and at the bottom, a long, eased fade into the schedule's sailcloth at the bottom. */
 .welcome::after {
   content: '';
   position: absolute;
@@ -1147,9 +1165,10 @@ fieldset {
   background:
     linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--color-sepia) 55%, transparent) 0%,
-      color-mix(in srgb, var(--color-sepia) 22%, transparent) 2.5rem,
-      transparent 7rem,
+      color-mix(in srgb, var(--color-sepia) 85%, transparent) 0%,
+      color-mix(in srgb, var(--color-sepia) 51%, transparent) 3.5rem,
+      color-mix(in srgb, var(--color-sepia) 21%, transparent) 7.5rem,
+      transparent 12rem,
       transparent calc(100% - var(--welcome-overlap) - 9rem),
       color-mix(in srgb, var(--color-bg) 14%, transparent) calc(100% - var(--welcome-overlap) - 6.5rem),
       color-mix(in srgb, var(--color-bg) 42%, transparent) calc(100% - var(--welcome-overlap) - 4rem),
@@ -1304,7 +1323,7 @@ fieldset {
   }
 }
 
-/* The glass card: a sepia veil and a blur of the photo behind it, a champagne hairline and a finer
+/* The glass card: an espresso veil and a blur of the photo behind it, a champagne hairline and a finer
    inset rule. Its text keeps AA over the brightest part of the photo behind it at every width (the
    veil is heavier on phones, where the rose can sit behind the card). The card looks the same in
    every theme: the themes' band accents (chartreuse, berry) fall short of AA on it. */
