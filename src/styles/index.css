@@ -45,6 +45,11 @@
   --color-on-photo: #fbf6ec; /* letter sign-off on the glass card */
   --color-on-photo-muted: #efe4d0; /* letter body on the glass card */
 
+  /* The Plan your trip band: the pale water of the watercolor map of Newport, the same in every
+     theme since the map isn't themed. Behind the band's painted texture, and (lightened with
+     --color-surface) the clear wash its text sits on. Every theme's text colors pass AA on it. */
+  --color-map-water: #e3edf5;
+
   /* Materials of the welcome collage, since removed. Nothing on the page uses them now; the admin
      theme editor (src/themes/shared.ts) still sets them for its palettes. */
   --color-paper: #f2ece0; /* off-white letterpress stock */
@@ -54,6 +59,9 @@
   --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-accent: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif; /* small caps flourish */
   --font-script: 'Pinyon Script', 'Snell Roundhand', cursive; /* invitation script, display sizes only */
+  /* Engraved capitals for section titles (set in uppercase): fine, high-contrast and light. Not yet
+     one of the Admin theme editor's font roles, so every theme shares it. */
+  --font-title: 'Italiana', 'Didot', 'Bodoni 72', Georgia, serif;
 
   /* Hunter green, only as a tint (the Schedule's mown stripes), never for text. At 18% over
      --color-bg every text color above still passes AA on a stripe. */
@@ -1512,7 +1520,7 @@ fieldset {
 }
 
 /* Gifts: the brass script title over the note and registry button, with the two Honey Deuces to
-   their right (between the title and the note on phones). Plain background. */
+   their left (between the title and the note on phones). Plain background. */
 .gifts__inner {
   max-width: 48rem;
   margin: 0 auto;
@@ -1520,10 +1528,10 @@ fieldset {
 
 .gifts__body {
   display: grid;
-  grid-template-columns: minmax(0, 26rem) minmax(0, 9.6rem);
+  grid-template-columns: minmax(0, 9.6rem) minmax(0, 26rem);
   grid-template-areas:
-    'title art'
-    'text art';
+    'art title'
+    'art text';
   grid-template-rows: auto 1fr;
   justify-content: center;
   align-items: center;
@@ -1675,6 +1683,911 @@ a.gifts__button:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .gifts__text {
+    transition: none;
+  }
+}
+
+/*
+ * Info: three sections between the Schedule and Gifts, each its own band.
+ * - Accommodations (#info): the venue's photo under a soft sage wash, the hotels as sage cards.
+ * - Travel: a solid band of the Schedule's court tint, edged by two chalk lines, three ways in.
+ * - Plan your trip: a soft wash of the map's pale water, the watercolor map of Newport melting into it,
+ *   its pins matching the things to do.
+ * Every text color here passes AA on --color-bg, --color-surface, the court tint (the
+ * Schedule's stripes, checked per theme at the top of this file) and --color-map-water.
+ */
+.info__inner {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.info__inner--wide {
+  max-width: 66rem;
+}
+
+/* A section's heading: small-caps kicker, display title, a brass rule with a diamond, a lede. */
+.info-head {
+  margin-bottom: clamp(2rem, 5vh, 3rem);
+  text-align: center;
+}
+
+.info-head__kicker {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-accent);
+  font-size: 1.1rem;
+  letter-spacing: 0.18em;
+  color: var(--color-accent);
+}
+
+.info-head__title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 5.5vw, 3.1rem);
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.info-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0.7rem auto 0;
+  color: var(--color-accent);
+}
+
+.info-rule::before,
+.info-rule::after {
+  content: '';
+  width: clamp(3rem, 10vw, 5.5rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+
+.info-rule::after {
+  background: linear-gradient(90deg, currentColor, transparent);
+}
+
+.info-rule__diamond {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.info-head__lede {
+  max-width: 34rem;
+  margin: 1.1rem auto 0;
+  color: var(--color-muted);
+}
+
+/* Placeholder copy: a small brass tag. */
+.tbd {
+  display: inline-block;
+  padding: 0 0.4em 0.05em;
+  font-family: var(--font-accent);
+  font-weight: 600;
+  font-size: 0.85em;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  vertical-align: 0.05em;
+  color: var(--color-accent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent);
+  border-radius: 2px;
+}
+
+/* Accommodations: the venue's photo, greyed and dimmed, under a soft sage wash (--color-ink mixed
+   into --color-bg), with only large titles over it, the room block as one large framed card and
+   the nearby hotels as smaller cards, all in a deeper sage. Checked per theme against a white sky in the photo (dimmed to 72%): the
+   title (large) passes 3:1 on the wash, and --color-on-dark, the only text color in the cards,
+   passes 4.5:1 on them. The paler on-dark tokens don't pass on these sages, so they aren't used. */
+.info--stay {
+  --stay-wash: color-mix(in srgb, var(--color-ink) 60%, var(--color-bg));
+  --stay-card: color-mix(in srgb, var(--color-ink) 76%, var(--color-bg));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(4rem, 10vh, 6rem);
+  color: var(--color-on-dark);
+  background: var(--stay-wash);
+}
+
+.stay__photo {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 60%;
+  filter: grayscale(0.6) brightness(0.72);
+  transform: scale(1.03);
+}
+
+.info--stay::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: color-mix(in srgb, var(--stay-wash) 75%, transparent);
+}
+
+.info--stay .info-rule,
+.info--stay .info-head__title {
+  color: var(--color-on-dark);
+}
+
+.info--stay .tbd {
+  color: var(--color-on-dark);
+  border-color: color-mix(in srgb, var(--color-on-dark) 50%, transparent);
+}
+
+/* The room block: one large card in the site's Victorian frame (as the RSVP card's): notched
+   corners with scrolls, a double rule in --color-on-dark, and arched crests above and below whose
+   fill is the card's own sage. Opaque, so the frame's fills match it exactly. */
+.stay-block {
+  --crest: 26px;
+  position: relative;
+  max-width: 50rem;
+  margin: calc(var(--crest) + 0.5rem) auto 0;
+  filter: drop-shadow(0 1.25rem 2rem color-mix(in srgb, var(--color-shadow) 35%, transparent));
+}
+
+.stay-block .ornament-fill {
+  fill: var(--stay-card);
+}
+
+.stay-block__card {
+  position: relative;
+  padding: clamp(2.5rem, 5vw, 3.25rem) clamp(1.75rem, 6vw, 4rem) clamp(2.25rem, 4.5vw, 3rem);
+  text-align: center;
+  background: var(--stay-card);
+  -webkit-mask:
+    radial-gradient(circle at 0 0, transparent 16px, var(--color-text) 16.5px) 0 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, transparent 16px, var(--color-text) 16.5px) 100% 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent 16px, var(--color-text) 16.5px) 0 100% / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 16px, var(--color-text) 16.5px) 100% 100% / 51% 51%
+      no-repeat;
+  mask:
+    radial-gradient(circle at 0 0, transparent 16px, var(--color-text) 16.5px) 0 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, transparent 16px, var(--color-text) 16.5px) 100% 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent 16px, var(--color-text) 16.5px) 0 100% / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 16px, var(--color-text) 16.5px) 100% 100% / 51% 51%
+      no-repeat;
+}
+
+.stay-block__card::before,
+.stay-block__card::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.stay-block__card::before {
+  inset: 4px;
+  border: 1.5px solid color-mix(in srgb, var(--color-on-dark) 70%, transparent);
+}
+
+.stay-block__card::after {
+  inset: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-on-dark) 55%, transparent);
+}
+
+.stay-block__corner,
+.stay-block__crest {
+  position: absolute;
+  z-index: 1;
+  color: color-mix(in srgb, var(--color-on-dark) 85%, transparent);
+  pointer-events: none;
+}
+
+.stay-block__corner--tl {
+  top: 0;
+  left: 0;
+}
+
+.stay-block__corner--tr {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.stay-block__corner--bl {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+
+.stay-block__corner--br {
+  right: 0;
+  bottom: 0;
+  transform: scale(-1);
+}
+
+.stay-block__crest {
+  left: 50%;
+  margin-left: -60px;
+}
+
+.stay-block__crest--top {
+  top: calc(-1 * var(--crest) + 2px);
+}
+
+.stay-block__crest--bottom {
+  bottom: calc(-1 * var(--crest) + 2px);
+}
+
+.stay-block__kicker {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-accent);
+  font-size: 1.1rem;
+  letter-spacing: 0.18em;
+}
+
+.stay-block__name {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
+  line-height: 1.15;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-on-dark);
+}
+
+.stay-block__name .tbd {
+  font-family: var(--font-accent);
+  font-size: 0.42em;
+  letter-spacing: 0.12em;
+  text-transform: none;
+  vertical-align: 0.45em;
+}
+
+.stay-block__divider {
+  display: block;
+  width: 9rem;
+  height: auto;
+  margin: 1rem auto 1.1rem;
+  color: color-mix(in srgb, var(--color-on-dark) 85%, transparent);
+}
+
+.stay-block__note {
+  max-width: 32rem;
+  margin: 0 auto;
+}
+
+/* "Nearby favorites": large engraved capitals, so it passes as large text on the wash. */
+.stay__nearby-title {
+  margin: clamp(3rem, 7vh, 4rem) 0 1.25rem;
+  text-align: center;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-on-dark);
+}
+
+.stay__cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.9rem, 1.6vw, 1.25rem);
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.stay-card {
+  padding: 1.4rem 1.1rem 1.2rem;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  background: color-mix(in srgb, var(--stay-card) 92%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  border: 1px solid color-mix(in srgb, var(--color-on-dark) 18%, transparent);
+}
+
+.stay-card p {
+  margin: 0 0 0.5rem;
+}
+
+.stay-card__name {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  color: var(--color-on-dark);
+}
+
+.stay-card__address {
+  font-style: italic;
+}
+
+.stay-card__newtab {
+  margin-left: 0.4em;
+  vertical-align: 0.05em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+
+@media (max-width: 40rem) {
+  .stay__cards {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 26rem;
+  }
+}
+
+/* Travel: the court tint as one band, with a chalk line just inside its top and bottom. */
+.info--travel {
+  --chalk-inset: clamp(0.9rem, 2.5vh, 1.4rem);
+  background-color: color-mix(in srgb, var(--color-court) var(--court-tint), var(--color-bg));
+  background-image:
+    linear-gradient(var(--color-surface), var(--color-surface)),
+    linear-gradient(var(--color-surface), var(--color-surface));
+  background-size: 100% 2px;
+  background-position:
+    0 var(--chalk-inset),
+    0 calc(100% - var(--chalk-inset));
+  background-repeat: no-repeat;
+}
+
+.travel__ways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Three columns divided by fine chalk lines, like a court's service boxes. */
+.travel__way {
+  padding: 0.25rem clamp(1.25rem, 3vw, 2.25rem) 0.5rem;
+}
+
+.travel__way + .travel__way {
+  border-left: 2px solid var(--color-surface);
+}
+
+.travel__icon {
+  display: block;
+  margin: 0 0 0.75rem;
+  color: var(--color-accent);
+}
+
+.travel__way h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.4rem;
+}
+
+.travel__way p {
+  margin: 0 0 0.85rem;
+}
+
+.travel__way strong {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.travel__way p.travel__aside {
+  font-size: 0.95rem;
+  color: var(--color-muted);
+}
+
+/* Plan your trip: a soft wash of the map's water (a patch of the painting blurred to its drift of
+   tone, then lifted so every theme's text passes AA anywhere on it: lowest 4.6:1). On wide
+   screens the heading and the list of things to do are on the left and the watercolor map of
+   Newport on the right, a little askew, its edges melting into the wash. Each pin drops in once the map scrolls into view, and the chosen
+   thing's pin turns to the accent. Pins use --color-on-primary on --color-primary or --color-accent. */
+.info--plan {
+  isolation: isolate;
+  background-color: var(--color-map-water);
+  background-image: url('/img/plan-water.jpg');
+  background-image: image-set(
+    url('/img/plan-water.avif') type('image/avif'),
+    url('/img/plan-water.webp') type('image/webp'),
+    url('/img/plan-water.jpg') type('image/jpeg')
+  );
+  background-size: cover;
+  background-position: center;
+  /* The tilted map and its mat reach past the screen's edge on phones. */
+  overflow-x: clip;
+}
+
+.plan__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 27rem) minmax(0, 31rem);
+  grid-template-areas:
+    'head map'
+    'list map'
+    'aside map';
+  grid-template-rows: auto auto 1fr;
+  justify-content: center;
+  align-items: start;
+  column-gap: clamp(3rem, 7vw, 5.5rem);
+}
+
+.plan__head {
+  grid-area: head;
+}
+
+.plan__script {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: clamp(3.25rem, 9vw, 4.5rem);
+  line-height: 1.05;
+  color: var(--color-accent);
+}
+
+.plan__title {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3.6vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.plan__lede {
+  margin: 0.9rem 0 0;
+  color: var(--color-muted);
+}
+
+.plan__map {
+  grid-area: map;
+  position: relative;
+  isolation: isolate;
+  align-self: center;
+  transform: rotate(-2.5deg);
+}
+
+.plan__paper {
+  position: relative;
+  aspect-ratio: 4 / 5;
+}
+
+/* The paint fades out well in from the paper's edges, and further at its corners, so the map has
+   no edge of its own. Masks use only alpha: any opaque color would do. */
+.plan__img {
+  --fade-x: linear-gradient(to right, transparent, var(--color-text) 16%, var(--color-text) 84%, transparent);
+  --fade-y: linear-gradient(to bottom, transparent, var(--color-text) 13%, var(--color-text) 87%, transparent);
+  --fade-corners: radial-gradient(ellipse 75% 72% at 50% 50%, var(--color-text) 55%, transparent);
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: var(--fade-x), var(--fade-y), var(--fade-corners);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade-x), var(--fade-y), var(--fade-corners);
+  mask-composite: intersect;
+}
+
+/* A pin's tip sits on its spot; it's turned back upright against the map's tilt. */
+button.plan-pin {
+  position: absolute;
+  z-index: 1;
+  left: var(--x);
+  top: var(--y);
+  width: 1.75rem;
+  height: 2.35rem;
+  margin: 0;
+  padding: 0;
+  font-size: 1rem;
+  letter-spacing: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  transform: translate(-50%, -100%) rotate(2.5deg);
+  transform-origin: 50% 100%;
+  transition: transform 0.5s ease;
+}
+
+button.plan-pin:hover {
+  background: none;
+}
+
+.plan-pin--active {
+  z-index: 2;
+}
+
+button.plan-pin.plan-pin--active {
+  transform: translate(-50%, -100%) rotate(2.5deg) scale(1.2);
+}
+
+.plan-pin__drop {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.plan-pin__shape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--color-primary);
+  stroke: var(--color-surface);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--color-primary) 35%, transparent));
+  transition: fill 0.5s ease;
+}
+
+.plan-pin:hover .plan-pin__shape {
+  fill: var(--color-secondary);
+}
+
+.plan-pin--active .plan-pin__shape,
+.plan-pin--active:hover .plan-pin__shape {
+  fill: var(--color-accent);
+}
+
+/* The number, centred in the pin's round head (its centre is 35.5% down the shape). */
+.plan-pin__num {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 35.5%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-family: var(--font-accent);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1;
+  color: var(--color-on-primary);
+}
+
+/* A soft shadow on the map under the tip, there once the pin lands. */
+.plan-pin__shadow {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: -0.15rem;
+  width: 0.9rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-text) 30%, transparent);
+  filter: blur(1px);
+  opacity: 0;
+  transform: translateX(-50%);
+}
+
+.plan__map--landed .plan-pin__drop {
+  animation: plan-pin-drop 1s cubic-bezier(0.25, 0.8, 0.35, 1) both;
+  animation-delay: calc(var(--i) * 170ms + 120ms);
+}
+
+.plan__map--landed .plan-pin__shadow {
+  animation: plan-pin-shadow 1s ease-out both;
+  animation-delay: calc(var(--i) * 170ms + 120ms);
+}
+
+@keyframes plan-pin-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-3rem);
+  }
+  45% {
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(1.5px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes plan-pin-shadow {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.2);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+/* The list: each thing a button with its number; the chosen one's note eases open beneath it. */
+.plan__list {
+  grid-area: list;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.plan__item {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.plan__name {
+  margin: 0;
+  font-size: inherit;
+}
+
+button.plan__pick {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.75rem 0.25rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.2rem;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  color: var(--color-muted);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  transition: color 0.4s ease;
+}
+
+button.plan__pick:hover {
+  color: var(--color-secondary);
+  background: none;
+}
+
+.plan__item--active button.plan__pick {
+  color: var(--color-primary);
+}
+
+.plan__number {
+  flex: none;
+  min-width: 3.25rem;
+  font-family: var(--font-accent);
+  font-weight: 400;
+  font-size: 1rem;
+  letter-spacing: 0.14em;
+  color: var(--color-accent);
+}
+
+.plan__text {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.6s ease,
+    opacity 0.6s ease;
+}
+
+.plan__item--active .plan__text {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.plan__text-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.plan__text p {
+  margin: 0 0.25rem 1rem 4.5rem;
+  font-size: 1rem;
+  color: var(--color-muted);
+}
+
+.plan__aside {
+  grid-area: aside;
+  margin: 1.25rem 0 0;
+  font-family: var(--font-accent);
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
+  color: var(--color-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-pin__drop,
+  .plan__map--landed .plan-pin__drop {
+    opacity: 1;
+    animation: none;
+  }
+
+  .plan-pin__shadow,
+  .plan__map--landed .plan-pin__shadow {
+    opacity: 1;
+    animation: none;
+  }
+
+  button.plan-pin,
+  .plan-pin__shape,
+  button.plan__pick,
+  .plan__text {
+    transition: none;
+  }
+}
+
+@media (max-width: 56rem) {
+  .plan__layout {
+    grid-template-columns: minmax(0, 32rem);
+    grid-template-areas: 'head' 'map' 'list' 'aside';
+    grid-template-rows: none;
+  }
+
+  .info--plan {
+    background-image: url('/img/plan-water-tall.jpg');
+    background-image: image-set(
+      url('/img/plan-water-tall.avif') type('image/avif'),
+      url('/img/plan-water-tall.webp') type('image/webp'),
+      url('/img/plan-water-tall.jpg') type('image/jpeg')
+    );
+  }
+
+  .plan__head,
+  .plan__aside {
+    text-align: center;
+  }
+
+  .plan__map {
+    justify-self: center;
+    width: min(100%, 26rem);
+    margin: 2.25rem 0 0.75rem;
+    transform: rotate(-1.5deg);
+  }
+
+  button.plan-pin {
+    transform: translate(-50%, -100%) rotate(1.5deg);
+  }
+
+  button.plan-pin.plan-pin--active {
+    transform: translate(-50%, -100%) rotate(1.5deg) scale(1.2);
+  }
+
+  .travel__ways {
+    grid-template-columns: minmax(0, 32rem);
+    justify-content: center;
+  }
+
+  .travel__way {
+    padding: 1.5rem 0.25rem;
+  }
+
+  .travel__way:first-child {
+    padding-top: 0;
+  }
+
+  .travel__way + .travel__way {
+    border-left: 0;
+    border-top: 2px solid var(--color-surface);
+  }
+}
+
+@media (max-width: 36rem) {
+  .plan__text p {
+    margin-left: 0.25rem;
+  }
+}
+
+/* FAQ: the last section, on white, each answer easing open under its question. */
+.faq {
+  background: var(--color-surface);
+}
+
+.faq__inner {
+  max-width: 42rem;
+  margin: 0 auto;
+}
+
+.faq__list {
+  border-top: 1px solid var(--color-border);
+}
+
+.faq__item {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.faq__q {
+  margin: 0;
+  font-size: inherit;
+}
+
+button.faq__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  width: 100%;
+  margin: 0;
+  padding: 1.15rem 0.25rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.1rem, 2.6vw, 1.25rem);
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  color: var(--color-primary);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  transition: color 0.3s ease;
+}
+
+button.faq__button:hover {
+  color: var(--color-secondary);
+  background: none;
+}
+
+/* A fine brass plus that turns to a minus as its answer opens. */
+.faq__mark {
+  position: relative;
+  flex: none;
+  width: 0.85rem;
+  height: 0.85rem;
+  color: var(--color-accent);
+}
+
+.faq__mark::before,
+.faq__mark::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transition: transform 0.6s ease;
+}
+
+.faq__mark::after {
+  transform: rotate(90deg);
+}
+
+.faq__item--open .faq__mark::after {
+  transform: rotate(0deg);
+}
+
+.faq__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.6s ease,
+    opacity 0.6s ease;
+}
+
+.faq__item--open .faq__panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.faq__answer {
+  min-height: 0;
+  overflow: hidden;
+  padding-right: 2.25rem;
+}
+
+.faq__answer p {
+  margin: 0 0 1rem;
+  color: var(--color-muted);
+}
+
+.faq__answer p:first-child {
+  margin-top: 0.1rem;
+}
+
+.faq__answer p:last-child {
+  margin-bottom: 1.35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.faq__button,
+  .faq__mark::before,
+  .faq__mark::after,
+  .faq__panel {
     transition: none;
   }
 }
@@ -3519,7 +4432,7 @@ html.signin-page body {
   margin: 0 auto;
 }
 
-/* The title: "Schedule" in the display face, a fine brass rule with a small diamond at its centre,
+/* The title: "Schedule" in engraved capitals (--font-title, like the other section titles), a fine brass rule with a small diamond at its centre,
    and the weekend's dates in small caps. */
 .schedule__head {
   margin-bottom: clamp(2rem, 5vh, 3rem);
@@ -3528,8 +4441,12 @@ html.signin-page body {
 
 .schedule__head h2 {
   margin: 0;
-  font-size: clamp(2.25rem, 5vw, 2.75rem);
-  letter-spacing: 0.01em;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 5.5vw, 3.1rem);
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .schedule__flourish {

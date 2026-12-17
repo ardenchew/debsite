@@ -3,8 +3,11 @@ import { Navigate, useLocation, useNavigate } from 'react-router';
 import { Layout } from '../components/Layout';
 import { RsvpModal } from '../components/RsvpModal';
 import { HOME_PATH, RSVP_PATH, SECTION_PARTS, SECTIONS, sectionForPath, type ScrollNavState, type Section } from '../config/nav';
+import { FaqSection } from '../sections/FaqSection';
 import { GiftsSection } from '../sections/GiftsSection';
 import { Hero } from '../sections/Hero';
+import { AccommodationsSection, TravelSection } from '../sections/InfoSections';
+import { PlanSection } from '../sections/PlanSection';
 import { ScheduleSection } from '../sections/ScheduleSection';
 import { WelcomeSection } from '../sections/WelcomeSection';
 import { prefersReducedMotion } from '../utils/motion';
@@ -28,8 +31,9 @@ function scrollToSection(section: Section, behavior: ScrollBehavior) {
 }
 
 /**
- * The signed-in site: one scrolling page of sections (Home, Schedule, Gifts), with RSVP as a modal
- * over it. Every section route (#/home, #/schedule, #/gifts) and #/rsvp renders this page.
+ * The signed-in site: one scrolling page of sections (Home, Schedule, Info, Gifts, FAQ), with RSVP
+ * as a modal over it. Every section route (#/home, #/schedule, #/info, #/gifts, #/faq) and #/rsvp
+ * renders this page.
  *
  * - A route change from the menu scrolls to its section: smoothly from the page, instantly on a
  *   fresh load (a deep link or a refresh), which keeps re-aligning while the content above loads.
@@ -145,7 +149,11 @@ export default function Home() {
       <Hero />
       <WelcomeSection />
       <ScheduleSection />
+      <AccommodationsSection />
+      <TravelSection />
+      <PlanSection />
       <GiftsSection />
+      <FaqSection />
       {rsvpOpen && <RsvpModal onClose={closeRsvp} />}
     </Layout>
   );
