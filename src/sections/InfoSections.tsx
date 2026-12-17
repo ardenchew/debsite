@@ -25,7 +25,7 @@ function Rule() {
 
 interface HeadProps {
   id: string;
-  kicker: string;
+  kicker?: string;
   title: string;
   children?: ReactNode;
 }
@@ -34,7 +34,7 @@ interface HeadProps {
 function Head({ id, kicker, title, children }: HeadProps) {
   return (
     <header className="info-head">
-      <p className="info-head__kicker">{kicker}</p>
+      {kicker && <p className="info-head__kicker">{kicker}</p>}
       <h2 id={id} className="info-head__title">
         {title}
       </h2>
@@ -70,8 +70,8 @@ const NEARBY_HOTELS = [
 ];
 
 /**
- * Accommodations, the Info tab's target: the venue's photo, softened under a deep wash, with the
- * title in engraved capitals and the room block and a few nearby hotels as translucent cards.
+ * Accommodations, the Info tab's target: the venue's photo under a soft sage wash, with only the
+ * title in engraved capitals over it, and the room block and a few nearby hotels as sage cards.
  */
 export function AccommodationsSection() {
   return (
@@ -85,10 +85,7 @@ export function AccommodationsSection() {
         decoding="async"
       />
       <div className="info__inner info__inner--wide stay__inner">
-        <Head id="stay-title" kicker="Weekend Information" title="Where to Stay">
-          We’re holding a block of rooms in Newport for the weekend of October 8 – 10. October is
-          still a busy season here, so we suggest booking early.
-        </Head>
+        <Head id="stay-title" title="Where to Stay" />
 
         <ul className="stay__cards">
           <li className="stay-card stay-card--block">
@@ -96,6 +93,10 @@ export function AccommodationsSection() {
             <h3 className="stay-card__name">
               Hotel to be announced <Tbd />
             </h3>
+            <p>
+              We’re holding rooms for the weekend. October is still a busy season in Newport, so we
+              suggest booking early.
+            </p>
             <dl className="stay-card__facts">
               <div>
                 <dt>Nights</dt>
@@ -118,6 +119,7 @@ export function AccommodationsSection() {
           </li>
           {NEARBY_HOTELS.map((hotel) => (
             <li key={hotel.name} className="stay-card">
+              <p className="stay-card__kicker">Nearby favorite</p>
               <h3 className="stay-card__name">{hotel.name}</h3>
               <p className="stay-card__address">{hotel.address}, Newport</p>
               <p>{hotel.note}</p>
@@ -128,8 +130,6 @@ export function AccommodationsSection() {
             </li>
           ))}
         </ul>
-
-        <p className="stay__aside">The three hotels are a few of our favorites, not part of the block.</p>
       </div>
     </section>
   );

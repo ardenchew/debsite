@@ -1689,9 +1689,9 @@ a.gifts__button:focus-visible {
 
 /*
  * Info: three sections between the Schedule and Gifts, each its own band.
- * - Accommodations (#info): the venue's photo under a deep ink wash, the hotels as ink cards.
+ * - Accommodations (#info): the venue's photo under a soft sage wash, the hotels as sage cards.
  * - Travel: a solid band of the Schedule's court tint, edged by two chalk lines, three ways in.
- * - Plan your trip: a band of the map's pale water, the watercolor map of Newport melting into it,
+ * - Plan your trip: a soft wash of the map's pale water, the watercolor map of Newport melting into it,
  *   its pins matching the things to do.
  * Every text color here passes AA on --color-bg, --color-surface, the court tint (the
  * Schedule's stripes, checked per theme at the top of this file) and --color-map-water.
@@ -1780,18 +1780,20 @@ a.gifts__button:focus-visible {
   border-radius: 2px;
 }
 
-/* Accommodations: the venue's photo, softened and greyed, under a deep wash of --color-ink, with the
-   heading in engraved capitals and the room block and nearby hotels as translucent ink cards.
-   The wash is 86% ink behind the heading and the closing line (small text) and 55% between, where
-   only the large title or the cards (78% ink of their own) sit over it, so every text color on the
-   dark band passes AA even over the photo's white sky (title 3:1 as large text). */
+/* Accommodations: the venue's photo, greyed and dimmed, under a soft sage wash (--color-ink mixed
+   into --color-bg), with only the large title over it, and the room block and nearby hotels as
+   deeper sage cards. Checked per theme against a white sky in the photo (dimmed to 72%): the
+   title (large) passes 3:1 on the wash, and --color-on-dark, the only text color in the cards,
+   passes 4.5:1 on them. The paler on-dark tokens don't pass on these sages, so they aren't used. */
 .info--stay {
+  --stay-wash: color-mix(in srgb, var(--color-ink) 60%, var(--color-bg));
+  --stay-card: color-mix(in srgb, var(--color-ink) 76%, var(--color-bg));
   position: relative;
   isolation: isolate;
   overflow: hidden;
   padding-block: clamp(4rem, 10vh, 6rem);
-  color: var(--color-on-dark-muted);
-  background: var(--color-ink);
+  color: var(--color-on-dark);
+  background: var(--stay-wash);
 }
 
 .stay__photo {
@@ -1802,43 +1804,26 @@ a.gifts__button:focus-visible {
   height: 100%;
   object-fit: cover;
   object-position: center 60%;
-  filter: grayscale(0.45);
+  filter: grayscale(0.6) brightness(0.72);
   transform: scale(1.03);
 }
 
 .info--stay::before {
-  --wash-deep: color-mix(in srgb, var(--color-ink) 86%, transparent);
-  --wash: color-mix(in srgb, var(--color-ink) 55%, transparent);
   content: '';
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(
-    to bottom,
-    var(--wash-deep) 0,
-    var(--wash-deep) 22rem,
-    var(--wash) 30rem,
-    var(--wash) calc(100% - 15rem),
-    var(--wash-deep) calc(100% - 10rem)
-  );
+  background: color-mix(in srgb, var(--stay-wash) 75%, transparent);
 }
 
-.info--stay .info-head__kicker,
-.info--stay .info-rule {
-  color: var(--color-accent-on-dark);
-}
-
+.info--stay .info-rule,
 .info--stay .info-head__title {
   color: var(--color-on-dark);
 }
 
-.info--stay .info-head__lede {
-  color: var(--color-on-dark-muted);
-}
-
 .info--stay .tbd {
-  color: var(--color-accent-on-dark);
-  border-color: color-mix(in srgb, var(--color-accent-on-dark) 50%, transparent);
+  color: var(--color-on-dark);
+  border-color: color-mix(in srgb, var(--color-on-dark) 50%, transparent);
 }
 
 .stay__cards {
@@ -1855,15 +1840,15 @@ a.gifts__button:focus-visible {
   text-align: center;
   font-size: 0.98rem;
   line-height: 1.55;
-  background: color-mix(in srgb, var(--color-ink) 78%, transparent);
+  background: color-mix(in srgb, var(--stay-card) 92%, transparent);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
-  border: 1px solid color-mix(in srgb, var(--color-on-dark) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-on-dark) 18%, transparent);
 }
 
 /* The room block, set apart by a fine inner rule. */
 .stay-card--block {
-  outline: 1px solid color-mix(in srgb, var(--color-accent-on-dark) 45%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--color-on-dark) 45%, transparent);
   outline-offset: -6px;
 }
 
@@ -1875,7 +1860,6 @@ a.gifts__button:focus-visible {
   font-family: var(--font-accent);
   font-size: 1rem;
   letter-spacing: 0.16em;
-  color: var(--color-accent-on-dark);
 }
 
 .stay-card__name {
@@ -1905,12 +1889,10 @@ a.gifts__button:focus-visible {
   font-family: var(--font-accent);
   font-size: 0.95rem;
   letter-spacing: 0.14em;
-  color: var(--color-accent-on-dark);
 }
 
 .stay-card__facts dd {
   margin: 0;
-  color: var(--color-on-dark);
 }
 
 .stay-card p.stay-card__soon {
@@ -1918,13 +1900,6 @@ a.gifts__button:focus-visible {
   font-family: var(--font-accent);
   font-size: 1.05rem;
   letter-spacing: 0.12em;
-  color: var(--color-accent-on-dark);
-}
-
-.stay__aside {
-  margin: 1.75rem 0 0;
-  text-align: center;
-  font-size: 0.95rem;
 }
 
 @media (max-width: 60rem) {
@@ -1992,10 +1967,10 @@ a.gifts__button:focus-visible {
   color: var(--color-muted);
 }
 
-/* Plan your trip: a band of the map's own watercolor water (a patch of the painting, lightened a
-   little). On wide screens the heading and the list of things to do are on the left, each on a
-   soft clearing of paler wash, and the watercolor map of Newport is on the right, a little askew,
-   its edges melting into the painted water. Each pin drops in once the map scrolls into view, and the chosen
+/* Plan your trip: a soft wash of the map's water (a patch of the painting blurred to its drift of
+   tone, then lifted so every theme's text passes AA anywhere on it: lowest 4.6:1). On wide
+   screens the heading and the list of things to do are on the left and the watercolor map of
+   Newport on the right, a little askew, its edges melting into the wash. Each pin drops in once the map scrolls into view, and the chosen
    thing's pin turns to the accent. Pins use --color-on-primary on --color-primary or --color-accent. */
 .info--plan {
   isolation: isolate;
@@ -2027,31 +2002,6 @@ a.gifts__button:focus-visible {
 
 .plan__head {
   grid-area: head;
-}
-
-/* The text's clearing: a soft-edged wash of paler water under the heading, the list and the aside.
-   The painted water's darkest dots show through it at no more than 15%, so every theme's text still
-   passes AA (lowest: 4.6:1). On wide screens the three clearings run together into one column. */
-/* Positioned, but no stacking context of their own: every clearing sits at z-index -1 in the
-   section's, under all of its text, so one clearing never veils a neighbour's words. */
-.plan__head,
-.plan__list,
-.plan__aside {
-  position: relative;
-}
-
-.plan__head::before,
-.plan__list::before,
-.plan__aside::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  /* The blur softens about 2rem in from the edge, so the inset keeps the text on the full wash. */
-  inset: -2.5rem -3rem;
-  background: color-mix(in srgb, color-mix(in srgb, var(--color-map-water), var(--color-surface) 50%) 85%, transparent);
-  border-radius: 2rem;
-  filter: blur(1rem);
-  pointer-events: none;
 }
 
 .plan__script {
