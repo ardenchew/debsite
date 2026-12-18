@@ -46,10 +46,10 @@ const THINGS_TO_DO: Thing[] = [
     y: 88,
   },
   {
-    name: 'The Tennis Hall of Fame',
-    text: 'The museum in the old Newport Casino, where the US National Championships were first played in 1881.',
-    x: 71.6,
-    y: 50.8,
+    name: 'Fort Adams State Park',
+    text: 'The old harbor fort on the point across Brenton Cove, with wide lawns for a picnic and views over the bay to the Newport Bridge.',
+    x: 40.6,
+    y: 56.4,
   },
   {
     name: 'A sail on the harbor',
@@ -59,29 +59,42 @@ const THINGS_TO_DO: Thing[] = [
   },
 ];
 
-/** How much of the map must be on screen before the pins drop in. */
-const DROP_THRESHOLD = 0.35;
+/**
+ * How much of the map must be on screen before the pins drop in. The pins sit 45–88% of the way
+ * down the map, so dropping them as soon as its top shows would play the fall below the fold:
+ * this waits until they're all in view. On a screen shorter than that, it settles for most of
+ * what the screen can hold.
+ */
+const DROP_SHARE = 0.75;
+const RATIOS = Array.from({ length: 21 }, (_, i) => i / 20);
 
-/** Sets `landed` once the element has scrolled far enough into view (at once with reduced motion). */
+/**
+ * `landed` turns on once the map is well into view, which drops the pins. Scrolling back while
+ * it's on screen leaves them where they are; once it has left the screen entirely it turns off
+ * again (unseen), so the next time the map comes into view the pins drop afresh. With reduced
+ * motion the pins are simply there.
+ */
 function useLanded() {
   const ref = useRef<HTMLDivElement>(null);
-  // With reduced motion the pins are simply there, with nothing to wait for.
   const [landed, setLanded] = useState(prefersReducedMotion);
   useEffect(() => {
     const el = ref.current;
-    if (!el || landed) return;
+    if (!el || prefersReducedMotion()) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setLanded(true);
-          observer.disconnect();
+        if (!entry.isIntersecting) {
+          setLanded(false);
+          return;
         }
+        const height = entry.boundingClientRect.height || 1;
+        const needed = Math.min(DROP_SHARE, (0.85 * window.innerHeight) / height);
+        if (entry.intersectionRatio >= needed - 0.001) setLanded(true);
       },
-      { threshold: DROP_THRESHOLD },
+      { threshold: RATIOS },
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [landed]);
+  }, []);
   return { ref, landed };
 }
 
@@ -110,9 +123,7 @@ export function PlanSection() {
     <section id="plan" className="section info info--plan" aria-labelledby="plan-title">
       <div className="info__inner info__inner--wide plan__layout">
         <header className="plan__head">
-          <p className="plan__script" aria-hidden="true">
-            Newport
-          </p>
+          <p className="plan__kicker">While you’re here</p>
           <h2 id="plan-title" className="plan__title">
             Plan your trip
           </h2>
