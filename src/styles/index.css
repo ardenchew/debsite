@@ -1502,6 +1502,22 @@ fieldset {
   }
 }
 
+/* Stacked, the letter fades in with the scroll itself (--arrival, set in WelcomeSection) rather than
+   on a timer. It doesn't rise, as the scroll already carries it; the short transition only smooths the steps between
+   scroll events, and eases the letter in if it loads late. */
+@media (max-width: 56rem) and (prefers-reduced-motion: no-preference) {
+  .welcome__letter,
+  .welcome__letter--ready.welcome__letter--seen {
+    transform: none;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .welcome__letter--ready,
+  .welcome__letter--ready.welcome__letter--seen {
+    opacity: var(--arrival, 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .polaroids__item,
   .polaroids__photo,
