@@ -37,6 +37,10 @@
      recolor the band independently of primary. */
   --color-ink-glow: #355e3b;
 
+  /* The deeper sage of the Where to Stay cards and the attire pop-up. --color-on-dark is the only
+     text color that passes AA on it in every theme. */
+  --stay-card: color-mix(in srgb, var(--color-ink) 76%, var(--color-bg));
+
   /* The neutral shade laid over the page behind the RSVP card, the same in every theme: no tint. */
   --color-shade: #161616;
 
@@ -1565,8 +1569,9 @@ fieldset {
   min-height: calc(100svh - var(--nav-h));
 }
 
-/* Gifts: the brass script title over the note and registry button, with the two Honey Deuces to
-   their left (between the title and the note on phones). Plain background. */
+/* Gifts: the two Honey Deuces beside a column centred on one line: the title (the other sections'
+   engraved capitals and rule, in rose), the note and the registry button. Phones stack them, the
+   drinks between the title and the note. Plain background. */
 .gifts__inner {
   max-width: 48rem;
   margin: 0 auto;
@@ -1578,21 +1583,19 @@ fieldset {
   grid-template-areas:
     'art title'
     'art text';
-  grid-template-rows: auto 1fr;
   justify-content: center;
   align-items: center;
   column-gap: clamp(2rem, 6vw, 4rem);
+  text-align: center;
 }
 
-.gifts__title {
+.gifts .gifts__head {
   grid-area: title;
   align-self: end;
-  margin: 0 0 0.75rem;
-  text-align: center;
-  font-family: var(--font-script);
-  font-weight: 400;
-  font-size: clamp(3rem, 7vw, 3.75rem);
-  line-height: 1.1;
+  margin-bottom: 1.25rem;
+}
+
+.gifts .gifts__title {
   color: var(--color-accent);
 }
 
@@ -1636,6 +1639,7 @@ fieldset {
 }
 
 .gifts__text p {
+  text-wrap: balance;
   margin: 0 0 1em;
   font-size: 1.1rem;
   line-height: 1.6;
@@ -1712,13 +1716,11 @@ a.gifts__button:focus-visible {
   .gifts__body {
     grid-template-columns: minmax(0, 26rem);
     grid-template-areas: 'title' 'art' 'text';
-    grid-template-rows: none;
     row-gap: 1.5rem;
-    text-align: center;
   }
 
-  .gifts__title {
-    margin: 0;
+  .gifts .gifts__head {
+    margin-bottom: 0;
   }
 
   .gifts__art {
@@ -2283,7 +2285,6 @@ a.gifts__button:focus-visible {
    passes 4.5:1 on them. The paler on-dark tokens don't pass on these sages, so they aren't used. */
 .info--stay {
   --stay-wash: color-mix(in srgb, var(--color-ink) 60%, var(--color-bg));
-  --stay-card: color-mix(in srgb, var(--color-ink) 76%, var(--color-bg));
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -2515,6 +2516,13 @@ a.gifts__button:focus-visible {
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0.85;
+}
+
+/* Where the note runs the card's full width, it ends above the bottom corners' scrolls (52px in). */
+@media (max-width: 44rem) {
+  .stay-block__card {
+    padding-bottom: 4rem;
+  }
 }
 
 @media (max-width: 40rem) {
@@ -3179,7 +3187,7 @@ button.faq__button:hover {
   }
 }
 
-/* Modals over the page (attire, admin dialogs). The dialog's box is the panel, so clicks outside it
+/* Modals over the page (admin dialogs). The dialog's box is the panel, so clicks outside it
    hit the backdrop. The page behind it stays put. */
 html:has(.modal[open]) {
   overflow: hidden;
@@ -3411,7 +3419,7 @@ html:has(.rsvp-dialog[open]) {
   border: 1px solid var(--color-ornament);
 }
 
-/* The ornaments' cover shapes are cut from the same paper (the pattern is in RsvpModal). */
+/* The ornaments' cover shapes are cut from the same paper (the pattern is in FrameDialog). */
 .rsvp-frame .ornament-fill {
   fill: url('#rsvp-linen') var(--color-bg);
 }
@@ -4242,13 +4250,65 @@ html:has(.rsvp-dialog[open]) {
 
 }
 
+/* The small card (attire): the room block's sage and white rules in place of the linen and rose. It's
+   only as tall as its contents and keeps its crests on phones. */
+.rsvp-dialog--small {
+  --rsvp-crest: 26px;
+  width: min(27rem, 100vw - 2rem);
+}
+
+.rsvp-dialog--small .rsvp-card {
+  color: var(--color-on-dark);
+  background: var(--stay-card);
+  height: auto;
+  max-height: calc(100vh - 2rem - 2 * var(--rsvp-crest));
+  max-height: calc(100dvh - 2rem - 2 * var(--rsvp-crest));
+}
+
+.rsvp-dialog--small .rsvp-card::before {
+  border-color: color-mix(in srgb, var(--color-on-dark) 70%, transparent);
+}
+
+.rsvp-dialog--small .rsvp-card::after {
+  border-color: color-mix(in srgb, var(--color-on-dark) 55%, transparent);
+}
+
+.rsvp-dialog--small .ornament-fill {
+  fill: var(--stay-card);
+}
+
+.rsvp-dialog--small .rsvp-corner,
+.rsvp-dialog--small .rsvp-crest {
+  color: color-mix(in srgb, var(--color-on-dark) 85%, transparent);
+}
+
+.rsvp-dialog--small .rsvp-crest {
+  display: block;
+}
+
+.rsvp-dialog--small .reply-link,
+.rsvp-dialog--small .reply-link:hover:not(:disabled) {
+  color: var(--color-on-dark);
+  border-bottom-color: color-mix(in srgb, var(--color-on-dark) 50%, transparent);
+}
+
+.rsvp-dialog--small .reply-link:hover:not(:disabled) {
+  border-bottom-color: var(--color-on-dark);
+}
+
+.rsvp-dialog--small :focus-visible {
+  outline-color: var(--color-on-dark);
+}
+
 /* Short screens (a phone on its side): no crests, so the card can use the height. */
 @media (max-height: 36rem) {
-  .rsvp-dialog {
+  .rsvp-dialog,
+  .rsvp-dialog--small {
     --rsvp-crest: 0px;
   }
 
-  .rsvp-crest {
+  .rsvp-crest,
+  .rsvp-dialog--small .rsvp-crest {
     display: none;
   }
 }
@@ -5692,38 +5752,42 @@ html.signin-page body {
   }
 }
 
-/* The attire pop-up: a small modal with the dress code and what it means. */
-.modal--small {
-  width: min(26rem, 100vw - 2rem);
+/* The attire pop-up: the dress code and what it means, on the small sage card
+   (.rsvp-dialog--small), set like the room block's (.stay-block__kicker, __name, __divider). */
+.attire {
+  text-align: center;
 }
 
-.attire__event {
+.attire__title {
   margin: 0;
-  font-family: var(--font-accent);
-  font-size: 1.05rem;
-  letter-spacing: 0.1em;
-  color: var(--color-accent);
+  color: inherit;
 }
 
-.attire__code {
-  margin: 0.1rem 0 0.6rem;
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  line-height: 1.2;
-  color: var(--color-primary);
+.attire__title:focus {
+  outline: none;
+}
+
+.attire__title .stay-block__kicker,
+.attire__title .stay-block__name {
+  display: block;
+}
+
+.attire__title .stay-block__kicker {
+  font-weight: 400;
+  line-height: 1.3;
 }
 
 .attire__guidance {
-  margin: 0 0 0.75rem;
+  margin: 0 0 1rem;
+  text-wrap: balance;
 }
 
 .attire__note {
-  margin: 0;
-  padding-top: 0.65rem;
-  font-size: 0.9rem;
+  margin: 0 0 1.1rem;
+  font-size: 0.95rem;
   font-style: italic;
-  color: var(--color-muted);
-  border-top: 1px solid var(--color-border);
+  line-height: 1.45;
+  text-wrap: balance;
 }
 
 /*
