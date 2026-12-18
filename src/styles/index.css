@@ -1364,7 +1364,7 @@ fieldset {
 
 /* The glass card: an espresso veil and a blur of the photo behind it, a champagne hairline and a finer
    inset rule. Its text keeps AA over the brightest part of the photo behind it at every width (the
-   veil is heavier on phones, where the lily can sit behind the card). The card looks the same in
+   veil is heavier on phones, where the lily can sit behind the card and there is no blur). The card looks the same in
    every theme: the themes' band accents (chartreuse, berry) fall short of AA on it. */
 .welcome__letter {
   --crest-w: clamp(2.9rem, 4.5vw, 3.4rem);
@@ -1498,23 +1498,24 @@ fieldset {
   .welcome__letter {
     max-width: none;
     margin: 0 auto;
-    background: color-mix(in srgb, var(--color-sepia) 70%, transparent); /* the lily can sit behind it */
   }
 }
 
-/* Stacked, the letter fades in with the scroll itself (--arrival, set in WelcomeSection) rather than
-   on a timer. It doesn't rise, as the scroll already carries it; the short transition only smooths the steps between
-   scroll events, and eases the letter in if it loads late. */
-@media (max-width: 56rem) and (prefers-reduced-motion: no-preference) {
-  .welcome__letter,
-  .welcome__letter--ready.welcome__letter--seen {
-    transform: none;
-    transition: opacity 0.4s ease-out;
+/* Stacked, the letter comes in just as the photos do. Its veil is heavier in place of the blur:
+   phones redraw a backdrop blur on every frame of a fade, which made it stutter. */
+@media (max-width: 56rem) {
+  .welcome__letter {
+    background: color-mix(in srgb, var(--color-sepia) 84%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transform: translateY(1rem);
+    will-change: opacity, transform;
   }
 
-  .welcome__letter--ready,
   .welcome__letter--ready.welcome__letter--seen {
-    opacity: var(--arrival, 0);
+    transition:
+      opacity 1.2s ease,
+      transform 1.5s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 }
 

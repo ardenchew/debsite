@@ -18,8 +18,7 @@ const callaSet = (ext: "avif" | "webp" | "jpg") =>
 /**
  * The band between the hero and the schedule: the welcome letter from the couple (admins edit it on
  * the Admin page) under their D D monogram crest, on a frosted-glass card that fades in as it
- * scrolls into view (and out again as it leaves when scrolling up; on phones, step by step with the
- * scroll), with a two-by-two grid of their photos beside it (below it on phones) that
+ * scrolls into view (and out again as it leaves when scrolling up), with a two-by-two grid of their photos beside it (below it on phones) that
  * comes in after it. Behind them, a photo of pink calla lilies, darkened and warmed toward sepia, with film
  * grain, meeting the hero photo in espresso at a fine champagne hairline and fading into the schedule below. It
  * has no menu item; scrolling through it keeps Home highlighted (see SECTION_PARTS in
@@ -29,7 +28,6 @@ export function WelcomeSection() {
   const letter = useWelcomeLetter();
   const card = useRef<HTMLElement>(null);
   const seen = useInView(card);
-  useArrival(card);
   const photos = useRef<HTMLDivElement>(null);
   const photosSeen = useInView(photos);
   const cardClass = [
@@ -121,42 +119,6 @@ function useInView(ref: RefObject<HTMLElement | null>): boolean {
     };
   }, [ref, still]);
   return inView;
-}
-
-/** Where the card's top is on the screen, as a share of its height, as it starts and ends its fade. */
-const ARRIVAL_START = 0.98;
-const ARRIVAL_END = 0.45;
-
-/**
- * Keeps --arrival on the element at how far it has come up into view, from 0 (its top at the foot
- * of the screen) to 1 (about halfway up), eased at both ends. The stacked layout's styles fade the
- * letter by it, so a flick of the thumb can't make it pop in the way a timed fade does.
- */
-function useArrival(ref: RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      // clientHeight, unlike innerHeight, holds still as a phone browser's toolbar comes and goes.
-      const screen = document.documentElement.clientHeight;
-      const top = el.getBoundingClientRect().top / screen;
-      const t = Math.min(1, Math.max(0, (ARRIVAL_START - top) / (ARRIVAL_START - ARRIVAL_END)));
-      el.style.setProperty("--arrival", (t * t * (3 - 2 * t)).toFixed(3));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      cancelAnimationFrame(frame);
-    };
-  }, [ref]);
 }
 
 /** The saved letter, or the placeholder if it can't be loaded; null while loading. */
