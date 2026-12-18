@@ -2028,9 +2028,9 @@ a.gifts__button:focus-visible {
   z-index: 1; /* over the photo, which comes after it */
   background: radial-gradient(
     ellipse 62% 62% at center,
-    transparent 42%,
-    color-mix(in srgb, var(--color-sepia) 42%, transparent) 80%,
-    color-mix(in srgb, var(--color-sepia) 85%, transparent) 114%
+    transparent 34%,
+    color-mix(in srgb, var(--color-sepia) 60%, transparent) 76%,
+    color-mix(in srgb, var(--color-sepia) 96%, transparent) 108%
   );
 }
 
@@ -2092,24 +2092,26 @@ a.gifts__button:focus-visible {
 
 .party__card:is(.party__card--tapped, :focus-visible) .party__photo img {
   filter: grayscale(0) sepia(0.2) saturate(0.85) contrast(0.9) brightness(1.06);
-  transform: scale(1.05);
+  transform: scale(1.09);
 }
 
-/* Only where hover is real: on touch screens it would stick after a tap. */
+/* Only where hover is real: on touch screens it would stick after a tap. Scrolling lets go of it too,
+   until the mouse next moves (PartySection marks the grid); :where() keeps the specificity low, so
+   reduced motion can still override the zoom. */
 @media (hover: hover) {
   .party .party__card:hover {
     z-index: 1;
     background: none;
   }
 
-  .party__card:hover .party__photo::before,
-  .party__card:hover .party__photo::after {
+  :where(.party__grid:not([data-scrolled])) .party__card:hover .party__photo::before,
+  :where(.party__grid:not([data-scrolled])) .party__card:hover .party__photo::after {
     opacity: 1;
   }
 
-  .party__card:hover .party__photo img {
+  :where(.party__grid:not([data-scrolled])) .party__card:hover .party__photo img {
     filter: grayscale(0) sepia(0.2) saturate(0.85) contrast(0.9) brightness(1.06);
-    transform: scale(1.05);
+    transform: scale(1.09);
   }
 }
 

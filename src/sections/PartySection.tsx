@@ -17,6 +17,9 @@ const TAP_CLICK_MS = 800;
 type Format = 'avif' | 'webp' | 'jpg';
 const photoUrl = (id: string, w: number, f: Format) =>
   cloudinaryUrl(id, { w, h: (w * 5) / 4, c: 'fill', g: 'auto', f, cs: 'srgb' });
+/** How far the page scrolls, in pixels, before a coloured portrait lets go. */
+const SCROLL_SLOP = 24;
+
 const srcSet = (id: string, f: Format) => WIDTHS.map((w) => `${photoUrl(id, w, f)} ${w}w`).join(', ');
 
 /**
@@ -28,6 +31,7 @@ const srcSet = (id: string, f: Format) => WIDTHS.map((w) => `${photoUrl(id, w, f
  *
  * A portrait eases into a faded-film colour and zooms in a touch, inside its frame,
  * while the mouse or keyboard focus is on it. On touch screens a tap does it, until a second tap, or a tap anywhere else.
+ * Scrolling undoes either.
  */
 export function PartySection() {
   const [tapped, setTapped] = useState<number | null>(null);
@@ -44,6 +48,43 @@ export function PartySection() {
     document.addEventListener('pointerup', onUp);
     return () => document.removeEventListener('pointerup', onUp);
   }, [tapped]);
+
+  // Scrolling lets go of it as well. It takes a little distance, because a tap that stops a gliding
+  // page can be followed by its last few pixels of scroll.
+  useEffect(() => {
+    if (tapped === null) return;
+    const from = window.scrollY;
+    const onScroll = () => {
+      if (Math.abs(window.scrollY - from) > SCROLL_SLOP) setTapped(null);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [tapped]);
+
+  // The same for a resting mouse: the grid is marked as scrolled, which turns the hover off in the
+  // CSS, until the mouse really moves. Browsers also send a move when the page slides under a still
+  // mouse, so the position is compared.
+  useEffect(() => {
+    let from = window.scrollY;
+    let x = -1;
+    let y = -1;
+    const onScroll = () => {
+      if (Math.abs(window.scrollY - from) > SCROLL_SLOP) grid.current?.setAttribute('data-scrolled', '');
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.clientX === x && e.clientY === y) return;
+      x = e.clientX;
+      y = e.clientY;
+      from = window.scrollY;
+      grid.current?.removeAttribute('data-scrolled');
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('pointermove', onMove, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('pointermove', onMove);
+    };
+  }, []);
 
   // The portraits fade in a row at a time as they rise into view, and back out only if the guest
   // scrolls up past them. Rows that come into view together (a jump from the menu) follow one
