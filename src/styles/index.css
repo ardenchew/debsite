@@ -3243,6 +3243,10 @@ html:has(.rsvp-dialog[open]) {
   fill: url('#rsvp-linen') var(--color-bg);
 }
 
+.signin__frame .ornament-fill {
+  fill: url('#signin-linen') var(--color-bg);
+}
+
 .rsvp-linen {
   position: absolute;
   width: 0;
@@ -4318,7 +4322,8 @@ html.signin-page body {
   box-sizing: border-box;
   padding: 2.4rem clamp(1.5rem, 5vw, 2.75rem) 2.2rem;
   text-align: center;
-  background: var(--color-surface);
+  /* The RSVP card's linen paper. */
+  background: var(--color-bg) url('/img/linen.png') 0 0 / 200px 200px;
   /* Notch each corner with a 16px quarter circle (the mask uses only alpha). */
   -webkit-mask:
     radial-gradient(circle at 0 0, transparent 16px, var(--color-text) 16.5px) 0 0 / 51% 51% no-repeat,

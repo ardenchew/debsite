@@ -285,6 +285,13 @@ export default function SignIn() {
       <div className="signin__edge signin__edge--bottom" aria-hidden="true" />
 
       <div ref={frameRef} className="signin__frame">
+        {/* The card's linen paper, as on the RSVP card, for the ornaments that cover its edges. */}
+        <svg className="rsvp-linen" aria-hidden="true">
+          <pattern id="signin-linen" width="200" height="200" patternUnits="userSpaceOnUse">
+            <rect width="200" height="200" />
+            <image href="/img/linen.png" width="200" height="200" />
+          </pattern>
+        </svg>
         <FrameCrest className="signin__crest signin__crest--top" emblem="rings" />
         <main className="signin__card" aria-label="Sign in">
           <FrameCorner className="signin__corner signin__corner--tl" />
