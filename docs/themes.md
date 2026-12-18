@@ -20,7 +20,7 @@ secondary text, `primary` headings, links and button fills, `secondary` hover an
 buttons, `accent` small text, rules and ornaments (not large fills), `border` decorative lines
 only (never text). `on-primary` is text on a primary or secondary fill. `ornament` (added with
 Chambord) is for purely decorative rules, frames and ornaments: the menu card's frame, corner
-diamonds and dots, the menu panel's rule, the rule before the hero's date, the RSVP and Info
+diamonds and dots, the menu panel's rule, the rule before the hero's date, the sign-in and RSVP
 cards' double rules and corner ornaments, the RSVP thank-you ornament, and the schedule's lit
 connector lines and slot rules. Each theme sets it to its accent unless a chosen color only works
 as decoration.
@@ -48,7 +48,7 @@ accent 4.52 (text and primary stay above 10). Any stronger and accent drops belo
 
 Fonts: **Playfair Display** (display, 500/600, italic 500), **Source Sans 3** (body, 400/600,
 italic 400), **Cormorant SC** (small-caps accent, 500), **Pinyon Script**
-(`--font-script`, an engraved-invitation cursive).
+(`--font-script`, the sign-in invitation's cursive).
 
 ```
 https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=Cormorant+SC:wght@500&family=Pinyon+Script&display=swap
@@ -175,7 +175,9 @@ card); forest `#455441` (RSVP block, sampled; the cabana stripes `#43523F`), gre
 | shadow         | `#060805` | near-black green                       | shadows on the band                       |
 | paper          | `#F8F1E7` | warm cream                             | collage stock (art); primary 8.26 on it   |
 | grass          | `#606B57` | grey-sage panel, exact                 | collage stripes (art)                     |
-| silver         |           | unchanged from Harbor Regatta          |                                           |
+| silver | | unchanged from Harbor Regatta | |
+| painting-sky | `#ABC7DD` | sampled from the sign-in watercolor | its top edge (every theme) |
+| painting-grass | `#96A16A` | sampled from the sign-in watercolor | its bottom edge (every theme) |
 
 Why the shades moved: Warm Fog was the page background at first, but as a mid-tone it laid a
 muted pink film over the whole site, so the page is now the references' cream with white cards,
@@ -189,8 +191,9 @@ What clashes or needs a decision:
 
 - **Hero haze.** The page top is warm cream and the hero photo's sky is a cool grey-white; the shift
   is slight now that the background is light.
-- **Sign-in.** The save the date's sky is blue and the art isn't themed; the page, mat and fields
-  around it turn cream, rose and forest.
+- **Sign-in.** The watercolor's sky is blue. The `painting-*` tokens are sampled from the painting,
+  so they stay unchanged; the card itself turns cream, rose and forest. It reads fine, but it is
+  the one blue-led view.
 - **Welcome band.** Now deep forest. The hero photo's dark navy clothing sits right above it, so
   this is the pairing to judge; Harbor's navy band matched the photo more closely. Inside it, the
   ticket and grass-court scrap pick up rose and sage.

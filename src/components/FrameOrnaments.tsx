@@ -1,6 +1,6 @@
 /**
- * Ornaments for the Victorian frame of the RSVP and Info cards, drawn in SVG so they take the theme's
- * colors: strokes use `currentColor` (set to --color-accent in CSS) and the `.ornament-fill` shapes, which
+ * Ornaments for the sign-in card's Victorian frame, drawn in SVG so they take the theme's colors:
+ * strokes use `currentColor` (set to --color-accent in CSS) and the `.ornament-fill` shapes, which
  * hide the card's straight rules where an ornament takes over, use --color-surface.
  *
  * The geometry matches the card's CSS: notched corners of radius 16px, an outer rule 4px in

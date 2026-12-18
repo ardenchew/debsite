@@ -3,9 +3,8 @@ import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
 const PHOTO = 'debsite/hero';
 
 /**
- * The photo at the top of Home. The sign-in page loads it ahead (src/utils/cardTurn.ts) and shows it
- * on the back of the save the date, so both take these same values: the browser then picks the same
- * file, already in its cache when Home opens.
+ * The photo at the top of Home. The sign-in page loads it ahead, so both take these same values:
+ * the browser then picks the same file, already in its cache when Home opens.
  *
  * `sizes` must match `.hero`'s `--photo-w` in index.css: the photo's rendered width. It is at least
  * the screen's width and at most 300% of it (so a phone is mostly the couple, who span the middle
