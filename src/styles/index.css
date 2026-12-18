@@ -1734,7 +1734,7 @@ a.gifts__button:focus-visible {
   --title-size: clamp(1.4rem, 7vw, 3.1rem);
   --title-top: calc(var(--nav-h) + clamp(1.5rem, 4.5vh, 2.75rem));
   --title-end: calc(var(--title-top) + 1.1 * var(--title-size) + 1.1rem);
-  /* The painted edge, which lies over the end of the section above. */
+  /* The painted edges, which lie over the ends of the sections above and below. */
   --edge: var(--party-edge);
   /* The square photo: its side, how much of its top is cropped (a little: the leaves are there), and
      which part of it a narrow screen sees. */
@@ -1746,11 +1746,11 @@ a.gifts__button:focus-visible {
   z-index: 1;
   isolation: isolate;
   scroll-margin-top: calc(-1 * var(--edge)); /* lands just past the edge; the padding clears the menu */
-  margin-top: calc(-1 * var(--edge));
+  margin-block: calc(-1 * var(--edge));
   padding: calc(var(--edge) + var(--title-end) + 2.75rem) clamp(1rem, 5vw, 4rem)
-    clamp(5rem, 14vh, 8rem);
+    calc(var(--edge) + clamp(3rem, 8vh, 5rem));
   color: var(--color-on-photo);
-  pointer-events: none; /* the edge lies over the neighbour's links */
+  pointer-events: none; /* the edges lie over the neighbours' links */
   view-timeline: --party block;
 }
 
@@ -1773,9 +1773,13 @@ a.gifts__button:focus-visible {
   border-top: 0;
 }
 
-/* Room for the painted edge. */
+/* Room for the painted edges. */
 .section:has(+ .party) {
   padding-bottom: calc(var(--party-edge) + 4rem);
+}
+
+.party + .section {
+  padding-top: calc(var(--party-edge) + clamp(3rem, 8vh, 5rem));
 }
 
 /* Tracks the length of the section, behind the portraits and in front. What they hold sticks from one
@@ -1791,11 +1795,12 @@ a.gifts__button:focus-visible {
   top: 0;
 }
 
-/* A watercolor top edge: a mask painted in advance. */
+/* Watercolor edges, top and bottom: masks painted in advance. */
 .party__layer--photo {
   --mask:
     url('/img/party-edge-top.png') center top / max(100%, 75rem) var(--edge) no-repeat,
-    linear-gradient(black, black) 0 calc(var(--edge) - 1px) / 100% 100% no-repeat;
+    linear-gradient(black, black) 0 calc(var(--edge) - 1px) / 100% calc(100% - 2 * var(--edge) + 2px) no-repeat,
+    url('/img/party-edge-bottom.png') center bottom / max(100%, 75rem) var(--edge) no-repeat;
   z-index: -1;
   -webkit-mask: var(--mask);
   mask: var(--mask);
@@ -1840,6 +1845,23 @@ a.gifts__button:focus-visible {
   transform: translateX(calc(-1 * var(--photo-x)));
 }
 
+/* A brighter, sharp print of the same photo. As the last portraits go by it comes up from the foot of
+   the screen, well below the title, so the flowers lighten and come into focus. Browsers without
+   scroll timelines show it throughout. A background, so that its width can't widen the page. */
+.party__light {
+  position: absolute;
+  z-index: 1; /* over the vignette */
+  inset: 0;
+  background: url('/img/party-amaranth-light.jpg') var(--photo-x) calc(-1 * var(--photo-top)) / var(--photo)
+    var(--photo) no-repeat;
+  background-image: image-set(
+    url('/img/party-amaranth-light.avif') type('image/avif'),
+    url('/img/party-amaranth-light.jpg') type('image/jpeg')
+  );
+  -webkit-mask-image: linear-gradient(to bottom, transparent 30%, black 88%);
+  mask-image: linear-gradient(to bottom, transparent 30%, black 88%);
+}
+
 /* A vignette that closes in with the scroll: the photo arrives open, and its edges darken and draw
    inward as the section fills the screen and just after it locks. It only ever darkens the photo, so
    the title keeps its contrast. Browsers without scroll timelines show it closed. */
@@ -1863,6 +1885,18 @@ a.gifts__button:focus-visible {
       animation-timeline: --party;
       animation-range: entry 45% entry calc(100% + 45vh);
     }
+
+    .party__light {
+      animation: party-light linear both;
+      animation-timeline: --party;
+      animation-range: exit calc(0% - 75vh) exit calc(0% - 5vh);
+    }
+  }
+}
+
+@keyframes party-light {
+  from {
+    opacity: 0;
   }
 }
 

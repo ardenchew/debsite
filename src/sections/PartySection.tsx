@@ -72,7 +72,7 @@ export function PartySection() {
   return (
     <section id="party" className="section party" aria-labelledby="party-title">
       <div className="party__layer party__layer--photo" aria-hidden="true">
-        <Backdrop />
+        <Backdrop lit />
       </div>
       {/* A second copy of the photo, exactly over the first and masked to the top of the screen, lets
           the portraits dissolve before they reach the title. */}
@@ -111,12 +111,19 @@ export function PartySection() {
   );
 }
 
-function Backdrop() {
-  return (
-    <picture className="party__backdrop">
+/** The photo; `lit` adds a brighter, sharp print that comes up from the foot as the section ends. */
+function Backdrop({ lit = false }: { lit?: boolean }) {
+  const photo = (
+    <picture>
       <source type="image/avif" srcSet={resolveAsset('img/party-amaranth.avif')} />
       <img src={resolveAsset('img/party-amaranth.jpg')} alt="" loading="lazy" decoding="async" />
     </picture>
+  );
+  return (
+    <div className="party__backdrop">
+      {photo}
+      {lit && <div className="party__light" />}
+    </div>
   );
 }
 
