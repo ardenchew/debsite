@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { AttireModal } from '../components/AttireModal';
+import { RsvpStatusButton } from '../components/RsvpStatusButton';
 import { WEDDING_DATE } from '../config/wedding';
 import { EVENT_TIME_ZONE, toVenueTime } from '../events/shared';
 import { useEvents } from '../hooks/useEvents';
@@ -50,19 +51,6 @@ const dayFormat = new Intl.DateTimeFormat('en-US', {
   month: 'long',
   day: 'numeric',
 });
-
-const monthDayFormat = new Intl.DateTimeFormat('en-US', { timeZone: EVENT_TIME_ZONE, month: 'long', day: 'numeric' });
-const dayOfMonthFormat = new Intl.DateTimeFormat('en-US', { timeZone: EVENT_TIME_ZONE, day: 'numeric' });
-const yearFormat = new Intl.DateTimeFormat('en-US', { timeZone: EVENT_TIME_ZONE, year: 'numeric' });
-
-/** "October 8 – 10, 2027", "September 30 – October 2, 2027", or "October 9, 2027" for one day. */
-function weekendRange(first: Date, last: Date): string {
-  const [a, b] = [toVenueTime(first).date, toVenueTime(last).date];
-  const year = yearFormat.format(last);
-  if (a === b) return `${monthDayFormat.format(first)}, ${year}`;
-  const end = a.slice(0, 7) === b.slice(0, 7) ? dayOfMonthFormat.format(last) : monthDayFormat.format(last);
-  return `${monthDayFormat.format(first)} – ${end}, ${year}`;
-}
 
 const timeFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: EVENT_TIME_ZONE,
@@ -251,11 +239,7 @@ export function ScheduleSection() {
           <div className="schedule__flourish" aria-hidden="true">
             <span className="schedule__diamond" />
           </div>
-          {days.length > 0 && (
-            <p className="schedule__dates">
-              {weekendRange(days[0].events[0].start_time, days[days.length - 1].events[0].start_time)}
-            </p>
-          )}
+          <RsvpStatusButton />
         </header>
         {loading && !events && <p className="schedule__status">Loading…</p>}
         {loadError && (
