@@ -46,10 +46,10 @@ const THINGS_TO_DO: Thing[] = [
     y: 88,
   },
   {
-    name: 'The Tennis Hall of Fame',
-    text: 'The museum in the old Newport Casino, where the US National Championships were first played in 1881.',
-    x: 71.6,
-    y: 50.8,
+    name: 'Fort Adams State Park',
+    text: 'The old harbor fort on the point across Brenton Cove, with wide lawns for a picnic and views over the bay to the Newport Bridge.',
+    x: 40.6,
+    y: 56.4,
   },
   {
     name: 'A sail on the harbor',
@@ -123,9 +123,7 @@ export function PlanSection() {
     <section id="plan" className="section info info--plan" aria-labelledby="plan-title">
       <div className="info__inner info__inner--wide plan__layout">
         <header className="plan__head">
-          <p className="plan__script" aria-hidden="true">
-            Newport
-          </p>
+          <p className="plan__kicker">While you’re here</p>
           <h2 id="plan-title" className="plan__title">
             Plan your trip
           </h2>

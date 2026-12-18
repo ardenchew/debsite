@@ -2118,21 +2118,23 @@ a.gifts__button:focus-visible {
   grid-area: head;
 }
 
-.plan__script {
-  margin: 0;
-  font-family: var(--font-script);
-  font-size: clamp(3.25rem, 9vw, 4.5rem);
-  line-height: 1.05;
+/* A small-caps line over the title, then the title in engraved capitals at the size of the other
+   sections' titles. */
+.plan__kicker {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-accent);
+  font-size: 1.1rem;
+  letter-spacing: 0.18em;
   color: var(--color-accent);
 }
 
 .plan__title {
-  margin: 0.15rem 0 0;
+  margin: 0;
   font-family: var(--font-title);
   font-weight: 400;
-  font-size: clamp(1.6rem, 3.6vw, 2rem);
-  line-height: 1.15;
-  letter-spacing: 0.08em;
+  font-size: clamp(2.2rem, 5.5vw, 3.1rem);
+  line-height: 1.1;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-primary);
 }
