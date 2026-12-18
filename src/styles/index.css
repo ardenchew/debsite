@@ -1718,10 +1718,11 @@ a.gifts__button:focus-visible {
 
 /*
  * The wedding party: black-and-white portraits, three to a row (two on tablets and phones), over a
- * dark, blurred, sepia photo of peonies (Cloudinary's debsite/peony2) that holds still while they
- * scroll. The blur, darkening and sepia are in the image itself (public/img/party-peonies-*), so
- * phones don't pay for a filter the size of the screen. The photo is the same in every theme, so
- * its colors are the unthemed photo tokens: at its lightest, --color-on-photo is 4.6:1 on it.
+ * dark, softly blurred photo of hanging amaranth (Cloudinary's debsite/peony2) that holds still
+ * while they scroll. The blur, darkening and touch of sepia are in the image itself
+ * (public/img/party-amaranth.*), so phones don't pay for a filter the size of the screen, and a new
+ * photo on Cloudinary needs these files remade. The photo is the same in every theme, so its colors
+ * are the unthemed photo tokens: at its lightest, --color-on-photo is 5.6:1 on it.
  *
  * Hover, focus or a tap eases a portrait into a faded-film colour with a soft vignette, as it
  * zooms in a touch inside its frame.
@@ -1733,13 +1734,38 @@ a.gifts__button:focus-visible {
   --title-size: clamp(1.4rem, 7vw, 3.1rem);
   --title-top: calc(var(--nav-h) + clamp(1.5rem, 4.5vh, 2.75rem));
   --title-end: calc(var(--title-top) + 1.1 * var(--title-size) + 1.1rem);
+  /* The painted edges, which lie over the ends of the sections above and below. */
+  --edge: var(--party-edge);
+  /* The square photo: its side, how much of its top is cropped (a little: the leaves are there), and
+     which part of it a narrow screen sees. */
+  --screen: 100vh;
+  --photo: max(100vw, 1.5 * var(--screen));
+  --photo-top: clamp(0.03 * var(--photo), 0.64 * var(--photo) - var(--screen), 0.14 * var(--photo));
+  --photo-x: 50%;
   position: relative;
+  z-index: 1;
   isolation: isolate;
-  scroll-margin-top: 0; /* the photo fills the screen; the padding clears the menu */
-  padding: calc(var(--title-end) + 2.75rem) clamp(1rem, 5vw, 4rem) clamp(5rem, 14vh, 8rem);
+  scroll-margin-top: calc(-1 * var(--edge)); /* lands just past the edge; the padding clears the menu */
+  margin-block: calc(-1 * var(--edge));
+  padding: calc(var(--edge) + var(--title-end) + 2.75rem) clamp(1rem, 5vw, 4rem)
+    calc(var(--edge) + clamp(3rem, 8vh, 5rem));
   color: var(--color-on-photo);
-  background: var(--color-sepia);
+  pointer-events: none; /* the edges lie over the neighbours' links */
   view-timeline: --party block;
+}
+
+@supports (height: 100lvh) {
+  .party {
+    --screen: 100lvh; /* so the photo still covers the screen once a phone's toolbars slide away */
+  }
+}
+
+.party__grid {
+  pointer-events: auto;
+}
+
+:root {
+  --party-edge: clamp(6rem, 17vh, 9.5rem);
 }
 
 .section + .party,
@@ -1747,16 +1773,20 @@ a.gifts__button:focus-visible {
   border-top: 0;
 }
 
-/* Tracks the length of the section, one behind the portraits and one in front. What they hold
-   sticks from one end to the other. */
-.party__layer {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
+/* Room for the painted edges. */
+.section:has(+ .party) {
+  padding-bottom: calc(var(--party-edge) + 4rem);
 }
 
-.party__layer--front {
-  z-index: 2;
+.party + .section {
+  padding-top: calc(var(--party-edge) + clamp(3rem, 8vh, 5rem));
+}
+
+/* Tracks the length of the section, behind the portraits and in front. What they hold sticks from one
+   end to the other. */
+.party__layer {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
 }
 
@@ -1765,21 +1795,71 @@ a.gifts__button:focus-visible {
   top: 0;
 }
 
-/* lvh, so the photo still covers the screen once a phone's toolbars slide away. */
+/* Watercolor edges, top and bottom: masks painted in advance. */
+.party__layer--photo {
+  --mask:
+    url('/img/party-edge-top.png') center top / max(100%, 75rem) var(--edge) no-repeat,
+    linear-gradient(black, black) 0 calc(var(--edge) - 1px) / 100% calc(100% - 2 * var(--edge) + 2px) no-repeat,
+    url('/img/party-edge-bottom.png') center bottom / max(100%, 75rem) var(--edge) no-repeat;
+  z-index: -1;
+  -webkit-mask: var(--mask);
+  mask: var(--mask);
+}
+
+.party__layer--veil {
+  z-index: 2;
+  clip-path: inset(var(--edge) 0 0 0); /* not over the painted edge, where it would double the paint */
+}
+
+.party__layer--title {
+  z-index: 3;
+  top: var(--edge);
+}
+
 .party__backdrop,
 .party__pin {
   display: block;
+  height: var(--screen);
+}
+
+.party__backdrop,
+.party__pin {
   overflow: hidden;
-  height: 100vh;
-  height: 100lvh;
+}
+
+.party__backdrop {
+  background: var(--color-sepia); /* while loading */
+}
+
+.party__veil .party__backdrop {
+  position: relative;
 }
 
 .party__backdrop img {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  top: calc(-1 * var(--photo-top));
+  left: var(--photo-x);
+  width: var(--photo);
+  height: var(--photo);
   max-width: none;
-  object-fit: cover;
-  object-position: 60% 50%;
+  transform: translateX(calc(-1 * var(--photo-x)));
+}
+
+/* A brighter, sharp print of the same photo. As the last portraits go by it comes up from the foot of
+   the screen, well below the title, so the flowers lighten and come into focus. Browsers without
+   scroll timelines show it throughout. A background, so that its width can't widen the page. */
+.party__light {
+  position: absolute;
+  z-index: 1; /* over the vignette */
+  inset: 0;
+  background: url('/img/party-amaranth-light.jpg') var(--photo-x) calc(-1 * var(--photo-top)) / var(--photo)
+    var(--photo) no-repeat;
+  background-image: image-set(
+    url('/img/party-amaranth-light.avif') type('image/avif'),
+    url('/img/party-amaranth-light.jpg') type('image/jpeg')
+  );
+  -webkit-mask-image: linear-gradient(to bottom, transparent 30%, black 88%);
+  mask-image: linear-gradient(to bottom, transparent 30%, black 88%);
 }
 
 /* A vignette that closes in with the scroll: the photo arrives open, and its edges darken and draw
@@ -1805,6 +1885,18 @@ a.gifts__button:focus-visible {
       animation-timeline: --party;
       animation-range: entry 45% entry calc(100% + 45vh);
     }
+
+    .party__light {
+      animation: party-light linear both;
+      animation-timeline: --party;
+      animation-range: exit calc(0% - 75vh) exit calc(0% - 5vh);
+    }
+  }
+}
+
+@keyframes party-light {
+  from {
+    opacity: 0;
   }
 }
 
@@ -2022,9 +2114,9 @@ a.gifts__button:focus-visible {
 }
 
 @media (max-width: 60rem) {
-  /* Tall screens see a narrow slice of the photo: the two open blooms. */
-  .party__backdrop img {
-    object-position: 78% 50%;
+  /* Tall screens see a narrow slice of the photo: the big leaf, between pink and gold. */
+  .party {
+    --photo-x: 55%;
   }
 
   .party__grid {

@@ -3,9 +3,6 @@ import { PARTY, type PartyMember } from '../config/party';
 import { resolveAsset } from '../utils/asset';
 import { cloudinaryUrl } from '../utils/cloudinary';
 
-const backdrop = (width: number, ext: 'avif' | 'jpg') => resolveAsset(`img/party-peonies-${width}.${ext}`);
-const backdropSet = (ext: 'avif' | 'jpg') => `${backdrop(1000, ext)} 1000w, ${backdrop(1800, ext)} 1800w`;
-
 const WIDTHS = [320, 480, 720];
 const SIZES = '(max-width: 60rem) 45vw, 19rem';
 
@@ -24,7 +21,7 @@ const srcSet = (id: string, f: Format) => WIDTHS.map((w) => `${photoUrl(id, w, f
 
 /**
  * The wedding party (src/config/party.ts): black-and-white portraits that scroll over a dark,
- * blurred photo of peonies. The photo and the title are sticky layers as tall as the
+ * softly blurred photo of hanging amaranth. The photo and the title are sticky layers as tall as the
  * screen, so they hold still from when the section fills the screen until its last row, then leave
  * with it (`background-attachment: fixed` doesn't work on iPhones). The photo's vignette closes in
  * as the section arrives.
@@ -74,16 +71,21 @@ export function PartySection() {
 
   return (
     <section id="party" className="section party" aria-labelledby="party-title">
-      <div className="party__layer" aria-hidden="true">
-        <Backdrop />
+      <div className="party__layer party__layer--photo" aria-hidden="true">
+        <Backdrop lit />
       </div>
-      {/* The title holds still too, in front. A second copy of the photo behind it, exactly over the
-          first and masked to the top of the screen, lets the portraits dissolve before they reach it. */}
-      <div className="party__layer party__layer--front">
+      {/* A second copy of the photo, exactly over the first and masked to the top of the screen, lets
+          the portraits dissolve before they reach the title. */}
+      <div className="party__layer party__layer--veil" aria-hidden="true">
         <div className="party__pin">
-          <div className="party__veil" aria-hidden="true">
+          <div className="party__veil">
             <Backdrop />
           </div>
+        </div>
+      </div>
+      {/* The title holds still too. Its track starts below the painted edge, so it arrives clear of it. */}
+      <div className="party__layer party__layer--title">
+        <div className="party__pin">
           <header className="info-head party__head">
             <h2 id="party-title" className="info-head__title">
               The Wedding Party
@@ -109,19 +111,19 @@ export function PartySection() {
   );
 }
 
-function Backdrop() {
-  return (
-    <picture className="party__backdrop">
-      <source type="image/avif" srcSet={backdropSet('avif')} sizes="100vw" />
-      <img
-        src={backdrop(1800, 'jpg')}
-        srcSet={backdropSet('jpg')}
-        sizes="100vw"
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
+/** The photo; `lit` adds a brighter, sharp print that comes up from the foot as the section ends. */
+function Backdrop({ lit = false }: { lit?: boolean }) {
+  const photo = (
+    <picture>
+      <source type="image/avif" srcSet={resolveAsset('img/party-amaranth.avif')} />
+      <img src={resolveAsset('img/party-amaranth.jpg')} alt="" loading="lazy" decoding="async" />
     </picture>
+  );
+  return (
+    <div className="party__backdrop">
+      {photo}
+      {lit && <div className="party__light" />}
+    </div>
   );
 }
 
