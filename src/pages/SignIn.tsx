@@ -217,7 +217,7 @@ export default function SignIn() {
         </h1>
         {/* Set on the lawn in the lettering of the printed card. */}
         <p className="signin__venue">
-          <span>Newport, Rhode Island</span> <span>2027</span>
+          <span>October, 2027</span> <span>Newport, Rhode Island</span>
         </p>
       </div>
       <div className="signin__form">
