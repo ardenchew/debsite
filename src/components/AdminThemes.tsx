@@ -280,7 +280,7 @@ function ThemeCard({
         <div className="theme-sample__nav">
           <span className="theme-sample__brand">The Fishers</span>
           <span className="theme-sample__links">
-            <span className="theme-sample__active">Home</span> · Schedule · RSVP · Gifts
+            <span className="theme-sample__active">Home</span> · Schedule · RSVP · Gift
           </span>
         </div>
         <div className="theme-sample__hero">

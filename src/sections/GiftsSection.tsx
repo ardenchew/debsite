@@ -18,7 +18,7 @@ export function GiftsSection() {
       <div className="gifts__inner">
         <div className="gifts__body">
           <h2 id="gifts-title" className="gifts__title">
-            Gifts
+            Gift
           </h2>
           <picture className="gifts__art">
             <source srcSet={resolveAsset('img/honey-deuce-pair.avif')} type="image/avif" />

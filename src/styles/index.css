@@ -37,6 +37,9 @@
      recolor the band independently of primary. */
   --color-ink-glow: #355e3b;
 
+  /* The neutral shade laid over the page behind the RSVP card, the same in every theme: no tint. */
+  --color-shade: #161616;
+
   /* The welcome letter's band: a photo of calla lilies, darkened and warmed toward sepia with its
      pinks kept, the same in every theme, so these tokens are not themed. The card's text is
      measured on the glass over the photo's brightest part. */
@@ -3054,8 +3057,8 @@ html:has(.modal[open]) {
 
 /*
  * The RSVP reply card: a lighter cousin of the sign-in card (notched corners, a brass double rule,
- * crests above and below on larger screens) holding a scrolling reply, over a soft blurred
- * backdrop. The dialog's own box is transparent; the frame stays put while the reply scrolls
+ * crests above and below on larger screens) holding a scrolling reply, over the page itself,
+ * softly out of focus and darkening toward the edges. The dialog's own box is transparent; the frame stays put while the reply scrolls
  * inside it. Classes for the card's contents start with `reply-`.
  */
 html:has(.rsvp-dialog[open]) {
@@ -3077,10 +3080,70 @@ html:has(.rsvp-dialog[open]) {
   border: 0;
 }
 
+/* A plain shade where the browser can't blur; otherwise a soft blur under a vignette, lightest
+   around the card and deepening toward the edges. */
 .rsvp-dialog::backdrop {
-  background: color-mix(in srgb, var(--color-primary) 42%, transparent);
-  -webkit-backdrop-filter: blur(6px) saturate(0.9);
-  backdrop-filter: blur(6px) saturate(0.9);
+  background: color-mix(in srgb, var(--color-shade) 66%, transparent);
+}
+
+@supports ((-webkit-backdrop-filter: blur(7px)) or (backdrop-filter: blur(7px))) {
+  .rsvp-dialog::backdrop {
+    background: radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--color-shade) 36%, transparent) 25%,
+      color-mix(in srgb, var(--color-shade) 78%, transparent) 100%
+    );
+    -webkit-backdrop-filter: blur(7px) saturate(0.8);
+    backdrop-filter: blur(7px) saturate(0.8);
+  }
+}
+
+/* Phones only: Safari 26 on iPhone tints its bars from a solid fixed element touching each screen
+   edge (see .signin__edge) and can't read a ::backdrop, so a thin band in the shaded page's own
+   color touches the top and bottom, mostly hidden behind the card. */
+.rsvp-edge {
+  --rsvp-edge-color: color-mix(in srgb, var(--color-shade) 66%, var(--color-bg));
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background-color: var(--rsvp-edge-color);
+}
+
+/* A short fade from each band into the shaded page, so it has no hard edge beside the card. */
+.rsvp-edge::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3rem;
+}
+
+.rsvp-edge--top {
+  top: 0;
+}
+
+.rsvp-edge--top::after {
+  top: 100%;
+  background: linear-gradient(to bottom, var(--rsvp-edge-color), transparent);
+}
+
+.rsvp-edge--bottom {
+  bottom: 0;
+}
+
+.rsvp-edge--bottom::after {
+  bottom: 100%;
+  background: linear-gradient(to top, var(--rsvp-edge-color), transparent);
+}
+
+.rsvp-dialog[open] .rsvp-edge {
+  animation: rsvp-fade 460ms ease both;
+}
+
+.rsvp-dialog--closing[open] .rsvp-edge {
+  animation: rsvp-out-fade 320ms ease both;
 }
 
 .rsvp-dialog[open] .rsvp-frame {
@@ -3092,11 +3155,13 @@ html:has(.rsvp-dialog[open]) {
 }
 
 .rsvp-dialog--closing[open] .rsvp-frame {
-  animation: rsvp-out 220ms ease both;
+  animation: rsvp-out 320ms ease both;
 }
 
+/* Its own keyframes, not rsvp-fade reversed: a running animation's name doesn't restart, so the
+   shade would vanish at once instead of fading. */
 .rsvp-dialog--closing[open]::backdrop {
-  animation: rsvp-fade 220ms ease reverse both;
+  animation: rsvp-out-fade 320ms ease both;
 }
 
 @keyframes rsvp-in {
@@ -3115,6 +3180,12 @@ html:has(.rsvp-dialog[open]) {
 
 @keyframes rsvp-fade {
   from {
+    opacity: 0;
+  }
+}
+
+@keyframes rsvp-out-fade {
+  to {
     opacity: 0;
   }
 }
@@ -3951,6 +4022,10 @@ html:has(.rsvp-dialog[open]) {
     width: calc(100vw - 1rem);
   }
 
+  .rsvp-edge {
+    display: block;
+  }
+
   .rsvp-card {
     height: calc(100vh - 1rem);
     height: calc(100dvh - 1rem);
@@ -3987,6 +4062,7 @@ html:has(.rsvp-dialog[open]) {
 @media (prefers-reduced-motion: reduce) {
   .rsvp-dialog[open] .rsvp-frame,
   .rsvp-dialog[open]::backdrop,
+  .rsvp-dialog[open] .rsvp-edge,
   .reply-step {
     animation: none;
   }

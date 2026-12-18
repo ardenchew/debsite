@@ -4,12 +4,12 @@ import { prefersReducedMotion } from '../utils/motion';
 import { FrameCorner, FrameCrest } from './FrameOrnaments';
 
 /** How long the card takes to fade away before the route changes (matches .rsvp-dialog--closing). */
-const CLOSE_MS = 220;
+const CLOSE_MS = 320;
 
 /**
  * The RSVP reply card in a modal dialog over the page: a lighter version of the sign-in card's
  * frame (notched corners, a brass double rule, crests above and below on larger screens), over a
- * soft, blurred backdrop. Each step has its own Close link (there is no corner ×). A native modal
+ * darkened, slightly blurred page. Each step has its own Close link (there is no corner ×). A native modal
  * <dialog> keeps focus inside it (the rest of the page is inert) and turns Esc into a "cancel";
  * closing fades the card out, then returns focus to whatever opened it. `onClose` changes the route, which unmounts this. Nothing closes it mid-save.
  */
@@ -62,6 +62,8 @@ export function RsvpModal({ onClose }: { onClose: () => void }) {
         if (e.target === e.currentTarget) requestClose();
       }}
     >
+      <div className="rsvp-edge rsvp-edge--top" onClick={requestClose} />
+      <div className="rsvp-edge rsvp-edge--bottom" onClick={requestClose} />
       <div className="rsvp-frame">
         <FrameCrest className="rsvp-crest rsvp-crest--top" emblem="rings" />
         <div className="rsvp-card">
