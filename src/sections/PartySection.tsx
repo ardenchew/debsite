@@ -20,9 +20,10 @@ const srcSet = (id: string, f: Format) => WIDTHS.map((w) => `${photoUrl(id, w, f
 
 /**
  * The wedding party (src/config/party.ts): black-and-white portraits that scroll over a dark,
- * blurred photo of calla lilies. The photo is a sticky layer as tall as the screen, so it holds
- * still from when the section fills the screen until its last row, then leaves with it
- * (`background-attachment: fixed` doesn't work on iPhones).
+ * blurred photo of calla lilies. The photo and the title are sticky layers as tall as the
+ * screen, so they hold still from when the section fills the screen until its last row, then leave
+ * with it (`background-attachment: fixed` doesn't work on iPhones). The photo's vignette closes in
+ * as the section arrives.
  *
  * A portrait eases into a faded-film colour and grows very slightly while the mouse or
  * keyboard focus is on it. On touch screens a tap does it, until a second tap, or a tap anywhere else.
@@ -69,27 +70,26 @@ export function PartySection() {
 
   return (
     <section id="party" className="section party" aria-labelledby="party-title">
-      <div className="party__backdrop" aria-hidden="true">
-        <picture>
-          <source type="image/avif" srcSet={backdropSet('avif')} sizes="100vw" />
-          <img
-            src={backdrop(1800, 'jpg')}
-            srcSet={backdropSet('jpg')}
-            sizes="100vw"
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
+      <div className="party__layer" aria-hidden="true">
+        <Backdrop />
       </div>
-      <header className="info-head party__head">
-        <h2 id="party-title" className="info-head__title">
-          The Wedding Party
-        </h2>
-        <span className="info-rule" aria-hidden="true">
-          <span className="info-rule__diamond" />
-        </span>
-      </header>
+      {/* The title holds still too, in front. A second copy of the photo behind it, exactly over the
+          first and masked to the top of the screen, lets the portraits dissolve before they reach it. */}
+      <div className="party__layer party__layer--front">
+        <div className="party__pin">
+          <div className="party__veil" aria-hidden="true">
+            <Backdrop />
+          </div>
+          <header className="info-head party__head">
+            <h2 id="party-title" className="info-head__title">
+              The Wedding Party
+            </h2>
+            <span className="info-rule" aria-hidden="true">
+              <span className="info-rule__diamond" />
+            </span>
+          </header>
+        </div>
+      </div>
       <ul ref={grid} className="party__grid">
         {PARTY.map((member, i) => (
           <li key={i} className="party__item">
@@ -102,6 +102,22 @@ export function PartySection() {
         ))}
       </ul>
     </section>
+  );
+}
+
+function Backdrop() {
+  return (
+    <picture className="party__backdrop">
+      <source type="image/avif" srcSet={backdropSet('avif')} sizes="100vw" />
+      <img
+        src={backdrop(1800, 'jpg')}
+        srcSet={backdropSet('jpg')}
+        sizes="100vw"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
   );
 }
 
