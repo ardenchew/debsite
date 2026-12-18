@@ -2687,6 +2687,7 @@ button.plan-pin {
   transform: translate(-50%, -100%) rotate(2.5deg);
   transform-origin: 50% 100%;
   transition: transform 0.5s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button.plan-pin:hover {
@@ -2861,11 +2862,18 @@ button.plan__pick {
   border: 0;
   border-radius: 0;
   transition: color 0.4s ease;
+  -webkit-tap-highlight-color: transparent; /* no grey flash on a phone; opening is the feedback */
 }
 
 button.plan__pick:hover {
-  color: var(--color-secondary);
   background: none;
+}
+
+/* Only with a real pointer: on a touch screen the hover color would stick after a tap. */
+@media (hover: hover) {
+  button.plan__pick:hover {
+    color: var(--color-secondary);
+  }
 }
 
 .plan__item--active button.plan__pick {
@@ -3067,11 +3075,18 @@ button.faq__button {
   border: 0;
   border-radius: 0;
   transition: color 0.3s ease;
+  -webkit-tap-highlight-color: transparent; /* no grey flash on a phone; opening is the feedback */
 }
 
 button.faq__button:hover {
-  color: var(--color-secondary);
   background: none;
+}
+
+/* Only with a real pointer: on a touch screen the hover color would stick after a tap. */
+@media (hover: hover) {
+  button.faq__button:hover {
+    color: var(--color-secondary);
+  }
 }
 
 /* A fine brass plus that turns to a minus as its answer opens. */
