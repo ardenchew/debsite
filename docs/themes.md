@@ -79,21 +79,21 @@ If the theme changes, re-derive `ink` as a darker shade of the new primary and r
 
 The welcome letter sits on a frosted-glass card over a photo of pink calla lilies
 (`public/img/welcome-callas-sepia-*`, from Cloudinary's `debsite/peony`), darkened and warmed toward
-sepia in the file with the lilies' pinks kept, under a coarse film grain laid over it in CSS
+sepia in the file, the magenta tamed most and the petals left a faint dusty rose, under a coarse film grain laid over it in CSS
 (overlay at 80%). The hero photo's foot fades into `sepia`, and the band starts with the same shade
 under the divider (a `champagne` hairline and diamond) before easing out by 14rem. A soft `sepia`
 shade (40%, radial) sits behind the couple's photos. The photo and card look the same in every
 theme, so these tokens are not themed. The card's veil is `sepia` at 66% (70% at 56rem and below,
 where the lily can sit behind it), over a 16px backdrop blur. Contrast is measured on the veil over
-the brightest pixel of the photo behind the card, from screenshots: at 1024 wide letter body 6.22,
-sign-off 7.27; at 375 wide body 7.17, sign-off 8.39.
+the brightest pixel of the photo behind the card, from screenshots: at 1024 wide letter body 6.39,
+sign-off 7.47; at 375 wide body 7.08, sign-off 8.27.
 
 | Token         | Hex       | Contrast / use                                             |
 | ------------- | --------- | ---------------------------------------------------------- |
 | sepia         | `#2B2018` | espresso: the seam, card veil, photo shade, polaroid film  |
 | champagne     | `#F6EAD4` | the divider, the card's hairlines and crest                |
-| on-photo      | `#FBF6EC` | sign-off and crest letters; 7.2 or better on the card      |
-| on-photo-muted| `#EFE4D0` | letter body; 6.2 or better on the card                     |
+| on-photo      | `#FBF6EC` | sign-off and crest letters; 7.4 or better on the card      |
+| on-photo-muted| `#EFE4D0` | letter body; 6.3 or better on the card                     |
 
 ## Center Court
 
