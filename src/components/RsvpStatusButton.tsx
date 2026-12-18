@@ -85,7 +85,6 @@ export function RsvpStatusButton() {
         <>
           {status.kind === 'yes' ? <Check /> : <Cross />}
           <span className="rsvp-status__text">{status.label}</span>
-          <span className="rsvp-status__rule" aria-hidden="true" />
           <Pencil />
         </>
       )}
