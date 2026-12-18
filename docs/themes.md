@@ -75,24 +75,29 @@ sets them.
 If the theme changes, re-derive `ink` as a darker shade of the new primary and recheck the
 `on-dark` tokens.
 
-### Welcome letter band (rose photo)
+### Welcome letter band (calla lily photo)
 
-The welcome letter sits on a frosted-glass card over a photo of roses (`public/img/welcome-roses-*`,
-toned champagne in the file), muted a little on the page (`saturate(0.55)`). The hero photo's foot
-fades softly into `sepia` (to 85%), and the band starts with the same shade under the divider
-before easing out over the roses by 12rem, so the two photos meet without a hard edge or a solid
-strip. The photo and card look the same in every theme, so these tokens are not themed. The card's
-veil is `sepia` at 58% (62% at 56rem and below, where the rose can sit behind it), over a 16px
-backdrop blur. Contrast is measured on the veil over the brightest pixel of the photo behind the
-card, from screenshots: at 1024 wide letter body 4.91, sign-off 5.74; at 375 wide body 5.10,
-sign-off 5.96.
+The welcome letter sits on a frosted-glass card over a photo of pink calla lilies
+(`public/img/welcome-callas-*`, from Cloudinary's `debsite/peony`) in its own colours: no tint, only
+softened a touch and dimmed in the file (brightness 0.76, contrast 0.78, saturation 0.9), with a
+coarse film grain laid over it in CSS (overlay at 80%) so the lilies keep their character and sit
+back behind the card. The hero photo's foot fades into `band-blush`, the photo's own backdrop, and
+the band starts with the same blush under the divider (a `band-rose` hairline and diamond) before
+easing out by 14rem. A soft `band-wine` shade (40%, radial) sits behind the couple's photos. The
+photo and card look the same in every theme, so these tokens are not themed. The card's veil is
+`band-wine` at 66% (70% at 56rem and below, where the lily can sit behind it), over a 16px backdrop
+blur. Contrast is measured on the veil over the brightest pixel of the photo behind the card, from
+screenshots: at 1024 wide letter body 5.26, sign-off 6.15; at 375 wide body 5.43, sign-off 6.35.
 
 | Token         | Hex       | Contrast / use                                             |
 | ------------- | --------- | ---------------------------------------------------------- |
-| sepia         | `#2B2018` | espresso: the seam, the card veil, the polaroids' film     |
-| champagne     | `#F6EAD4` | hairlines, crest, diamond; the photos' film warmth        |
-| on-photo      | `#FBF6EC` | sign-off and crest letters; 5.7 or better on the card      |
-| on-photo-muted| `#EFE4D0` | letter body; 4.9 or better on the card                     |
+| band-blush    | `#D9C3C4` | the photo's backdrop: the seam the hero fades into         |
+| band-wine     | `#3A1820` | from the deep lily: card veil, shade behind the photos     |
+| band-rose     | `#874651` | the hairline and diamond under the hero; decorative only   |
+| sepia         | `#2B2018` | the polaroids' film only                                   |
+| champagne     | `#F6EAD4` | the card's hairlines and crest                             |
+| on-photo      | `#FBF6EC` | sign-off and crest letters; 6.1 or better on the card      |
+| on-photo-muted| `#EFE4D0` | letter body; 5.2 or better on the card                     |
 
 ## Center Court
 

@@ -1,21 +1,26 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
-import { fetchWelcome } from '../api/welcome';
-import { MonogramCrest } from '../components/MonogramCrest';
-import { PolaroidGrid } from '../components/PolaroidGrid';
-import { useUser } from '../hooks/useUser';
-import { resolveAsset } from '../utils/asset';
-import { DEFAULT_WELCOME, welcomeParagraphs, type WelcomeLetter } from '../welcome/shared';
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { fetchWelcome } from "../api/welcome";
+import { MonogramCrest } from "../components/MonogramCrest";
+import { PolaroidGrid } from "../components/PolaroidGrid";
+import { useUser } from "../hooks/useUser";
+import { resolveAsset } from "../utils/asset";
+import {
+  DEFAULT_WELCOME,
+  welcomeParagraphs,
+  type WelcomeLetter,
+} from "../welcome/shared";
 
-const ROSES = (width: number, ext: 'avif' | 'webp' | 'jpg') =>
-  resolveAsset(`img/welcome-roses-${width}.${ext}`);
-const roseSet = (ext: 'avif' | 'webp' | 'jpg') => `${ROSES(1200, ext)} 1200w, ${ROSES(2400, ext)} 2400w`;
+const CALLAS = (width: number, ext: "avif" | "webp" | "jpg") =>
+  resolveAsset(`img/welcome-callas-${width}.${ext}`);
+const callaSet = (ext: "avif" | "webp" | "jpg") =>
+  `${CALLAS(1200, ext)} 1200w, ${CALLAS(2400, ext)} 2400w`;
 
 /**
  * The band between the hero and the schedule: the welcome letter from the couple (admins edit it on
  * the Admin page) under their D D monogram crest, on a frosted-glass card that fades in as it
  * scrolls into view (and out again as it leaves when scrolling up), with a two-by-two grid of their photos beside it (below it on phones) that
- * comes in after it. Behind them, a champagne-toned, softly blurred photo of garden roses with film
- * grain, meeting the hero photo at a fine champagne hairline and fading into the schedule below. It
+ * comes in after it. Behind them, a softened, dimmed photo of pink calla lilies in its own colours, with film
+ * grain, where the hero's grass dissolves into the lilies' blush at a fine rose hairline, fading into the schedule below. It
  * has no menu item; scrolling through it keeps Home highlighted (see SECTION_PARTS in
  * config/nav.ts).
  */
@@ -25,16 +30,30 @@ export function WelcomeSection() {
   const seen = useInView(card);
   const photos = useRef<HTMLDivElement>(null);
   const photosSeen = useInView(photos);
-  const cardClass = ['welcome__letter', letter && 'welcome__letter--ready', seen && 'welcome__letter--seen']
+  const cardClass = [
+    "welcome__letter",
+    letter && "welcome__letter--ready",
+    seen && "welcome__letter--seen",
+  ]
     .filter(Boolean)
-    .join(' ');
+    .join(" ");
   return (
-    <section id="welcome" className="welcome" aria-label="A welcome from Debbie and Devin">
+    <section
+      id="welcome"
+      className="welcome"
+      aria-label="A welcome from Debbie and Devin"
+    >
       <div className="welcome__seam" aria-hidden="true" />
       <picture className="welcome__photo">
-        <source type="image/avif" srcSet={roseSet('avif')} sizes="100vw" />
-        <source type="image/webp" srcSet={roseSet('webp')} sizes="100vw" />
-        <img src={ROSES(2400, 'jpg')} srcSet={roseSet('jpg')} sizes="100vw" alt="" decoding="async" />
+        <source type="image/avif" srcSet={callaSet("avif")} sizes="100vw" />
+        <source type="image/webp" srcSet={callaSet("webp")} sizes="100vw" />
+        <img
+          src={CALLAS(2400, "jpg")}
+          srcSet={callaSet("jpg")}
+          sizes="100vw"
+          alt=""
+          decoding="async"
+        />
       </picture>
       <div className="welcome__inner">
         <article ref={card} className={cardClass}>
@@ -44,7 +63,9 @@ export function WelcomeSection() {
               {welcomeParagraphs(letter.body).map((text, i) => (
                 <p key={i}>{text}</p>
               ))}
-              {letter.closing && <p className="welcome__closing">{letter.closing}</p>}
+              {letter.closing && (
+                <p className="welcome__closing">{letter.closing}</p>
+              )}
               <p className="welcome__signature">{letter.signature}</p>
             </>
           )}
@@ -66,7 +87,9 @@ export function WelcomeSection() {
  */
 function useInView(ref: RefObject<HTMLElement | null>): boolean {
   const [still] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const [inView, setInView] = useState(still);
   useEffect(() => {
@@ -87,11 +110,11 @@ function useInView(ref: RefObject<HTMLElement | null>): boolean {
       if (!frame) frame = requestAnimationFrame(check);
     };
     check();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(frame);
     };
   }, [ref, still]);
