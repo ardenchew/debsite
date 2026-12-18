@@ -4525,12 +4525,129 @@ html.signin-page body {
   transform: rotate(45deg);
 }
 
-.schedule__dates {
-  margin: 0;
-  font-family: var(--font-accent);
-  font-size: 1.15rem;
-  letter-spacing: 0.16em;
-  color: var(--color-accent);
+/*
+ * The RSVP button under the Schedule heading, in the reply card's engraved style: a double rule
+ * inside, a fine outline around it. Before the party replies it's an ivory card ("Kindly Reply"
+ * between two diamonds); once they have, it's filled with their answer, the muted tone with a
+ * check for attending, the RSVP card's pale "Declines" grey with a cross for not, and a pencil to change it.
+ */
+.rsvp-status {
+  --rsvp-fill: var(--color-surface);
+  --rsvp-ink: var(--color-primary);
+  --rsvp-rule: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin: 0.9rem 0 0;
+  padding: 1rem 2.4rem 1.05rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.2rem;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--rsvp-ink);
+  background: var(--rsvp-fill);
+  border: 0;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px var(--rsvp-rule),
+    inset 0 0 0 4px var(--rsvp-fill),
+    inset 0 0 0 5px var(--rsvp-rule),
+    0 6px 18px -8px color-mix(in srgb, var(--color-text) 45%, transparent);
+  outline: 1px solid var(--color-accent);
+  outline-offset: 5px;
+  cursor: pointer;
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease,
+    box-shadow 0.35s ease,
+    outline-offset 0.35s ease;
+}
+
+/* The site-wide button:hover would turn every state rose; each keeps its own fill. */
+.rsvp-status,
+.rsvp-status:hover {
+  background: var(--rsvp-fill);
+}
+
+.rsvp-status--reply::before,
+.rsvp-status--reply::after {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--color-accent);
+  transform: rotate(45deg);
+}
+
+.rsvp-status--yes,
+.rsvp-status--no {
+  --rsvp-ink: var(--color-on-primary);
+  --rsvp-rule: color-mix(in srgb, var(--color-on-primary) 55%, transparent);
+}
+
+.rsvp-status--yes {
+  --rsvp-fill: var(--color-muted);
+  outline-color: var(--color-muted);
+}
+
+/* Not attending: the RSVP card's chosen "Declines" pill, a pale grey with the text colour. */
+.rsvp-status--no {
+  --rsvp-fill: color-mix(in srgb, var(--color-muted) 16%, var(--color-surface));
+  --rsvp-ink: var(--color-text);
+  --rsvp-rule: var(--color-muted);
+  outline-color: var(--color-muted);
+}
+
+.rsvp-status:hover {
+  outline-offset: 7px;
+}
+
+.rsvp-status--reply:hover {
+  --rsvp-fill: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+}
+
+.rsvp-status:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 7px;
+}
+
+.rsvp-status__icon {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.rsvp-status__rule {
+  flex: none;
+  width: 1px;
+  height: 1.1em;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.rsvp-status__edit {
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  opacity: 0.9;
+}
+
+@media (max-width: 30rem) {
+  .rsvp-status {
+    gap: 0.55rem;
+    padding: 0.9rem 1.4rem 0.95rem;
+    font-size: 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rsvp-status {
+    transition: none;
+  }
 }
 
 @media (max-width: 44rem) {

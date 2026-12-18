@@ -1,8 +1,16 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { Layout } from '../components/Layout';
 import { RsvpModal } from '../components/RsvpModal';
-import { HOME_PATH, RSVP_PATH, SECTION_PARTS, SECTIONS, sectionForPath, type ScrollNavState, type Section } from '../config/nav';
+import {
+  RSVP_PATH,
+  SCHEDULE_PATH,
+  SECTION_PARTS,
+  SECTIONS,
+  sectionForPath,
+  type ScrollNavState,
+  type Section,
+} from '../config/nav';
 import { FaqSection } from '../sections/FaqSection';
 import { GiftsSection } from '../sections/GiftsSection';
 import { Hero } from '../sections/Hero';
@@ -39,8 +47,8 @@ function scrollToSection(section: Section, behavior: ScrollBehavior) {
  *   fresh load (a deep link or a refresh), which keeps re-aligning while the content above loads.
  * - As the guest scrolls, the section in view replaces the URL (no new history entries), so the
  *   menu highlights it and a refresh lands there.
- * - #/rsvp opens the modal and leaves the page where it was; closing it goes back to the section
- *   the guest was on, or to Home for a direct link.
+ * - #/rsvp first scrolls to the Schedule (smoothly from the page, instantly on a fresh load), then
+ *   opens the modal there; closing it leaves the guest on the Schedule.
  */
 export default function Home() {
   const location = useLocation();
@@ -53,12 +61,14 @@ export default function Home() {
   const previousPath = useRef<string | null>(null);
   /** The navigation already handled, so StrictMode's second effect run repeats it, not re-decides. */
   const handled = useRef<{ key: string; action: Action } | null>(null);
-  /** Whether the modal was opened from this page, so closing it can step back in history. */
+  /** Whether the modal was opened from this page (scroll to the Schedule smoothly) or by a fresh load. */
   const rsvpFromPage = useRef(false);
   /** The current path, for the scroll observer. */
   const pathRef = useRef(location.pathname);
   /** A nav jump is under way: the observer must not fight it. */
   const jumping = useRef(false);
+  /** The #/rsvp navigation whose scroll to the Schedule has finished, so its modal can open. */
+  const [rsvpReadyKey, setRsvpReadyKey] = useState<string | null>(null);
 
   useEffect(() => {
     let action: Action;
@@ -109,6 +119,42 @@ export default function Home() {
     return done;
   }, [location.key, location.pathname, section, rsvpOpen, fromScroll]);
 
+  // #/rsvp: bring the Schedule into view, then open the modal over it.
+  useEffect(() => {
+    if (!rsvpOpen) return;
+    const key = location.key;
+    const schedule = document.getElementById('schedule');
+    const scheduleSection = sectionForPath(SCHEDULE_PATH);
+    const open = () => setRsvpReadyKey(key);
+    if (!schedule || !scheduleSection) {
+      const frame = requestAnimationFrame(open);
+      return () => cancelAnimationFrame(frame);
+    }
+    const margin = parseFloat(getComputedStyle(schedule).scrollMarginTop) || 0;
+    const there = Math.abs(schedule.getBoundingClientRect().top - margin) < 2;
+    const smooth = rsvpFromPage.current && !there && !prefersReducedMotion();
+    if (!smooth) {
+      if (!there) scrollToSection(scheduleSection, 'auto');
+      const frame = requestAnimationFrame(open);
+      return () => cancelAnimationFrame(frame);
+    }
+    jumping.current = true;
+    scrollToSection(scheduleSection, 'smooth');
+    const done = () => {
+      jumping.current = false;
+      window.clearTimeout(timer);
+      window.removeEventListener('scrollend', done);
+      open();
+    };
+    const timer = window.setTimeout(done, JUMP_MS);
+    window.addEventListener('scrollend', done);
+    return () => {
+      jumping.current = false;
+      window.clearTimeout(timer);
+      window.removeEventListener('scrollend', done);
+    };
+  }, [location.key, rsvpOpen]);
+
   // Follow the guest's scrolling: the section crossing the active line becomes the URL.
   useEffect(() => {
     const crossing = new Set<string>();
@@ -137,9 +183,10 @@ export default function Home() {
     return () => observer.disconnect();
   }, [navigate]);
 
+  // Closing leaves the guest where the modal opened, on the Schedule, without jumping anywhere.
   const closeRsvp = useCallback(() => {
-    if (rsvpFromPage.current) navigate(-1);
-    else navigate(HOME_PATH, { replace: true });
+    const state: ScrollNavState = { fromScroll: true };
+    navigate(SCHEDULE_PATH, { replace: true, state });
   }, [navigate]);
 
   if (!section && !rsvpOpen) return <Navigate to="/" replace />;
@@ -154,7 +201,7 @@ export default function Home() {
       <PlanSection />
       <GiftsSection />
       <FaqSection />
-      {rsvpOpen && <RsvpModal onClose={closeRsvp} />}
+      {rsvpOpen && rsvpReadyKey === location.key && <RsvpModal onClose={closeRsvp} />}
     </Layout>
   );
 }
