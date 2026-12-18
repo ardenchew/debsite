@@ -208,17 +208,19 @@ export default function SignIn() {
   return (
     <main ref={rootRef} className={`signin${exiting ? ' signin--exit' : ''}`} aria-label="Sign in">
       {/* The lettering in the art is the page's title, so it isn't repeated as text. */}
-      <h1 className="signin__print">
-        <picture>
-          <source type="image/avif" srcSet={SAVE_THE_DATE('avif')} />
-          <img src={SAVE_THE_DATE('jpg')} width={970} height={970} alt="Debbie and Devin are getting married!" />
-        </picture>
-      </h1>
-      <div className="signin__form">
+      <div className="signin__print">
+        <h1>
+          <picture>
+            <source type="image/avif" srcSet={SAVE_THE_DATE('avif')} />
+            <img src={SAVE_THE_DATE('jpg')} width={970} height={970} alt="Debbie and Devin are getting married!" />
+          </picture>
+        </h1>
+        {/* Set on the lawn in the lettering of the printed card. */}
         <p className="signin__venue">
           <span>Newport, Rhode Island</span> <span>2027</span>
         </p>
-
+      </div>
+      <div className="signin__form">
         {/* A fixed-height area: every step fits in the same space, so the print never moves. */}
         <div className="signin__steps">
           {!chosen && !(matches && matches.length > 1) && (

@@ -71,7 +71,7 @@ hard-code a color or font family elsewhere:
   copy or small text), `--font-title` (engraved capitals for section titles, set in uppercase;
   not yet an Admin theme editor role, so every theme shares it), `--font-accent-text` (Cormorant,
   Cormorant SC's upright lowercase sibling, for the sign-in page's prompts and fields; also shared
-  by every theme). They load from Google Fonts via the `<link>` in
+  by every theme), `--font-print` (Libre Baskerville, only for the line set over the save the date). They load from Google Fonts via the `<link>` in
   `index.html`; changing a font means changing both.
 
 Current theme, "Chambord" (the user's palette, a provisional pick; the user may switch): bg `#F4F1EA`,
