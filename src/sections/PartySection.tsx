@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { PARTY, type PartyMember } from '../config/party';
 import { resolveAsset } from '../utils/asset';
 import { cloudinaryUrl } from '../utils/cloudinary';
@@ -11,6 +11,10 @@ const SIZES = '(max-width: 60rem) 45vw, 19rem';
 
 /** Seconds between two rows that come into view at the same moment. */
 const ROW_WAIT = 0.45;
+/** A touch that moves further than this (px) before lifting is a drag, not a tap. */
+const TAP_SLOP = 10;
+/** After a tap, ignore the click that follows it for this long (ms). */
+const TAP_CLICK_MS = 800;
 
 /* Named formats and sRGB rather than `f_auto`, for iPhone Safari: see PolaroidGrid. */
 type Format = 'avif' | 'webp' | 'jpg';
@@ -25,8 +29,8 @@ const srcSet = (id: string, f: Format) => WIDTHS.map((w) => `${photoUrl(id, w, f
  * with it (`background-attachment: fixed` doesn't work on iPhones). The photo's vignette closes in
  * as the section arrives.
  *
- * A portrait eases into a faded-film colour and grows very slightly while the mouse or
- * keyboard focus is on it. On touch screens a tap does it, until a second tap, or a tap anywhere else.
+ * A portrait eases into a faded-film colour and zooms in a touch, inside its frame,
+ * while the mouse or keyboard focus is on it. On touch screens a tap does it, until a second tap, or a tap anywhere else.
  */
 export function PartySection() {
   const [tapped, setTapped] = useState<number | null>(null);
@@ -123,15 +127,39 @@ function Backdrop() {
 
 function Portrait({ member, tapped, onTap }: { member: PartyMember; tapped: boolean; onTap: () => void }) {
   const [failed, setFailed] = useState(false);
-  // The mouse already has hover, so a mouse click must not leave the portrait held in colour.
-  const onClick = (e: MouseEvent<HTMLButtonElement>) => {
-    if ((e.nativeEvent as PointerEvent).pointerType !== 'mouse') onTap();
+  // A touch counts on lifting, not on `click`, as in the menu (Layout): while the page is still
+  // gliding from a flick, an iPhone sends no click. The click that may follow is then ignored.
+  const press = useRef<{ id: number; x: number; y: number } | null>(null);
+  const touchedAt = useRef(-Infinity);
+  const onPointerDown = (e: ReactPointerEvent) => {
+    press.current = e.pointerType === 'touch' ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+  };
+  const onPointerUp = (e: ReactPointerEvent) => {
+    const start = press.current;
+    press.current = null;
+    if (!start || start.id !== e.pointerId) return;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > TAP_SLOP) return;
+    touchedAt.current = performance.now();
+    onTap();
+  };
+  const onClick = (e: MouseEvent) => {
+    if (performance.now() - touchedAt.current < TAP_CLICK_MS) return;
+    // Where hovering works it already shows the colour, so a mouse click must not hold it there.
+    // Judged by the screen too, not the click alone: phones can report a tap's click as a mouse's.
+    const mouse = (e.nativeEvent as PointerEvent).pointerType === 'mouse';
+    if (mouse && window.matchMedia('(hover: hover)').matches) return;
+    onTap();
   };
   return (
     <button
       type="button"
       className={tapped ? 'party__card party__card--tapped' : 'party__card'}
       aria-pressed={tapped}
+      onPointerDown={onPointerDown}
+      onPointerUp={onPointerUp}
+      onPointerCancel={() => {
+        press.current = null;
+      }}
       onClick={onClick}
     >
       <span className="party__photo">
