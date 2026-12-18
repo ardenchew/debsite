@@ -2960,12 +2960,38 @@ button.plan__pick:hover {
     justify-content: center;
   }
 
+  /* Stacked, each way folds under its heading (TravelWay), with the FAQ's button, mark and panel. */
   .travel__way {
-    padding: 1.5rem 0.25rem;
+    padding: 0;
   }
 
-  .travel__way:first-child {
-    padding-top: 0;
+  .travel__way h3 {
+    margin: 0;
+  }
+
+  .travel__way button.travel__button {
+    justify-content: flex-start;
+    gap: 1rem;
+    font-size: 1.3rem;
+  }
+
+  .travel__button .travel__icon {
+    flex: none;
+    margin: 0;
+  }
+
+  .travel__button .faq__mark {
+    margin-left: auto;
+  }
+
+  .travel__details {
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 0.25rem;
+  }
+
+  .travel__details p:last-child {
+    margin-bottom: 1.5rem;
   }
 
   .travel__way + .travel__way {
@@ -2980,7 +3006,8 @@ button.plan__pick:hover {
   }
 }
 
-/* FAQ: the last section, on white, each answer easing open under its question. */
+/* FAQ: the last section, on white, each answer easing open under its question. The stacked Travel
+   section shares its button, mark and panel. */
 .faq {
   background: var(--color-surface);
 }
@@ -3054,7 +3081,8 @@ button.faq__button:hover {
   transform: rotate(90deg);
 }
 
-.faq__item--open .faq__mark::after {
+.faq__item--open .faq__mark::after,
+.travel__way--open .faq__mark::after {
   transform: rotate(0deg);
 }
 
@@ -3067,7 +3095,8 @@ button.faq__button:hover {
     opacity 0.6s ease;
 }
 
-.faq__item--open .faq__panel {
+.faq__item--open .faq__panel,
+.travel__way--open .faq__panel {
   grid-template-rows: 1fr;
   opacity: 1;
 }
