@@ -59,29 +59,42 @@ const THINGS_TO_DO: Thing[] = [
   },
 ];
 
-/** How much of the map must be on screen before the pins drop in. */
-const DROP_THRESHOLD = 0.35;
+/**
+ * How much of the map must be on screen before the pins drop in. The pins sit 45–88% of the way
+ * down the map, so dropping them as soon as its top shows would play the fall below the fold:
+ * this waits until they're all in view. On a screen shorter than that, it settles for most of
+ * what the screen can hold.
+ */
+const DROP_SHARE = 0.75;
+const RATIOS = Array.from({ length: 21 }, (_, i) => i / 20);
 
-/** Sets `landed` once the element has scrolled far enough into view (at once with reduced motion). */
+/**
+ * `landed` turns on once the map is well into view, which drops the pins. Scrolling back while
+ * it's on screen leaves them where they are; once it has left the screen entirely it turns off
+ * again (unseen), so the next time the map comes into view the pins drop afresh. With reduced
+ * motion the pins are simply there.
+ */
 function useLanded() {
   const ref = useRef<HTMLDivElement>(null);
-  // With reduced motion the pins are simply there, with nothing to wait for.
   const [landed, setLanded] = useState(prefersReducedMotion);
   useEffect(() => {
     const el = ref.current;
-    if (!el || landed) return;
+    if (!el || prefersReducedMotion()) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setLanded(true);
-          observer.disconnect();
+        if (!entry.isIntersecting) {
+          setLanded(false);
+          return;
         }
+        const height = entry.boundingClientRect.height || 1;
+        const needed = Math.min(DROP_SHARE, (0.85 * window.innerHeight) / height);
+        if (entry.intersectionRatio >= needed - 0.001) setLanded(true);
       },
-      { threshold: DROP_THRESHOLD },
+      { threshold: RATIOS },
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [landed]);
+  }, []);
   return { ref, landed };
 }
 
