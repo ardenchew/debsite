@@ -11,7 +11,7 @@ import {
 } from "../welcome/shared";
 
 const CALLAS = (width: number, ext: "avif" | "webp" | "jpg") =>
-  resolveAsset(`img/welcome-callas-${width}.${ext}`);
+  resolveAsset(`img/welcome-callas-sepia-${width}.${ext}`);
 const callaSet = (ext: "avif" | "webp" | "jpg") =>
   `${CALLAS(1200, ext)} 1200w, ${CALLAS(2400, ext)} 2400w`;
 
@@ -19,8 +19,8 @@ const callaSet = (ext: "avif" | "webp" | "jpg") =>
  * The band between the hero and the schedule: the welcome letter from the couple (admins edit it on
  * the Admin page) under their D D monogram crest, on a frosted-glass card that fades in as it
  * scrolls into view (and out again as it leaves when scrolling up), with a two-by-two grid of their photos beside it (below it on phones) that
- * comes in after it. Behind them, a softened, dimmed photo of pink calla lilies in its own colours, with film
- * grain, where the hero's grass dissolves into the lilies' blush at a fine rose hairline, fading into the schedule below. It
+ * comes in after it. Behind them, a photo of pink calla lilies, darkened and warmed toward sepia, with film
+ * grain, meeting the hero photo in espresso at a fine champagne hairline and fading into the schedule below. It
  * has no menu item; scrolling through it keeps Home highlighted (see SECTION_PARTS in
  * config/nav.ts).
  */
