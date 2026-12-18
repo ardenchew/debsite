@@ -7,6 +7,7 @@ import type { GuestName } from '../guests/shared';
 import { useUser } from '../hooks/useUser';
 import { resolveAsset } from '../utils/asset';
 import { loadBackPhoto, turnCardIntoHome, type BackPhoto } from '../utils/cardTurn';
+import { settleViewport } from '../utils/settleViewport';
 
 /** How long the fields fade out after a successful sign-in before the card turns over into Home. */
 const EXIT_TO_HOME_MS = 360;
@@ -66,9 +67,8 @@ function RevealToggle({ shown, onToggle, disabled }: { shown: boolean; onToggle:
  * Sign-in, following wed's landing page (without its "Enter" step: the name field shows at once).
  * The guest types their name (or picks themself if several guests match), then enters the
  * password: the shared guest password, or the admin password for admins. A wrong password clears
- * the field; "Not you?" starts over. On success the card turns over
- * into Home. A guest who is
- * already signed in goes straight to Home.
+ * the field; "Not you?" starts over. On success the card turns over into
+ * Home. A guest who is already signed in goes straight to Home.
  */
 export default function SignIn() {
   const { user, signIn } = useUser();
@@ -113,6 +113,8 @@ export default function SignIn() {
       const [photo] = await Promise.all([
         backPhotoRef.current?.ready() ?? null,
         new Promise((resolve) => window.setTimeout(resolve, EXIT_TO_HOME_MS)),
+        // On a phone the keyboard is still up, with the card pushed off the top of the screen.
+        settleViewport(),
       ]);
       if (left) return;
       if (rootRef.current) turnCardIntoHome(rootRef.current, photo);
