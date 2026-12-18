@@ -15,6 +15,7 @@ import { FaqSection } from '../sections/FaqSection';
 import { GiftsSection } from '../sections/GiftsSection';
 import { Hero } from '../sections/Hero';
 import { AccommodationsSection, TravelSection } from '../sections/InfoSections';
+import { PartySection } from '../sections/PartySection';
 import { PlanSection } from '../sections/PlanSection';
 import { ScheduleSection } from '../sections/ScheduleSection';
 import { WelcomeSection } from '../sections/WelcomeSection';
@@ -39,9 +40,9 @@ function scrollToSection(section: Section, behavior: ScrollBehavior) {
 }
 
 /**
- * The signed-in site: one scrolling page of sections (Home, Schedule, Info, Gifts, FAQ), with RSVP
- * as a modal over it. Every section route (#/home, #/schedule, #/info, #/gifts, #/faq) and #/rsvp
- * renders this page.
+ * The signed-in site: one scrolling page of sections (Home, Schedule, Info, Party, Gifts, FAQ), with
+ * RSVP as a modal over it. Every section route (#/home, #/schedule, #/info, #/party, #/gifts, #/faq)
+ * and #/rsvp renders this page.
  *
  * - A route change from the menu scrolls to its section: smoothly from the page, instantly on a
  *   fresh load (a deep link or a refresh), which keeps re-aligning while the content above loads.
@@ -199,6 +200,7 @@ export default function Home() {
       <AccommodationsSection />
       <TravelSection />
       <PlanSection />
+      <PartySection />
       <GiftsSection />
       <FaqSection />
       {rsvpOpen && rsvpReadyKey === location.key && <RsvpModal onClose={closeRsvp} />}

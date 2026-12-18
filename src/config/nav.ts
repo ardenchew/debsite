@@ -2,18 +2,21 @@ export const HOME_PATH = '/home';
 export const SCHEDULE_PATH = '/schedule';
 export const RSVP_PATH = '/rsvp';
 export const INFO_PATH = '/info';
+export const PARTY_PATH = '/party';
 export const GIFTS_PATH = '/gifts';
 export const FAQ_PATH = '/faq';
 export const ADMIN_PATH = '/admin';
 
 /**
  * The sections of the one scrolling page, top to bottom. Each has its own hash route (#/home,
- * #/schedule, #/info, #/gifts, #/faq) that renders the whole page scrolled to it, and `id` is its element id.
+ * #/schedule, #/info, #/party, #/gifts, #/faq) that renders the whole page scrolled to it, and `id` is
+ * its element id.
  */
 export const SECTIONS = [
   { id: 'home', path: HOME_PATH, label: 'Home' },
   { id: 'schedule', path: SCHEDULE_PATH, label: 'Schedule' },
   { id: 'info', path: INFO_PATH, label: 'Info' },
+  { id: 'party', path: PARTY_PATH, label: 'Party' },
   { id: 'gifts', path: GIFTS_PATH, label: 'Gifts' },
   { id: 'faq', path: FAQ_PATH, label: 'FAQ' },
 ] as const;
@@ -39,6 +42,7 @@ export const NAV_ITEMS = [
   { path: SCHEDULE_PATH, label: 'Schedule' },
   { path: RSVP_PATH, label: 'RSVP' },
   { path: INFO_PATH, label: 'Info' },
+  { path: PARTY_PATH, label: 'Party' },
   { path: GIFTS_PATH, label: 'Gifts' },
   { path: FAQ_PATH, label: 'FAQ' },
 ] as const;
