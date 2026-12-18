@@ -4480,8 +4480,8 @@ html.signin-page body {
 
 /*
  * The RSVP button under the Schedule heading, in the reply card's engraved style: a double rule
- * inside, a fine outline around it. Before the party replies it's an ivory card ("Kindly Reply"
- * between two diamonds); once they have, it's filled with their answer, green with a check for
+ * inside, a fine outline around it. Before the party replies it's filled with the dark band's ink
+ * ("RSVP" between two diamonds), so it stands out from the schedule's white cards; once they have, it's filled with their answer, green with a check for
  * attending, rose (or the theme's secondary) with a cross for not, and a pencil to change it.
  */
 .rsvp-status {
@@ -4519,14 +4519,28 @@ html.signin-page body {
     outline-offset 0.35s ease;
 }
 
+.rsvp-status--reply {
+  --rsvp-fill: var(--color-ink);
+  --rsvp-ink: var(--color-on-dark);
+  --rsvp-rule: color-mix(in srgb, var(--color-accent-on-dark) 60%, transparent);
+  gap: 1.1rem;
+  padding-inline: 2.9rem;
+  letter-spacing: 0.3em;
+}
+
 .rsvp-status--reply::before,
 .rsvp-status--reply::after {
   content: '';
   flex: none;
   width: 6px;
   height: 6px;
-  background: var(--color-accent);
+  background: var(--color-accent-on-dark);
   transform: rotate(45deg);
+}
+
+/* The wide letter-spacing trails after the last letter; pull it back so "RSVP" sits centred. */
+.rsvp-status--reply .rsvp-status__text {
+  margin-right: -0.3em;
 }
 
 .rsvp-status--yes,
@@ -4548,7 +4562,7 @@ html.signin-page body {
 }
 
 .rsvp-status--reply:hover {
-  --rsvp-fill: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+  --rsvp-fill: color-mix(in srgb, var(--color-ink) 88%, var(--color-on-dark));
 }
 
 .rsvp-status:focus-visible {
@@ -4583,6 +4597,13 @@ html.signin-page body {
     padding: 0.95rem 1.35rem 1rem;
     font-size: 1.15rem;
     letter-spacing: 0.1em;
+  }
+
+  .rsvp-status--reply {
+    gap: 0.9rem;
+    padding-inline: 2.2rem;
+    font-size: 1.3rem;
+    letter-spacing: 0.28em;
   }
 }
 

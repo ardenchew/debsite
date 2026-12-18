@@ -19,7 +19,7 @@ const answerOf = (member: PartyMemberRsvp): boolean | undefined => {
  * What the button shows for the party (only members with events to reply to count):
  * - anyone coming: "attending", with how many when the party is bigger than one;
  * - everyone answered and nobody coming: "not attending";
- * - otherwise (nothing answered yet, or only declines with someone still to reply): "Kindly reply",
+ * - otherwise (nothing answered yet, or only declines with someone still to reply): "RSVP",
  *   so the remaining guests are still invited to answer.
  */
 function partyStatus(party: PartyMemberRsvp[]): Status {
@@ -62,7 +62,7 @@ const Pencil = () => (
 );
 
 /**
- * The Schedule's RSVP button: "Kindly Reply" until the party has answered, then their answer
+ * The Schedule's RSVP button: "RSVP" until the party has answered, then their answer
  * (filled green with a check, or rose with a cross) and a pencil to change it. Opens the RSVP
  * modal, as the menu's RSVP link does, and follows the shared RSVP data, so it updates as soon as
  * a reply is saved.
@@ -76,11 +76,11 @@ export function RsvpStatusButton() {
     <button
       type="button"
       className={`rsvp-status rsvp-status--${status.kind}`}
-      aria-label={status.kind === 'reply' ? 'RSVP: kindly reply' : `RSVP: ${status.spoken}, edit reply`}
+      aria-label={status.kind === 'reply' ? 'RSVP' : `RSVP: ${status.spoken}, edit reply`}
       onClick={() => navigate(RSVP_PATH)}
     >
       {status.kind === 'reply' ? (
-        <span className="rsvp-status__text">Kindly Reply</span>
+        <span className="rsvp-status__text">RSVP</span>
       ) : (
         <>
           {status.kind === 'yes' ? <Check /> : <Cross />}
