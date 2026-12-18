@@ -1715,10 +1715,10 @@ a.gifts__button:focus-visible {
 
 /*
  * The wedding party: black-and-white portraits, three to a row (two on tablets and phones), over a
- * dark, blurred, sepia photo of calla lilies that holds still while they scroll. The blur, sepia and
- * vignette are in the image itself (public/img/party-callas-*), so phones don't pay for a filter
- * the size of the screen. The photo is the same in every theme, so its colors are the unthemed
- * photo tokens: at the image's lightest, --color-on-photo is 5.9:1 on it.
+ * dark, blurred photo of peonies (Cloudinary's debsite/peony2) that holds still while they scroll.
+ * The blur, darkening and muted color are in the image itself (public/img/party-peonies-*), so
+ * phones don't pay for a filter the size of the screen. The photo is the same in every theme, so its colors are the unthemed
+ * photo tokens: at the image's lightest, --color-on-photo is 4.8:1 on it.
  *
  * Hover, focus or a tap eases a portrait into a faded-film colour, and it grows very slightly.
  */
@@ -1775,7 +1775,7 @@ a.gifts__button:focus-visible {
   height: 100%;
   max-width: none;
   object-fit: cover;
-  object-position: 42% 50%;
+  object-position: 60% 50%;
 }
 
 /* A vignette that closes in with the scroll: the photo arrives open, and its edges darken and draw
@@ -2007,9 +2007,9 @@ a.gifts__button:focus-visible {
 }
 
 @media (max-width: 60rem) {
-  /* Tall screens see a narrow slice of the photo: the lily's heart, not a plain petal. */
+  /* Tall screens see a narrow slice of the photo: the two open blooms. */
   .party__backdrop img {
-    object-position: 62% 50%;
+    object-position: 78% 50%;
   }
 
   .party__grid {
