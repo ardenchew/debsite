@@ -66,7 +66,7 @@ export function AdminGifts() {
 
   return (
     <section className="admin admin-gifts" aria-labelledby="admin-gifts">
-      <h2 id="admin-gifts">Gifts</h2>
+      <h2 id="admin-gifts">Gift</h2>
       <p className="admin-form__note">
         The note and registry button at the end of Home. Leave the link empty to show “Registry coming soon” instead
         of the button.

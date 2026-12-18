@@ -17,7 +17,7 @@ export const SECTIONS = [
   { id: 'schedule', path: SCHEDULE_PATH, label: 'Schedule' },
   { id: 'info', path: INFO_PATH, label: 'Info' },
   { id: 'party', path: PARTY_PATH, label: 'Party' },
-  { id: 'gifts', path: GIFTS_PATH, label: 'Gifts' },
+  { id: 'gifts', path: GIFTS_PATH, label: 'Gift' },
   { id: 'faq', path: FAQ_PATH, label: 'FAQ' },
 ] as const;
 
@@ -43,7 +43,7 @@ export const NAV_ITEMS = [
   { path: RSVP_PATH, label: 'RSVP' },
   { path: INFO_PATH, label: 'Info' },
   { path: PARTY_PATH, label: 'Party' },
-  { path: GIFTS_PATH, label: 'Gifts' },
+  { path: GIFTS_PATH, label: 'Gift' },
   { path: FAQ_PATH, label: 'FAQ' },
 ] as const;
 
