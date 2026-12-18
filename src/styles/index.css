@@ -1725,12 +1725,17 @@ a.gifts__button:focus-visible {
 .party {
   --party-gap: clamp(2rem, 5vw, 4.25rem);
   --party-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* The pinned title: one line at every width, under the menu. --title-end is the foot of its rule. */
+  --title-size: clamp(1.4rem, 7vw, 3.1rem);
+  --title-top: calc(var(--nav-h) + clamp(1.5rem, 4.5vh, 2.75rem));
+  --title-end: calc(var(--title-top) + 1.1 * var(--title-size) + 1.1rem);
   position: relative;
   isolation: isolate;
   scroll-margin-top: 0; /* the photo fills the screen; the padding clears the menu */
-  padding: calc(var(--nav-h) + clamp(3rem, 8vh, 5rem)) clamp(1rem, 5vw, 4rem) clamp(5rem, 14vh, 8rem);
+  padding: calc(var(--title-end) + 2.75rem) clamp(1rem, 5vw, 4rem) clamp(5rem, 14vh, 8rem);
   color: var(--color-on-photo);
   background: var(--color-sepia);
+  view-timeline: --party block;
 }
 
 .section + .party,
@@ -1738,18 +1743,29 @@ a.gifts__button:focus-visible {
   border-top: 0;
 }
 
-/* A track the length of the section, behind it; the photo in it sticks from one end to the other. */
-.party__backdrop {
+/* Tracks the length of the section, one behind the portraits and one in front. What they hold
+   sticks from one end to the other. */
+.party__layer {
   position: absolute;
   z-index: -1;
   inset: 0;
 }
 
-/* lvh, so the photo still covers the screen once a phone's toolbars slide away. */
-.party__backdrop picture {
+.party__layer--front {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.party__layer > * {
   position: sticky;
   top: 0;
+}
+
+/* lvh, so the photo still covers the screen once a phone's toolbars slide away. */
+.party__backdrop,
+.party__pin {
   display: block;
+  overflow: hidden;
   height: 100vh;
   height: 100lvh;
 }
@@ -1762,11 +1778,61 @@ a.gifts__button:focus-visible {
   object-position: 42% 50%;
 }
 
+/* A vignette that closes in with the scroll: the photo arrives open, and its edges darken and draw
+   inward as the section fills the screen and just after it locks. It only ever darkens the photo, so
+   the title keeps its contrast. Browsers without scroll timelines show it closed. */
+.party__backdrop::after {
+  --shade: color-mix(in srgb, var(--color-sepia) 55%, var(--color-shadow)); /* warm, as the photo is */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 72% 72% at center,
+    transparent 30%,
+    color-mix(in srgb, var(--shade) 50%, transparent) 70%,
+    color-mix(in srgb, var(--shade) 94%, transparent) 100%
+  );
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .party__backdrop::after {
+      animation: party-vignette linear both;
+      animation-timeline: --party;
+      animation-range: entry 45% entry calc(100% + 45vh);
+    }
+  }
+}
+
+@keyframes party-vignette {
+  from {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* Solid behind the title, gone just above where the first row rests. */
+.party__veil {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(
+    to bottom,
+    black calc(var(--title-end) + 0.25rem),
+    transparent calc(var(--title-end) + 2.5rem)
+  );
+}
+
 .party__head {
-  margin-bottom: clamp(2.5rem, 7vh, 4rem);
+  position: absolute;
+  top: var(--title-top);
+  left: 0;
+  right: 0;
+  margin: 0;
 }
 
 .party__head .info-head__title {
+  font-size: var(--title-size);
+  white-space: nowrap;
   color: var(--color-on-photo);
   letter-spacing: 0.1em;
 }
@@ -1811,6 +1877,7 @@ a.gifts__button:focus-visible {
 
 /* The button keeps still while the photo in it grows, so its edge doesn't flicker under the mouse. */
 .party .party__card {
+  scroll-margin-block: calc(var(--title-end) + 3rem) 2rem; /* focus brings it clear of the title */
   position: relative;
   display: block;
   width: 100%;
