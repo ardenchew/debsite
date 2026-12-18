@@ -3058,7 +3058,7 @@ html:has(.modal[open]) {
 /*
  * The RSVP reply card: a lighter cousin of the sign-in card (notched corners, a brass double rule,
  * crests above and below on larger screens) holding a scrolling reply, over the page itself,
- * darkened and slightly out of focus. The dialog's own box is transparent; the frame stays put while the reply scrolls
+ * softly out of focus and darkening toward the edges. The dialog's own box is transparent; the frame stays put while the reply scrolls
  * inside it. Classes for the card's contents start with `reply-`.
  */
 html:has(.rsvp-dialog[open]) {
@@ -3080,17 +3080,29 @@ html:has(.rsvp-dialog[open]) {
   border: 0;
 }
 
+/* A plain shade where the browser can't blur; otherwise a soft blur under a vignette, lightest
+   around the card and deepening toward the edges. */
 .rsvp-dialog::backdrop {
-  background: color-mix(in srgb, var(--color-shade) 58%, transparent);
-  -webkit-backdrop-filter: blur(3px) saturate(0.75);
-  backdrop-filter: blur(3px) saturate(0.75);
+  background: color-mix(in srgb, var(--color-shade) 66%, transparent);
+}
+
+@supports ((-webkit-backdrop-filter: blur(7px)) or (backdrop-filter: blur(7px))) {
+  .rsvp-dialog::backdrop {
+    background: radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--color-shade) 36%, transparent) 25%,
+      color-mix(in srgb, var(--color-shade) 78%, transparent) 100%
+    );
+    -webkit-backdrop-filter: blur(7px) saturate(0.8);
+    backdrop-filter: blur(7px) saturate(0.8);
+  }
 }
 
 /* Phones only: Safari 26 on iPhone tints its bars from a solid fixed element touching each screen
    edge (see .signin__edge) and can't read a ::backdrop, so a thin band in the shaded page's own
    color touches the top and bottom, mostly hidden behind the card. */
 .rsvp-edge {
-  --rsvp-edge-color: color-mix(in srgb, var(--color-shade) 58%, var(--color-bg));
+  --rsvp-edge-color: color-mix(in srgb, var(--color-shade) 66%, var(--color-bg));
   display: none;
   position: fixed;
   left: 0;
