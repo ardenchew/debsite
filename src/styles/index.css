@@ -3203,7 +3203,9 @@ html:has(.rsvp-dialog[open]) {
   flex-direction: column;
   max-height: calc(100vh - 2rem - 2 * var(--rsvp-crest));
   max-height: calc(100dvh - 2rem - 2 * var(--rsvp-crest));
-  background: var(--color-surface);
+  /* The menu bar's sailcloth, as linen paper: a faint weave (scripts/make-linen.py), drawn at half
+     size for sharp screens. */
+  background: var(--color-bg) url('/img/linen.png') 0 0 / 200px 200px;
   -webkit-mask:
     radial-gradient(circle at 0 0, transparent 16px, var(--color-text) 16.5px) 0 0 / 51% 51% no-repeat,
     radial-gradient(circle at 100% 0, transparent 16px, var(--color-text) 16.5px) 100% 0 / 51% 51% no-repeat,
@@ -3234,6 +3236,21 @@ html:has(.rsvp-dialog[open]) {
 .rsvp-card::after {
   inset: 10px;
   border: 1px solid var(--color-ornament);
+}
+
+/* The ornaments' cover shapes are cut from the same paper (the pattern is in RsvpModal). */
+.rsvp-frame .ornament-fill {
+  fill: url('#rsvp-linen') var(--color-bg);
+}
+
+.rsvp-linen {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.rsvp-linen rect {
+  fill: var(--color-bg);
 }
 
 .rsvp-corner,

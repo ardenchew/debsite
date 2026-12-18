@@ -65,6 +65,13 @@ export function RsvpModal({ onClose }: { onClose: () => void }) {
       <div className="rsvp-edge rsvp-edge--top" onClick={requestClose} />
       <div className="rsvp-edge rsvp-edge--bottom" onClick={requestClose} />
       <div className="rsvp-frame">
+        {/* The card's linen paper, for the ornaments that cover its edges. */}
+        <svg className="rsvp-linen" aria-hidden="true">
+          <pattern id="rsvp-linen" width="200" height="200" patternUnits="userSpaceOnUse">
+            <rect width="200" height="200" />
+            <image href="/img/linen.png" width="200" height="200" />
+          </pattern>
+        </svg>
         <FrameCrest className="rsvp-crest rsvp-crest--top" emblem="rings" />
         <div className="rsvp-card">
           <FrameCorner className="rsvp-corner rsvp-corner--tl" />
