@@ -6,34 +6,10 @@ import { HOME_PATH } from '../config/nav';
 import type { GuestName } from '../guests/shared';
 import { useUser } from '../hooks/useUser';
 import { resolveAsset } from '../utils/asset';
+import { loadBackPhoto, turnCardIntoHome, type BackPhoto } from '../utils/cardTurn';
 
-/** How long the fields fade out after a successful sign-in before Home opens beneath the print. */
+/** How long the fields fade out after a successful sign-in before the card turns over into Home. */
 const EXIT_TO_HOME_MS = 360;
-
-/**
- * Leaves a copy of the page (the print on its plain ground, without the fields) over Home as it
- * opens, fading away to reveal it (see .signin-handoff), so one dissolves into the other with no
- * blank page between. It lives on <body> because this page unmounts as Home mounts, and removes
- * itself.
- */
-function handOffPrint(root: HTMLElement) {
-  const overlay = document.createElement('div');
-  overlay.className = 'signin-handoff';
-  overlay.setAttribute('aria-hidden', 'true');
-  const copy = root.cloneNode(true) as HTMLElement;
-  copy.style.marginTop = `${-window.scrollY}px`;
-  // Emptied, so no field is duplicated, but as tall as it was, so the print stays put.
-  const form = copy.querySelector<HTMLElement>('.signin__form');
-  if (form) {
-    form.style.height = `${root.querySelector<HTMLElement>('.signin__form')?.offsetHeight ?? 0}px`;
-    form.replaceChildren();
-  }
-  overlay.append(copy);
-  document.body.append(overlay);
-  const remove = () => overlay.remove();
-  overlay.addEventListener('animationend', remove, { once: true });
-  window.setTimeout(remove, 2000);
-}
 
 /**
  * Debbie's save the date: the venue in watercolor, with the names lettered into its sky. 970px
@@ -90,7 +66,8 @@ function RevealToggle({ shown, onToggle, disabled }: { shown: boolean; onToggle:
  * Sign-in, following wed's landing page (without its "Enter" step: the name field shows at once).
  * The guest types their name (or picks themself if several guests match), then enters the
  * password: the shared guest password, or the admin password for admins. A wrong password clears
- * the field; "Not you?" starts over. On success the page fades out and Home opens. A guest who is
+ * the field; "Not you?" starts over. On success the card turns over
+ * into Home. A guest who is
  * already signed in goes straight to Home.
  */
 export default function SignIn() {
@@ -119,14 +96,31 @@ export default function SignIn() {
     input.focus();
     input.setSelectionRange(caret[0] ?? input.value.length, caret[1] ?? input.value.length);
   }, [revealPassword]);
+  // Home's photo, for the back of the card, loads while the guest is signing in.
+  const backPhotoRef = useRef<BackPhoto | null>(null);
+  useEffect(() => {
+    if (!prefersReducedMotion()) backPhotoRef.current ??= loadBackPhoto();
+  }, []);
+
   useEffect(() => {
     if (!exiting) return;
-    const reduced = prefersReducedMotion();
-    const timer = window.setTimeout(() => {
-      if (!reduced && rootRef.current) handOffPrint(rootRef.current);
+    if (prefersReducedMotion()) {
       navigate(HOME_PATH, { replace: true });
-    }, reduced ? 0 : EXIT_TO_HOME_MS);
-    return () => window.clearTimeout(timer);
+      return;
+    }
+    let left = false;
+    void (async () => {
+      const [photo] = await Promise.all([
+        backPhotoRef.current?.ready() ?? null,
+        new Promise((resolve) => window.setTimeout(resolve, EXIT_TO_HOME_MS)),
+      ]);
+      if (left) return;
+      if (rootRef.current) turnCardIntoHome(rootRef.current, photo);
+      navigate(HOME_PATH, { replace: true });
+    })();
+    return () => {
+      left = true;
+    };
   }, [exiting, navigate]);
 
   // A guest who is already signed in skips this page. `exiting` is set in the same update as
