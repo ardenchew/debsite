@@ -4481,8 +4481,8 @@ html.signin-page body {
 /*
  * The RSVP button under the Schedule heading, in the reply card's engraved style: a double rule
  * inside, a fine outline around it. Before the party replies it's an ivory card ("Kindly Reply"
- * between two diamonds); once they have, it's filled with their answer, green with a check for
- * attending, rose (or the theme's secondary) with a cross for not, and a pencil to change it.
+ * between two diamonds); once they have, it's filled with their answer, the muted tone with a
+ * check for attending, rose (or the theme's secondary) with a cross for not, and a pencil to change it.
  */
 .rsvp-status {
   --rsvp-fill: var(--color-surface);
@@ -4543,7 +4543,8 @@ html.signin-page body {
 }
 
 .rsvp-status--yes {
-  --rsvp-fill: var(--color-court);
+  --rsvp-fill: var(--color-muted);
+  outline-color: var(--color-muted);
 }
 
 .rsvp-status--no {

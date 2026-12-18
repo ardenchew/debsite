@@ -63,7 +63,7 @@ const Pencil = () => (
 
 /**
  * The Schedule's RSVP button: "Kindly Reply" until the party has answered, then their answer
- * (filled green with a check, or rose with a cross) and a pencil to change it. Opens the RSVP
+ * (filled with the muted tone and a check, or rose with a cross) and a pencil to change it. Opens the RSVP
  * modal, as the menu's RSVP link does, and follows the shared RSVP data, so it updates as soon as
  * a reply is saved.
  */
