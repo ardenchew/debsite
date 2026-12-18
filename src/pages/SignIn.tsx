@@ -2,71 +2,51 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 're
 import { Navigate, useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { fetchMe, lookupGuests } from '../api/guests';
-import { FrameCorner, FrameCrest, FrameDivider } from '../components/FrameOrnaments';
 import { HOME_PATH } from '../config/nav';
 import type { GuestName } from '../guests/shared';
 import { useUser } from '../hooks/useUser';
 import { resolveAsset } from '../utils/asset';
 
-/** How long the card fades out after a successful sign-in before Home opens beneath the painting. */
+/** How long the fields fade out after a successful sign-in before Home opens beneath the print. */
 const EXIT_TO_HOME_MS = 360;
 
 /**
- * Leaves a copy of the painting over the page as Home opens, fading away to reveal it (see
- * .signin-handoff), so the watercolor dissolves straight into Home with no blank page between.
- * It lives on <body> because this page unmounts as Home mounts, and removes itself.
+ * Leaves a copy of the page (the print on its plain ground, without the fields) over Home as it
+ * opens, fading away to reveal it (see .signin-handoff), so one dissolves into the other with no
+ * blank page between. It lives on <body> because this page unmounts as Home mounts, and removes
+ * itself.
  */
-function handOffPainting(root: HTMLElement) {
+function handOffPrint(root: HTMLElement) {
   const overlay = document.createElement('div');
   overlay.className = 'signin-handoff';
   overlay.setAttribute('aria-hidden', 'true');
-  const sky = root.style.getPropertyValue('--signin-sky');
-  if (sky) overlay.style.setProperty('--signin-sky', sky);
-  root.querySelectorAll('.signin__backdrop, .signin__painting').forEach((layer) => overlay.append(layer.cloneNode(true)));
+  const copy = root.cloneNode(true) as HTMLElement;
+  copy.style.marginTop = `${-window.scrollY}px`;
+  // Emptied, so no field is duplicated, but as tall as it was, so the print stays put.
+  const form = copy.querySelector<HTMLElement>('.signin__form');
+  if (form) {
+    form.style.height = `${root.querySelector<HTMLElement>('.signin__form')?.offsetHeight ?? 0}px`;
+    form.replaceChildren();
+  }
+  overlay.append(copy);
   document.body.append(overlay);
   const remove = () => overlay.remove();
   overlay.addEventListener('animationend', remove, { once: true });
   window.setTimeout(remove, 2000);
 }
 
-/** The venue watercolor, in `public/img/`, at two widths (AVIF with a JPG fallback). */
-const WATERCOLOR = (width: number, ext: 'avif' | 'jpg') => resolveAsset(`img/signin-watercolor-${width}.${ext}`);
-const srcSet = (ext: 'avif' | 'jpg') => `${WATERCOLOR(1200, ext)} 1200w, ${WATERCOLOR(2244, ext)} 2244w`;
+/**
+ * Debbie's save the date: the venue in watercolor, with the names lettered into its sky. 970px
+ * square, the largest copy we have; a larger original would be sharper on high-density screens.
+ */
+const SAVE_THE_DATE = (ext: 'avif' | 'jpg') => resolveAsset(`img/save-the-date.${ext}`);
 
 /**
  * Whether to put the cursor in the name field on arrival: only with a mouse or trackpad. On a phone
- * that would open the keyboard over the watercolor before the guest has seen it.
+ * that would open the keyboard over the print before the guest has seen it.
  */
 const canAutoFocusOnArrival = () =>
   typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-/**
- * While the sign-in page is open: the `signin-page` class on <html> (court color past the page, no
- * rubber-band scrolling) and a sky-colored theme-color, which Safari before 26 and Chrome use for
- * the status bar or toolbar (Safari 26 reads the .signin__edge bands instead). Both are put back
- * when the page closes.
- */
-function useSignInPageChrome() {
-  useEffect(() => {
-    const html = document.documentElement;
-    html.classList.add('signin-page');
-    const sky = getComputedStyle(html).getPropertyValue('--color-painting-sky').trim();
-    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    const previous = meta?.content ?? null;
-    const created = !meta;
-    if (!meta) {
-      meta = document.createElement('meta');
-      meta.name = 'theme-color';
-      document.head.append(meta);
-    }
-    if (sky) meta.content = sky;
-    return () => {
-      html.classList.remove('signin-page');
-      if (created) meta.remove();
-      else if (previous !== null) meta.content = previous;
-    };
-  }, []);
-}
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -119,7 +99,6 @@ export default function SignIn() {
   const [name, setName] = useState('');
   // The name field takes focus on arrival with a mouse, or once the guest asks for it again.
   const [focusName, setFocusName] = useState(canAutoFocusOnArrival);
-  useSignInPageChrome();
   const [matches, setMatches] = useState<GuestName[] | null>(null);
   const [chosen, setChosen] = useState<GuestName | null>(null);
   const [password, setPassword] = useState('');
@@ -130,25 +109,7 @@ export default function SignIn() {
   const [revealPassword, setRevealPassword] = useState(false);
   // Where the caret was when the eye was pressed: swapping the field's type can move it to the start.
   const caretRef = useRef<[number | null, number | null] | null>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
-
-  // Where the card ends (plus a little air), so the painting can grow on wide screens without the
-  // clubhouse reaching the card. See .signin__painting.
-  useLayoutEffect(() => {
-    const root = rootRef.current;
-    const frame = frameRef.current;
-    if (!root || !frame) return;
-    const measure = () => {
-      const bottom = frame.offsetTop + frame.offsetHeight;
-      root.style.setProperty('--signin-sky', `${Math.round(bottom + 12)}px`);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(root);
-    observer.observe(frame);
-    return () => observer.disconnect();
-  }, []);
+  const rootRef = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
     const input = passwordRef.current;
@@ -162,7 +123,7 @@ export default function SignIn() {
     if (!exiting) return;
     const reduced = prefersReducedMotion();
     const timer = window.setTimeout(() => {
-      if (!reduced && rootRef.current) handOffPainting(rootRef.current);
+      if (!reduced && rootRef.current) handOffPrint(rootRef.current);
       navigate(HOME_PATH, { replace: true });
     }, reduced ? 0 : EXIT_TO_HOME_MS);
     return () => window.clearTimeout(timer);
@@ -237,137 +198,114 @@ export default function SignIn() {
     setError('');
   }
 
-  // Always rendered, so an error appearing never changes the card's size.
+  // Always rendered, so an error appearing never moves the page.
   const message = (
     <p className="signin__message" role="alert">
       {error}
     </p>
   );
 
-  const picture = (className: string) => (
-    <picture className={className} aria-hidden="true">
-      <source type="image/avif" srcSet={srcSet('avif')} sizes="100vw" />
-      <img src={WATERCOLOR(2244, 'jpg')} srcSet={srcSet('jpg')} sizes="100vw" alt="" />
-    </picture>
-  );
-
   return (
-    <div ref={rootRef} className={`signin${exiting ? ' signin--exit' : ''}`}>
-      {/* A soft, blurred copy fills the screen; the painting itself sits in front, edges feathered. */}
-      {picture('signin__backdrop')}
-      <div className="signin__painting" aria-hidden="true">
-        {picture('signin__mirror signin__mirror--left')}
-        {picture('signin__canvas')}
-        {picture('signin__mirror signin__mirror--right')}
-      </div>
-      <div className="signin__scrim" aria-hidden="true" />
-      <div className="signin__edge signin__edge--top" aria-hidden="true" />
-      <div className="signin__edge signin__edge--bottom" aria-hidden="true" />
+    <main ref={rootRef} className={`signin${exiting ? ' signin--exit' : ''}`} aria-label="Sign in">
+      {/* The lettering in the art is the page's title, so it isn't repeated as text. */}
+      <h1 className="signin__print">
+        <picture>
+          <source type="image/avif" srcSet={SAVE_THE_DATE('avif')} />
+          <img src={SAVE_THE_DATE('jpg')} width={970} height={970} alt="Debbie and Devin are getting married!" />
+        </picture>
+      </h1>
+      <div className="signin__form">
+        <p className="signin__venue">
+          <span>Newport, Rhode Island</span> <span>2027</span>
+        </p>
 
-      <div ref={frameRef} className="signin__frame">
-        <FrameCrest className="signin__crest signin__crest--top" emblem="rings" />
-        <main className="signin__card" aria-label="Sign in">
-          <FrameCorner className="signin__corner signin__corner--tl" />
-          <FrameCorner className="signin__corner signin__corner--tr" />
-          <FrameCorner className="signin__corner signin__corner--bl" />
-          <FrameCorner className="signin__corner signin__corner--br" />
-
-          <h1 className="signin__title">Debbie &amp; Devin</h1>
-          <p className="signin__request">
-            <span>request the honour of your presence</span> <span>to celebrate their marriage</span>
-          </p>
-          <p className="signin__venue">Newport, Rhode Island</p>
-          <FrameDivider className="signin__divider" />
-
-          {/* A fixed-height area: every step fits in the same space, so the card never resizes. */}
-          <div className="signin__steps">
-            {!chosen && !(matches && matches.length > 1) && (
-              <form className="signin__step" key="name" onSubmit={findName} noValidate>
-                <label className="signin__label" htmlFor="signin-name">
-                  Kindly enter your name to find your invitation
-                </label>
-                <div className="signin__field">
-                  <input
-                    id="signin-name"
-                    className="signin__input"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Your name"
-                    autoComplete="name"
-                    enterKeyHint="search"
-                    readOnly={busy}
-                    autoFocus={focusName}
-                  />
-                  {name.trim() && <SubmitArrow label="Find my invitation" disabled={busy} />}
-                </div>
-                {loading ? <p className="signin__message signin__message--pending">Searching…</p> : message}
-              </form>
-            )}
-
-            {!chosen && matches && matches.length > 1 && (
-              <div className="signin__step" key="choose">
-                <p className="signin__label">Which of our guests are you?</p>
-                <ul className="signin__choices">
-                  {matches.map((match) => (
-                    <li key={match.slug}>
-                      <button type="button" className="signin__choice" onClick={() => setChosen(match)}>
-                        {match.name}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <button type="button" className="signin__link" onClick={searchAgain}>
-                  Search again
-                </button>
+        {/* A fixed-height area: every step fits in the same space, so the print never moves. */}
+        <div className="signin__steps">
+          {!chosen && !(matches && matches.length > 1) && (
+            <form className="signin__step" key="name" onSubmit={findName} noValidate>
+              <label className="signin__label" htmlFor="signin-name">
+                Kindly enter your name to find your invitation
+              </label>
+              <div className="signin__field">
+                <input
+                  id="signin-name"
+                  className="signin__input"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your name"
+                  autoComplete="name"
+                  enterKeyHint="search"
+                  readOnly={busy}
+                  autoFocus={focusName}
+                />
+                {name.trim() && <SubmitArrow label="Find my invitation" disabled={busy} />}
               </div>
-            )}
+              {loading ? <p className="signin__message signin__message--pending">Searching…</p> : message}
+            </form>
+          )}
 
-            {chosen && (
-              <form className="signin__step" key="password" onSubmit={checkPassword} noValidate>
-                <p className="signin__guest">
-                  <span className="signin__guest-name">{chosen.name}</span>
-                  <button type="button" className="signin__link" onClick={startOver} disabled={busy}>
-                    Not you?
-                  </button>
-                </p>
-                <div className="signin__field">
-                  <input
-                    id="signin-password"
-                    ref={passwordRef}
-                    className="signin__input"
-                    type={revealPassword ? 'text' : 'password'}
-                    aria-label="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Password"
-                    autoComplete="current-password"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    enterKeyHint="go"
-                    readOnly={busy}
-                    autoFocus
+          {!chosen && matches && matches.length > 1 && (
+            <div className="signin__step" key="choose">
+              <p className="signin__label">Which of our guests are you?</p>
+              <ul className="signin__choices">
+                {matches.map((match) => (
+                  <li key={match.slug}>
+                    <button type="button" className="signin__choice" onClick={() => setChosen(match)}>
+                      {match.name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" className="signin__link" onClick={searchAgain}>
+                Search again
+              </button>
+            </div>
+          )}
+
+          {chosen && (
+            <form className="signin__step" key="password" onSubmit={checkPassword} noValidate>
+              <p className="signin__guest">
+                <span className="signin__guest-name">{chosen.name}</span>
+                <button type="button" className="signin__link" onClick={startOver} disabled={busy}>
+                  Not you?
+                </button>
+              </p>
+              <div className="signin__field">
+                <input
+                  id="signin-password"
+                  ref={passwordRef}
+                  className="signin__input"
+                  type={revealPassword ? 'text' : 'password'}
+                  aria-label="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Password"
+                  autoComplete="current-password"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="go"
+                  readOnly={busy}
+                  autoFocus
+                />
+                {password && (
+                  <RevealToggle
+                    shown={revealPassword}
+                    onToggle={() => {
+                      const input = passwordRef.current;
+                      if (input) caretRef.current = [input.selectionStart, input.selectionEnd];
+                      setRevealPassword((shown) => !shown);
+                    }}
+                    disabled={busy}
                   />
-                  {password && (
-                    <RevealToggle
-                      shown={revealPassword}
-                      onToggle={() => {
-                        const input = passwordRef.current;
-                        if (input) caretRef.current = [input.selectionStart, input.selectionEnd];
-                        setRevealPassword((shown) => !shown);
-                      }}
-                      disabled={busy}
-                    />
-                  )}
-                  {password && <SubmitArrow label="Sign in" disabled={busy} />}
-                </div>
-                {loading ? <p className="signin__message signin__message--pending">Signing in…</p> : message}
-              </form>
-            )}
-          </div>
-        </main>
-        <FrameCrest className="signin__crest signin__crest--bottom" emblem="tennis-ball" flip />
+                )}
+                {password && <SubmitArrow label="Sign in" disabled={busy} />}
+              </div>
+              {loading ? <p className="signin__message signin__message--pending">Signing in…</p> : message}
+            </form>
+          )}
+        </div>
       </div>
-    </div>
+    </main>
   );
 }
