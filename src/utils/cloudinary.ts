@@ -18,6 +18,8 @@ type Crop = 'fill' | 'fit' | 'limit';
 type Quality = 'auto' | 'auto:best' | 'auto:good' | 'auto:eco' | 'auto:low' | number;
 
 export interface CloudinaryOpts {
+  /** Cut this part out of the original first, in its own pixels. */
+  crop?: { x: number; y: number; w: number; h: number };
   w?: number;
   h?: number;
   c?: Crop;
@@ -48,7 +50,8 @@ export function cloudinaryUrl(publicId: string, opts: CloudinaryOpts = {}): stri
   if (opts.h) t.push(`h_${opts.h}`);
   if (opts.c) t.push(`c_${opts.c}`);
   if (opts.g) t.push(`g_${opts.g}`);
-  return `https://res.cloudinary.com/${CLOUD}/image/upload/${t.join(',')}/${publicId}`;
+  const cut = opts.crop ? `c_crop,x_${opts.crop.x},y_${opts.crop.y},w_${opts.crop.w},h_${opts.crop.h}/` : '';
+  return `https://res.cloudinary.com/${CLOUD}/image/upload/${cut}${t.join(',')}/${publicId}`;
 }
 
 /** Build a srcSet string covering common DPRs / breakpoints. */
