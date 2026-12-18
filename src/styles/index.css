@@ -2501,9 +2501,27 @@ a.gifts__button:focus-visible {
 }
 
 @media (max-width: 40rem) {
+  /* One row to swipe through, running to the screen's edges, with the next card peeking in. */
   .stay__cards {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 26rem;
+    --edge: calc((100vw - 100%) / 2);
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(78%, 20rem);
+    max-width: none;
+    margin-inline: calc(-1 * var(--edge));
+    padding-inline: var(--edge);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .stay__cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .stay-card {
+    scroll-snap-align: center;
   }
 }
 
