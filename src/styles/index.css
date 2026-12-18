@@ -4583,6 +4583,17 @@ html.signin-page body {
   --rsvp-line: var(--color-muted);
 }
 
+/* The answered states deepen on hover, as the glass firms up on Kindly Reply. */
+.rsvp-status--yes:hover {
+  --rsvp-fill: color-mix(in srgb, var(--color-muted) 50%, var(--color-text));
+  --rsvp-line: var(--rsvp-fill);
+}
+
+.rsvp-status--no:hover {
+  --rsvp-fill: color-mix(in srgb, var(--color-muted) 36%, var(--color-surface));
+  --rsvp-line: var(--color-text);
+}
+
 .rsvp-status:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
