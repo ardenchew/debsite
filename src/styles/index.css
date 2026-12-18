@@ -37,10 +37,13 @@
      recolor the band independently of primary. */
   --color-ink-glow: #355e3b;
 
-  /* The welcome letter's band: a photo of roses in its own champagne, the same in every theme, so
-     these tokens are not themed. The card's text is measured on the glass over the photo's
-     brightest part. */
-  --color-sepia: #2b2018; /* espresso: the seam the hero fades into, the card's veil, the polaroids' film */
+  /* The welcome letter's band: a photo of pink calla lilies in its own colours, the same in every
+     theme, so these tokens are not themed. The card's text is measured on the glass over the
+     photo's brightest part. */
+  --color-sepia: #2b2018; /* espresso: the polaroids' film */
+  --color-band-blush: #d9c3c4; /* the photo's backdrop: the hero's grass fades into it */
+  --color-band-wine: #3a1820; /* from the deep lily: the card's veil, the shade behind the photos */
+  --color-band-rose: #874651; /* the hairline and diamond between the hero and the band */
   --color-champagne: #f6ead4; /* the glass card's hairlines */
   --color-on-photo: #fbf6ec; /* letter sign-off on the glass card */
   --color-on-photo-muted: #efe4d0; /* letter body on the glass card */
@@ -1003,9 +1006,10 @@ fieldset {
   background: linear-gradient(
     to bottom,
     transparent,
-    color-mix(in srgb, var(--color-sepia) 13%, transparent) 30%,
-    color-mix(in srgb, var(--color-sepia) 38%, transparent) 60%,
-    color-mix(in srgb, var(--color-sepia) 85%, transparent)
+    color-mix(in srgb, var(--color-band-blush) 14%, transparent) 30%,
+    color-mix(in srgb, var(--color-band-blush) 45%, transparent) 60%,
+    color-mix(in srgb, var(--color-band-blush) 82%, transparent) 85%,
+    var(--color-band-blush)
   );
 }
 
@@ -1080,16 +1084,16 @@ fieldset {
 /*
  * Welcome: two bands under the hero.
  *
- * The hero photo and the rose photo meet at a clean edge, marked by a fine champagne hairline with a
- * small diamond at its centre, like two prints in one frame.
+ * The hero photo and the lily photo meet where the hero's grass dissolves into the lilies' blush
+ * backdrop, marked by a fine rose hairline with a small diamond at its centre.
  *
- * The first carries the couple's letter on a frosted-glass card, over a photo of garden roses that
- * was toned champagne and softly blurred ahead of time (public/img/welcome-roses-*), then muted and
- * muted a little here, under an espresso shade that the hero photo also fades into. Film grain is
- * laid over it here as a tiled SVG noise, so it stays crisp at any width and costs the image
- * nothing. The card sits at the left with the couple's photos in a two-by-two grid beside it;
- * phones stack the card and the photos over the rose. Its foot
- * fades into the sailcloth of the schedule below.
+ * The first carries the couple's letter on a frosted-glass card, over a photo of pink calla lilies
+ * in its own colours, only softened and dimmed ahead of time (public/img/welcome-callas-*) so it
+ * sits back behind the card and photos. Coarse film grain is laid over it here as a tiled SVG noise,
+ * so it stays crisp at any width and costs the image nothing. The card sits at the left with the
+ * couple's photos in a two-by-two grid beside it, the main lily's heart showing between them;
+ * phones stack the card and the photos over the lilies. Its foot fades into the sailcloth of the
+ * schedule below.
  */
 .welcome {
   position: relative;
@@ -1104,10 +1108,10 @@ fieldset {
   padding: clamp(6rem, 14vh, 9rem) clamp(1.25rem, 5vw, 4rem)
     calc(var(--welcome-overlap) + clamp(4rem, 9vh, 6rem));
   color: var(--color-on-photo);
-  /* Sepia under the photo while it loads; nothing in the overlap, where the schedule shows through. */
+  /* Blush under the photo while it loads; nothing in the overlap, where the schedule shows through. */
   background: linear-gradient(
     to bottom,
-    var(--color-sepia) calc(100% - var(--welcome-overlap)),
+    var(--color-band-blush) calc(100% - var(--welcome-overlap)),
     transparent calc(100% - var(--welcome-overlap))
   );
 }
@@ -1124,8 +1128,8 @@ fieldset {
   background: linear-gradient(
     to right,
     transparent,
-    color-mix(in srgb, var(--color-champagne) 55%, transparent) 15%,
-    color-mix(in srgb, var(--color-champagne) 55%, transparent) 85%,
+    color-mix(in srgb, var(--color-band-rose) 55%, transparent) 15%,
+    color-mix(in srgb, var(--color-band-rose) 55%, transparent) 85%,
     transparent
   );
 }
@@ -1137,8 +1141,8 @@ fieldset {
   top: 0;
   width: 0.4rem;
   height: 0.4rem;
-  background: var(--color-champagne);
-  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-sepia) 70%, transparent);
+  background: var(--color-band-rose);
+  box-shadow: 0 0 0 0.2rem var(--color-band-blush);
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
@@ -1159,12 +1163,10 @@ fieldset {
 .welcome__photo img {
   max-width: none;
   object-fit: cover;
-  /* A little muted, so the roses' champagne sits quietly behind the card. */
-  filter: saturate(0.55);
-  object-position: 70% 38%; /* the large rose stays right of centre at every width */
+  object-position: 55% 50%;
 }
 
-/* Edges: at the top, the espresso the hero's grass fades into, easing out over the roses, so the
+/* Edges: at the top, the blush the hero's grass fades into, easing out over the lilies, so the
    two photos run together across the divider; and at the bottom, a long, eased fade into the schedule's sailcloth at the bottom. */
 .welcome::after {
   content: '';
@@ -1175,10 +1177,11 @@ fieldset {
   background:
     linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--color-sepia) 85%, transparent) 0%,
-      color-mix(in srgb, var(--color-sepia) 51%, transparent) 3.5rem,
-      color-mix(in srgb, var(--color-sepia) 21%, transparent) 7.5rem,
-      transparent 12rem,
+      var(--color-band-blush) 0%,
+      color-mix(in srgb, var(--color-band-blush) 72%, transparent) 2.5rem,
+      color-mix(in srgb, var(--color-band-blush) 38%, transparent) 6rem,
+      color-mix(in srgb, var(--color-band-blush) 12%, transparent) 10rem,
+      transparent 14rem,
       transparent calc(100% - var(--welcome-overlap) - 9rem),
       color-mix(in srgb, var(--color-bg) 14%, transparent) calc(100% - var(--welcome-overlap) - 6.5rem),
       color-mix(in srgb, var(--color-bg) 42%, transparent) calc(100% - var(--welcome-overlap) - 4rem),
@@ -1197,7 +1200,7 @@ fieldset {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.32;
+  opacity: 0.8; /* a coarse film grain, the lilies' texture in place of blur */
   mix-blend-mode: overlay;
   /* Faded in under the hairline and out before the schedule, so the grain never ends on a line. */
   --grain-fade: linear-gradient(
@@ -1209,8 +1212,8 @@ fieldset {
   );
   -webkit-mask-image: var(--grain-fade);
   mask-image: var(--grain-fade);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  background-size: 220px 220px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 260px 260px;
 }
 
 .welcome__inner {
@@ -1226,9 +1229,24 @@ fieldset {
 
 /* The photo grid stretches to the card's height and stays square, so the two balance as a pair. */
 .welcome__photos {
+  position: relative;
   align-self: stretch;
   display: grid;
   place-items: center;
+}
+
+/* A soft wine shade behind the photos, so they stand clear of the lilies. */
+.welcome__photos::before {
+  content: '';
+  position: absolute;
+  inset: -18%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-band-wine) 40%, transparent),
+    transparent
+  );
 }
 
 .welcome__photos .polaroids {
@@ -1333,9 +1351,9 @@ fieldset {
   }
 }
 
-/* The glass card: an espresso veil and a blur of the photo behind it, a champagne hairline and a finer
+/* The glass card: a wine veil and a blur of the photo behind it, a champagne hairline and a finer
    inset rule. Its text keeps AA over the brightest part of the photo behind it at every width (the
-   veil is heavier on phones, where the rose can sit behind the card). The card looks the same in
+   veil is heavier on phones, where the lily can sit behind the card). The card looks the same in
    every theme: the themes' band accents (chartreuse, berry) fall short of AA on it. */
 .welcome__letter {
   --crest-w: clamp(2.9rem, 4.5vw, 3.4rem);
@@ -1348,8 +1366,8 @@ fieldset {
     clamp(1.75rem, 3.5vw, 2.75rem);
   text-align: left; /* the body; the sign-off sits at the right, as in a letter */
   white-space: pre-line; /* single line breaks typed on the Admin page show */
-  text-shadow: 0 1px 2px color-mix(in srgb, var(--color-sepia) 55%, transparent);
-  background: color-mix(in srgb, var(--color-sepia) 58%, transparent);
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--color-band-wine) 55%, transparent);
+  background: color-mix(in srgb, var(--color-band-wine) 66%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(1.1);
   backdrop-filter: blur(16px) saturate(1.1);
   box-shadow: 0 1.75rem 3.5rem -1.75rem color-mix(in srgb, var(--color-shadow) 70%, transparent);
@@ -1416,7 +1434,7 @@ fieldset {
   transform: translate(-50%, -50%);
   color: var(--color-champagne);
   font-family: var(--font-script);
-  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--color-sepia) 60%, transparent));
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--color-band-wine) 60%, transparent));
 }
 
 .welcome__crest .monogram-crest__letters {
@@ -1436,7 +1454,7 @@ fieldset {
   color: var(--color-on-photo);
 }
 
-/* Phones and narrow tablets: the card and then the photos, stacked, over the rose. */
+/* Phones and narrow tablets: the card and then the photos, stacked, over the lilies. */
 @media (max-width: 56rem) {
   .welcome {
     align-items: end;
@@ -1463,13 +1481,13 @@ fieldset {
   }
 
   .welcome__photo img {
-    object-position: 74% 30%;
+    object-position: 50% 50%;
   }
 
   .welcome__letter {
     max-width: none;
     margin: 0 auto;
-    background: color-mix(in srgb, var(--color-sepia) 62%, transparent); /* the rose can sit behind it */
+    background: color-mix(in srgb, var(--color-band-wine) 70%, transparent); /* the lily can sit behind it */
   }
 }
 
