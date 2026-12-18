@@ -67,9 +67,11 @@ hard-code a color or font family elsewhere:
   for purely decorative rules, frames and ornaments, never text or controls.
 - Fonts: `--font-display` (headings), `--font-body` (everything else), `--font-accent` (a
   small-caps or script face for an occasional flourish line, never body copy), `--font-script`
-  (an engraved-invitation cursive for display lines such as the sign-in invitation, never body
+  (an engraved-invitation cursive for display lines such as the menu's name, never body
   copy or small text), `--font-title` (engraved capitals for section titles, set in uppercase;
-  not yet an Admin theme editor role, so every theme shares it). They load from Google Fonts via the `<link>` in
+  not yet an Admin theme editor role, so every theme shares it), `--font-accent-text` (Cormorant,
+  Cormorant SC's upright lowercase sibling, for the sign-in page's prompts and fields; also shared
+  by every theme), `--font-print` (Libre Baskerville, only for the line set over the save the date). They load from Google Fonts via the `<link>` in
   `index.html`; changing a font means changing both.
 
 Current theme, "Chambord" (the user's palette, a provisional pick; the user may switch): bg `#F4F1EA`,

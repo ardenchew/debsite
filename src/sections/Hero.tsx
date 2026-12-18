@@ -1,16 +1,6 @@
 import { Countdown } from '../components/Countdown';
+import { HERO_PHOTO } from '../config/heroPhoto';
 import { WEDDING_DATE } from '../config/wedding';
-import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
-
-const PHOTO = 'debsite/hero';
-
-/**
- * Must match `.hero`'s `--photo-w` in index.css: the photo's rendered width, for `sizes`. It is
- * at least the screen's width and at most 300% of it (so a phone is mostly the couple, who span
- * the middle quarter of the frame from head to hip), and no wider than 160% of the screen's height (so a landscape screen
- * shows the whole width and the sky above the couple keeps its room).
- */
-const PHOTO_SIZES = 'max(100vw, min(300vw, 160vh))';
 
 /**
  * The top of the page: the couple's photo sits low, with the screen's bottom edge just below their
@@ -30,11 +20,7 @@ export function Hero() {
       <div className="hero__media">
         <img
           className="hero__photo"
-          src={cloudinaryUrl(PHOTO, { w: 1600, c: 'limit' })}
-          srcSet={cloudinarySrcSet(PHOTO, [640, 960, 1280, 1600, 2000, 2400, 3000])}
-          sizes={PHOTO_SIZES}
-          width={4500}
-          height={3000}
+          {...HERO_PHOTO}
           alt="Debbie and Devin holding hands in tall grass on a bluff above the sea, under a wide, pale cloudy sky"
           fetchPriority="high"
         />

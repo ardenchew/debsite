@@ -21,11 +21,6 @@
      menu's frame and dots, the invitation cards' double rules and corners, the schedule's connector
      lines and slot rules). At 2.7:1 on bg it is never used for text or controls. */
   --color-ornament: #bb8587;
-  /* Sampled from the sign-in page as drawn on a phone: the top row of its sky (under the wash) and
-     the bottom row of the court. Only for the sign-in page's edge bands, browser bars and the area
-     past the page, never for text. */
-  --color-painting-sky: #d8dfd5;
-  --color-painting-grass: #c4cf94;
 
   /* The dark band. Text tokens pass AA on --color-ink and --color-ink-glow. */
   --color-ink: #203b26; /* deep hunter */
@@ -61,6 +56,11 @@
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-accent: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif; /* small caps flourish */
+  /* Cormorant SC's lowercase sibling, upright: the sign-in page's prompts and fields. Like
+     --font-title, not an Admin theme editor role. */
+  --font-accent-text: 'Cormorant', 'Cormorant Garamond', Georgia, serif;
+  /* The printed save the date's capitals, for the line set over its art on the sign-in page. */
+  --font-print: 'Libre Baskerville', Baskerville, Georgia, serif;
   --font-script: 'Pinyon Script', 'Snell Roundhand', cursive; /* invitation script, display sizes only */
   /* Engraved capitals for section titles (set in uppercase): fine, high-contrast and light. Not yet
      one of the Admin theme editor's font roles, so every theme shares it. */
@@ -881,7 +881,7 @@ fieldset {
  * luminance 0.6, so the navy text stays above AA even where the photo shows fully.
  */
 .hero {
-  --photo-w: max(100vw, min(300vw, 160svh)); /* keep in step with PHOTO_SIZES in Hero.tsx */
+  --photo-w: max(100vw, min(300vw, 160svh)); /* keep in step with `sizes` in src/config/heroPhoto.ts */
   --photo-h: calc(var(--photo-w) * 3000 / 4500);
   /* The screen's bottom edge cuts the photo at 78%: below their hips, through the grass in front of
      the sea, so a band of grass shows on opening. */
@@ -3099,7 +3099,7 @@ html:has(.rsvp-dialog[open]) {
 }
 
 /* Phones only: Safari 26 on iPhone tints its bars from a solid fixed element touching each screen
-   edge (see .signin__edge) and can't read a ::backdrop, so a thin band in the shaded page's own
+   edge, and can't read a ::backdrop, so a thin band in the shaded page's own
    color touches the top and bottom, mostly hidden behind the card. */
 .rsvp-edge {
   --rsvp-edge-color: color-mix(in srgb, var(--color-shade) 66%, var(--color-bg));
@@ -4095,350 +4095,84 @@ html:has(.rsvp-dialog[open]) {
 }
 
 /*
- * Sign-in: the venue watercolor sits at the bottom of the screen, sized so the whole clubhouse and
- * the grass court show under a sky that fills at least the top 60% of the screen. On screens wider
- * than the painting, its feathered edges melt into a soft, blurred copy that fills the rest. The
- * invitation card hangs in the sky in a Victorian frame.
+ * Sign-in: Debbie's save the date as a matted print on a quiet page, the fields beneath it. The
+ * print is shown whole, sized so it and the fields fit one screen.
  */
 .signin {
-  position: relative;
-  isolation: isolate;
+  box-sizing: border-box;
   min-height: 100vh;
   min-height: 100svh;
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: clamp(1.75rem, 5vh, 3.5rem) 1rem 2.5rem;
+  justify-content: center;
+  padding: 1.5rem 1.25rem 1rem;
 }
 
-.signin__backdrop,
-.signin__painting,
-.signin__scrim {
-  position: fixed;
-}
-
-.signin__backdrop {
-  inset: 0;
-  z-index: -3;
-  overflow: hidden;
-}
-
-.signin__backdrop img {
-  /* Only the painting's sky, stretched and softened, so the painting's edges fade into sky. */
-  width: 100%;
-  height: 240%;
-  max-width: none;
-  object-fit: cover;
-  object-position: center top;
-  filter: blur(24px);
-  transform: scale(1.15);
-  transform-origin: center top;
-}
-
-/* The painting is at least 86% of the screen's height, which on its own leaves the clubhouse
-   (it starts 47% of the way up the painting) under about 60% sky. On wide screens it grows toward
-   the screen's full width (81.28vw is the painting's height at 100vw), sinking up to 5% of its
-   height below the screen: the net's foot is 7% up, so a strip of court always shows beneath it.
-   It stops growing once the clubhouse would reach the card: --signin-sky, set by SignIn.tsx, is
-   where the card ends, and the clubhouse's top sits 42% of the painting's height above the
-   screen's bottom when the painting has sunk its full 5%. */
-.signin__painting {
-  --painting-h: max(86svh, min(81.28vw, (100svh - var(--signin-sky, 30rem)) / 0.42));
-  left: 50%;
-  bottom: calc(-1 * min(0.05 * var(--painting-h), var(--painting-h) - 86svh));
-  z-index: -2;
-  transform: translateX(-50%);
-}
-
-.signin__painting img {
-  display: block;
-  width: auto;
-  height: var(--painting-h);
-  max-width: none;
-}
-
-/* Masks use only alpha: any opaque color would do. The painting's own edges melt into its mirrored
-   copies either side, and the top of its sky into the backdrop. */
-.signin__canvas img {
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0.5%, var(--color-text) 3%, var(--color-text) 97%, transparent 99.5%),
-    linear-gradient(to bottom, transparent, var(--color-text) 22%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent 0.5%, var(--color-text) 3%, var(--color-text) 97%, transparent 99.5%),
-    linear-gradient(to bottom, transparent, var(--color-text) 22%);
-  mask-composite: intersect;
-}
-
-/* Where the screen is wider than the painting, mirror images of it carry on from each side, softened
-   so they read as more of the same wash rather than a repeat: one continuous painting, no blue
-   margins. Mirrored, the pixels either side of each seam match. */
-.signin__mirror {
-  position: absolute;
-  top: 0;
-}
-
-/* The painting's outermost 1% is paler, like the edge of the paper, so each mirror tucks 3% under
-   it, hiding both its own pale edge and the blur's soft one, while the painting fades out over
-   that same 3% to show the mirror instead. */
-.signin__mirror--left {
-  right: 97%;
-}
-
-.signin__mirror--right {
-  left: 97%;
-}
-
-.signin__mirror img {
-  /* Flipped, and a touch taller so the blur's soft edge sits below the screen. The masks below
-     are flipped with it, so each is drawn fading toward the seam's far side as seen unflipped. */
-  transform: scale(-1, 1.015);
-  transform-origin: top;
-  filter: blur(5px) saturate(0.9);
-}
-
-.signin__mirror--left img {
-  -webkit-mask-image:
-    linear-gradient(to right, var(--color-text) 40%, transparent),
-    linear-gradient(to bottom, transparent, var(--color-text) 22%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, var(--color-text) 40%, transparent),
-    linear-gradient(to bottom, transparent, var(--color-text) 22%);
-  mask-composite: intersect;
-}
-
-.signin__mirror--right img {
-  -webkit-mask-image:
-    linear-gradient(to left, var(--color-text) 40%, transparent),
-    linear-gradient(to bottom, transparent, var(--color-text) 22%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to left, var(--color-text) 40%, transparent),
-    linear-gradient(to bottom, transparent, var(--color-text) 22%);
-  mask-composite: intersect;
-}
-
-/* On the sign-in page only (SignIn.tsx sets the class): no rubber-band scrolling, and wherever a
-   phone shows past the page anyway, court green rather than a white strip. That's mostly below
-   it: behind the keyboard's bar while the name field is in use, and a bounce at the bottom. The
-   painting covers the page itself, so this color only shows outside it. */
-html.signin-page {
-  overscroll-behavior: none;
-  background: var(--color-painting-grass);
-}
-
-html.signin-page body {
-  overscroll-behavior: none;
-  background: transparent;
-}
-
-/* Safari 26 on iPhone tints the status bar and the area behind its floating toolbar from a fixed
-   element with a solid background touching that screen edge, or else from the page's background
-   (it no longer reads theme-color). So a thin solid band of the painting's own color touches each
-   edge: sky at the top, court at the bottom. Each is the color the painting already has there, so
-   it doesn't show, and a short fade from it into the painting smooths over any variation across
-   the width. It sits above the painting but below the card, and isn't marked pointer-events: none,
-   since Safari finds it by hit-testing the edge. */
-.signin__edge {
-  position: fixed;
-  left: 0;
-  right: 0;
-  z-index: -1;
-  height: 12px;
-}
-
-.signin__edge::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2rem;
-}
-
-.signin__edge--top {
-  top: 0;
-  background-color: var(--color-painting-sky);
-}
-
-.signin__edge--top::after {
-  top: 100%;
-  background: linear-gradient(to bottom, var(--color-painting-sky), transparent);
-}
-
-.signin__edge--bottom {
-  bottom: 0;
-  background-color: var(--color-painting-grass);
-}
-
-.signin__edge--bottom::after {
-  bottom: 100%;
-  background: linear-gradient(to top, var(--color-painting-grass), transparent);
-}
-
-/* A wash over the sky only, strongest behind the card and gone well above the roofline. */
-.signin__scrim {
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--color-bg) 55%, transparent) 0%,
-    color-mix(in srgb, var(--color-bg) 30%, transparent) 32%,
-    transparent 55%
-  );
-  -webkit-backdrop-filter: blur(2px) saturate(0.9);
-  backdrop-filter: blur(2px) saturate(0.9);
-  -webkit-mask-image: linear-gradient(to bottom, var(--color-text) 30%, transparent 55%);
-  mask-image: linear-gradient(to bottom, var(--color-text) 30%, transparent 55%);
-  transition: opacity 600ms ease;
-}
-
-/* The frame: notched corners with scrolls, a double rule, and arched crests top and bottom. The
-   drop shadow sits on this wrapper because the card's mask would clip a box-shadow. */
-.signin__frame {
+/* 17rem is the room the fields and the page's padding take; the print fills 95% of the rest.
+   Short, wide screens keep a legible print and scroll instead. */
+.signin__print {
+  flex: none;
   position: relative;
-  width: min(100%, 31rem);
-  filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--color-text) 22%, transparent))
-    drop-shadow(0 1.25rem 1.75rem color-mix(in srgb, var(--color-text) 30%, transparent));
-  transition:
-    opacity 600ms ease,
-    transform 600ms ease;
-}
-
-.signin__card {
-  position: relative;
+  container-type: inline-size;
   box-sizing: border-box;
-  padding: 2.4rem clamp(1.5rem, 5vw, 2.75rem) 2.2rem;
+  width: min(95%, 43.7rem, max(15rem, 0.95 * (100svh - 17rem)));
+  padding: clamp(0.6rem, 1.6svh, 1rem);
+  background: var(--color-surface); /* the mat */
+  outline: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+  box-shadow: 0 1.5rem 3rem -1.5rem color-mix(in srgb, var(--color-text) 35%, transparent);
+}
+
+.signin__print h1 {
+  margin: 0;
+}
+
+.signin__print img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Over the lawn, below the net, scaling with the print. The shadows hold it clear of the court's
+   white lines. */
+.signin__venue {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(clamp(0.6rem, 1.6svh, 1rem) + 2.2cqw);
+  margin: 0;
+  font-family: var(--font-print);
+  font-size: max(0.68rem, 2.9cqw);
+  line-height: 1.3;
   text-align: center;
-  background: var(--color-surface);
-  /* Notch each corner with a 16px quarter circle (the mask uses only alpha). */
-  -webkit-mask:
-    radial-gradient(circle at 0 0, transparent 16px, var(--color-text) 16.5px) 0 0 / 51% 51% no-repeat,
-    radial-gradient(circle at 100% 0, transparent 16px, var(--color-text) 16.5px) 100% 0 / 51% 51% no-repeat,
-    radial-gradient(circle at 0 100%, transparent 16px, var(--color-text) 16.5px) 0 100% / 51% 51% no-repeat,
-    radial-gradient(circle at 100% 100%, transparent 16px, var(--color-text) 16.5px) 100% 100% / 51% 51%
-      no-repeat;
-  mask:
-    radial-gradient(circle at 0 0, transparent 16px, var(--color-text) 16.5px) 0 0 / 51% 51% no-repeat,
-    radial-gradient(circle at 100% 0, transparent 16px, var(--color-text) 16.5px) 100% 0 / 51% 51% no-repeat,
-    radial-gradient(circle at 0 100%, transparent 16px, var(--color-text) 16.5px) 0 100% / 51% 51% no-repeat,
-    radial-gradient(circle at 100% 100%, transparent 16px, var(--color-text) 16.5px) 100% 100% / 51% 51%
-      no-repeat;
+  text-transform: uppercase;
+  color: var(--color-on-photo);
+  text-shadow:
+    0 0 2px color-mix(in srgb, var(--color-shade) 75%, transparent),
+    0 1px 3px color-mix(in srgb, var(--color-shade) 60%, transparent),
+    0 0 0.8em color-mix(in srgb, var(--color-shade) 55%, transparent);
 }
 
-/* The double rule; the corner and crest ornaments draw it where it curves. */
-.signin__card::before,
-.signin__card::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
+.signin__venue span {
+  display: block;
 }
 
-.signin__card::before {
-  inset: 4px;
-  border: 1.5px solid var(--color-ornament);
+.signin__form {
+  width: min(100%, 24rem);
+  margin-top: 2.75rem;
+  text-align: center;
+  transition: opacity 350ms ease;
 }
 
-.signin__card::after {
-  inset: 10px;
-  border: 1px solid var(--color-ornament);
-}
-
-.signin__corner,
-.signin__crest {
-  position: absolute;
-  z-index: 1;
-  color: var(--color-ornament);
-  pointer-events: none;
-}
-
-.signin__corner--tl {
-  top: 0;
-  left: 0;
-}
-
-.signin__corner--tr {
-  top: 0;
-  right: 0;
-  transform: scaleX(-1);
-}
-
-.signin__corner--bl {
-  bottom: 0;
-  left: 0;
-  transform: scaleY(-1);
-}
-
-.signin__corner--br {
-  right: 0;
-  bottom: 0;
-  transform: scale(-1);
-}
-
-.signin__crest {
-  left: 50%;
-  margin-left: -60px;
-}
-
-.signin__crest--top {
-  top: -24px;
-}
-
-.signin__crest--bottom {
-  bottom: -24px;
-}
-
+/* The knocked-out ground of the frame ornaments (FrameOrnaments.tsx), on the RSVP and Info cards. */
 .ornament-fill {
   fill: var(--color-surface);
 }
 
-/* The invitation's wording. */
-.signin__request {
-  margin: 0.35rem 0 0;
-  font-family: var(--font-accent);
-  font-size: clamp(0.88rem, 3.6vw, 1rem);
-  line-height: 1.3;
-  letter-spacing: 0.03em;
-  color: var(--color-muted);
-  text-wrap: balance;
-}
-
-.signin__title {
-  margin: 0;
-  font-family: var(--font-script);
-  font-size: clamp(2.1rem, 8.6vw, 3.2rem);
-  font-weight: 400;
-  line-height: 1.15;
-  color: var(--color-primary);
-}
-
-.signin__venue {
-  margin: 0.35rem 0 0;
-  font-size: clamp(0.68rem, 2.9vw, 0.75rem);
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-  text-wrap: balance;
-}
-
-.signin__request span {
-  display: block;
-}
-
-.signin__divider {
-  display: block;
-  max-width: 55%;
-  height: auto;
-  margin: 0.7rem auto 0.75rem;
-  color: var(--color-accent);
-}
-
-/* Each step (name, choose a guest, password) fills the same fixed-height area, so the card keeps
-   one size whatever happens: a search, an error, a longer name. */
+/* Each step (name, choose a guest, password) fills the same fixed-height area, so the print
+   stays put whatever happens: a search, an error, a longer name. */
 .signin__steps {
-  height: 7.2rem;
+  height: 8.5rem;
 }
 
 .signin__step {
@@ -4457,11 +4191,10 @@ html.signin-page body {
 }
 
 .signin__label {
-  margin: 0 0 0.25rem;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 500;
-  font-size: 1rem;
+  margin: 0 0 0.9rem;
+  font-family: var(--font-accent-text);
+  font-weight: 600;
+  font-size: 1.2rem;
   line-height: 1.4;
   color: var(--color-muted);
   text-wrap: balance;
@@ -4479,8 +4212,9 @@ html.signin-page body {
   box-sizing: border-box;
   margin: 0;
   padding: 0.3rem 2.25rem;
-  font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-family: var(--font-accent-text);
+  font-size: 1.35rem;
+  font-weight: 600;
   text-align: center;
   color: var(--color-text);
   background: none;
@@ -4490,7 +4224,6 @@ html.signin-page body {
 }
 
 .signin__input::placeholder {
-  font-style: italic;
   color: var(--color-accent);
   opacity: 1;
 }
@@ -4555,16 +4288,15 @@ html.signin-page body {
   }
 }
 
-.signin__card button {
+.signin__form button {
   margin: 0;
 }
 
 .signin__link {
   padding: 0.1rem 0;
-  font-family: var(--font-display);
-  font-size: 0.95rem;
-  font-style: italic;
-  font-weight: 500;
+  font-family: var(--font-accent-text);
+  font-size: 1.1rem;
+  font-weight: 600;
   letter-spacing: normal;
   text-transform: none;
   color: var(--color-muted);
@@ -4593,7 +4325,6 @@ html.signin-page body {
 
 .signin__message--pending {
   font-weight: 400;
-  font-style: italic;
   color: var(--color-muted);
 }
 
@@ -4603,14 +4334,13 @@ html.signin-page body {
   justify-content: center;
   align-items: baseline;
   gap: 0 0.75rem;
-  margin: 0 0 0.25rem;
+  margin: 0 0 0.9rem;
 }
 
 .signin__guest-name {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 500;
-  font-size: clamp(1.2rem, 5vw, 1.4rem);
+  font-family: var(--font-accent-text);
+  font-weight: 600;
+  font-size: clamp(1.4rem, 6vw, 1.6rem);
   line-height: 1.3;
   color: var(--color-primary);
 }
@@ -4633,10 +4363,10 @@ html.signin-page body {
 
 .signin__choice {
   padding: 0.05rem 0 0;
-  font-family: var(--font-display);
-  font-size: 1rem;
+  font-family: var(--font-accent-text);
+  font-size: 1.2rem;
   line-height: 1.4;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: normal;
   text-transform: none;
   color: var(--color-primary);
@@ -4655,71 +4385,68 @@ html.signin-page body {
 /* Phones: the name prompt wraps to two lines, so the area is a little taller. */
 @media (max-width: 30rem) {
   .signin__steps {
-    height: 8rem;
-  }
-
-  /* Lower on taller phones, so the card isn't pressed to the top, but clear of the clubhouse on
-     short ones. */
-  .signin {
-    padding-top: clamp(1.5rem, 12svh - 2.5rem, 4.5rem);
-  }
-
-  .signin__card {
-    padding-top: 2.25rem;
-    padding-bottom: 2rem;
-  }
-
-  .signin__divider {
-    margin: 0.6rem auto 0.65rem;
+    height: 10.2rem;
   }
 }
 
-/* After a successful sign-in the card and the wash over the sky fade away, leaving the painting
-   (as EXIT_TO_HOME_MS in SignIn.tsx). Then Home opens beneath a copy of the painting, which fades
-   to reveal it: one dissolve from the watercolor into Home. */
-.signin--exit .signin__frame {
+/* After a successful sign-in the fields fade away (as EXIT_TO_HOME_MS in SignIn.tsx), then Home
+   opens beneath a copy of the print on its page. src/utils/cardTurn.ts animates that copy: it turns
+   over to the couple's photo, which settles onto the same photo on Home. */
+.signin--exit .signin__form {
   opacity: 0;
-  transform: translateY(-0.5rem);
-  transition-duration: 350ms;
-}
-
-.signin--exit .signin__scrim {
-  opacity: 0;
-  transition-duration: 350ms;
 }
 
 .signin-handoff {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  pointer-events: none;
-  animation: signin-handoff 700ms ease-in-out both;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-perspective: 1800px;
+  perspective: 1800px;
 }
 
-@keyframes signin-handoff {
-  to {
-    opacity: 0;
-  }
+.signin-handoff__ground {
+  position: absolute;
+  inset: 0;
+  background: var(--color-bg);
 }
 
-/* Short screens: a more compact card, so it stays in the sky. */
-@media (max-height: 820px) and (min-width: 30.01rem) {
-  .signin {
-    padding-top: clamp(1.75rem, 5vh, 2.5rem);
-  }
+.signin-handoff__card {
+  position: absolute;
+}
 
-  .signin__card {
-    padding-top: 2rem;
-    padding-bottom: 1.75rem;
-  }
+.signin-handoff__card--3d {
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
 
-  .signin__title {
-    font-size: clamp(2.1rem, 6.5vh, 3rem);
-  }
+.signin-handoff__card .signin__print {
+  position: absolute;
+  inset: 0;
+  width: auto;
+}
 
-  .signin__divider {
-    margin: 0.55rem auto 0.6rem;
-  }
+.signin-handoff__card--3d .signin__print {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.signin-handoff__back {
+  transform: rotateY(180deg);
+}
+
+.signin-handoff__photo {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+
+.signin-handoff .signin-handoff__photo img {
+  position: absolute;
+  max-width: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4729,9 +4456,7 @@ html.signin-page body {
     animation: none;
   }
 
-  .signin__frame,
-  .signin__scrim,
-  .signin__step {
+  .signin__form {
     transition-duration: 1ms;
   }
 }
