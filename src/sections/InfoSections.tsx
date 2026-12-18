@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { FrameCorner, FrameCrest, FrameDivider } from '../components/FrameOrnaments';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { cloudinaryUrl } from '../utils/cloudinary';
 
 /*
@@ -131,8 +132,10 @@ export function AccommodationsSection() {
   );
 }
 
+type TravelKind = 'air' | 'car' | 'park';
+
 /** Fine-line brass icons for the three ways in. */
-function TravelIcon({ kind }: { kind: 'air' | 'car' | 'park' }) {
+function TravelIcon({ kind }: { kind: TravelKind }) {
   return (
     <svg className="travel__icon" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
       <g fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
@@ -158,16 +161,71 @@ function TravelIcon({ kind }: { kind: 'air' | 'car' | 'park' }) {
   );
 }
 
+/** Where the three ways stack into one column: keep in step with .travel__ways in index.css. */
+const TRAVEL_STACKED_QUERY = '(max-width: 56rem)';
+
+interface TravelWayProps {
+  kind: TravelKind;
+  title: string;
+  stacked: boolean;
+  openKind: TravelKind | null;
+  onToggle: (kind: TravelKind | null) => void;
+  children: ReactNode;
+}
+
+/**
+ * One way in. Side by side on wide screens, its details always show; stacked on small ones, they
+ * fold under the heading like the Questions, and opening one closes the others.
+ */
+function TravelWay({ kind, title, stacked, openKind, onToggle, children }: TravelWayProps) {
+  const id = `travel-${kind}`;
+  const panelId = `${id}-details`;
+  const open = openKind === kind;
+
+  if (!stacked) {
+    return (
+      <article className="travel__way" aria-labelledby={id}>
+        <TravelIcon kind={kind} />
+        <h3 id={id}>{title}</h3>
+        {children}
+      </article>
+    );
+  }
+
+  return (
+    <article className={open ? 'travel__way travel__way--open' : 'travel__way'} aria-labelledby={id}>
+      <h3>
+        <button
+          type="button"
+          className="faq__button travel__button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => onToggle(open ? null : kind)}
+        >
+          <TravelIcon kind={kind} />
+          <span id={id}>{title}</span>
+          <span className="faq__mark" aria-hidden="true" />
+        </button>
+      </h3>
+      <div id={panelId} className="faq__panel" inert={!open}>
+        <div className="travel__details">{children}</div>
+      </div>
+    </article>
+  );
+}
+
 export function TravelSection() {
+  const stacked = useMediaQuery(TRAVEL_STACKED_QUERY);
+  const [openKind, setOpenKind] = useState<TravelKind | null>(null);
+  const fold = { stacked, openKind, onToggle: setOpenKind };
+
   return (
     <section id="travel" className="section info info--travel" aria-labelledby="travel-title">
       <div className="info__inner info__inner--wide">
         <Head id="travel-title" kicker="Getting to Newport" title="Travel" />
 
         <div className="travel__ways">
-          <article className="travel__way" aria-labelledby="travel-air">
-            <TravelIcon kind="air" />
-            <h3 id="travel-air">By air</h3>
+          <TravelWay kind="air" title="By air" {...fold}>
             <p>
               <strong>Providence (PVD)</strong> is the closest airport, about 40 minutes’ drive.
             </p>
@@ -178,11 +236,9 @@ export function TravelSection() {
             <p className="travel__aside">
               Shuttles from either airport <Tbd />
             </p>
-          </article>
+          </TravelWay>
 
-          <article className="travel__way" aria-labelledby="travel-car">
-            <TravelIcon kind="car" />
-            <h3 id="travel-car">By car</h3>
+          <TravelWay kind="car" title="By car" {...fold}>
             <p>
               Newport is about 3 hours from New York and 1½ hours from Boston. The last stretch
               crosses the Claiborne Pell (Newport) Bridge, which has a toll.
@@ -191,11 +247,9 @@ export function TravelSection() {
               <strong>Amtrak</strong> runs to Providence and Kingston, each about 40 minutes from
               town by car.
             </p>
-          </article>
+          </TravelWay>
 
-          <article className="travel__way" aria-labelledby="travel-park">
-            <TravelIcon kind="park" />
-            <h3 id="travel-park">Parking</h3>
+          <TravelWay kind="park" title="Parking" {...fold}>
             <p>
               The Hall of Fame sits on Bellevue Avenue, with street parking and public lots nearby.
               Spaces go quickly on a fall weekend.
@@ -204,7 +258,7 @@ export function TravelSection() {
               We’d love for you to leave the car at the hotel: a shuttle between the room block and
               the venue <Tbd />, and taxis and rideshares run around town.
             </p>
-          </article>
+          </TravelWay>
         </div>
       </div>
     </section>

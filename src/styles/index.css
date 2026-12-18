@@ -1364,7 +1364,7 @@ fieldset {
 
 /* The glass card: an espresso veil and a blur of the photo behind it, a champagne hairline and a finer
    inset rule. Its text keeps AA over the brightest part of the photo behind it at every width (the
-   veil is heavier on phones, where the lily can sit behind the card). The card looks the same in
+   veil is heavier on phones, where the lily can sit behind the card and there is no blur). The card looks the same in
    every theme: the themes' band accents (chartreuse, berry) fall short of AA on it. */
 .welcome__letter {
   --crest-w: clamp(2.9rem, 4.5vw, 3.4rem);
@@ -1498,7 +1498,24 @@ fieldset {
   .welcome__letter {
     max-width: none;
     margin: 0 auto;
-    background: color-mix(in srgb, var(--color-sepia) 70%, transparent); /* the lily can sit behind it */
+  }
+}
+
+/* Stacked, the letter comes in just as the photos do. Its veil is heavier in place of the blur:
+   phones redraw a backdrop blur on every frame of a fade, which made it stutter. */
+@media (max-width: 56rem) {
+  .welcome__letter {
+    background: color-mix(in srgb, var(--color-sepia) 84%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transform: translateY(1rem);
+    will-change: opacity, transform;
+  }
+
+  .welcome__letter--ready.welcome__letter--seen {
+    transition:
+      opacity 1.2s ease,
+      transform 1.5s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 }
 
@@ -2501,9 +2518,27 @@ a.gifts__button:focus-visible {
 }
 
 @media (max-width: 40rem) {
+  /* One row to swipe through, running to the screen's edges, with the next card peeking in. */
   .stay__cards {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 26rem;
+    --edge: calc((100vw - 100%) / 2);
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(78%, 20rem);
+    max-width: none;
+    margin-inline: calc(-1 * var(--edge));
+    padding-inline: var(--edge);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .stay__cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .stay-card {
+    scroll-snap-align: center;
   }
 }
 
@@ -2669,6 +2704,7 @@ button.plan-pin {
   transform: translate(-50%, -100%) rotate(2.5deg);
   transform-origin: 50% 100%;
   transition: transform 0.5s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button.plan-pin:hover {
@@ -2843,11 +2879,18 @@ button.plan__pick {
   border: 0;
   border-radius: 0;
   transition: color 0.4s ease;
+  -webkit-tap-highlight-color: transparent; /* no grey flash on a phone; opening is the feedback */
 }
 
 button.plan__pick:hover {
-  color: var(--color-secondary);
   background: none;
+}
+
+/* Only with a real pointer: on a touch screen the hover color would stick after a tap. */
+@media (hover: hover) {
+  button.plan__pick:hover {
+    color: var(--color-secondary);
+  }
 }
 
 .plan__item--active button.plan__pick {
@@ -2960,12 +3003,38 @@ button.plan__pick:hover {
     justify-content: center;
   }
 
+  /* Stacked, each way folds under its heading (TravelWay), with the FAQ's button, mark and panel. */
   .travel__way {
-    padding: 1.5rem 0.25rem;
+    padding: 0;
   }
 
-  .travel__way:first-child {
-    padding-top: 0;
+  .travel__way h3 {
+    margin: 0;
+  }
+
+  .travel__way button.travel__button {
+    justify-content: flex-start;
+    gap: 1rem;
+    font-size: 1.3rem;
+  }
+
+  .travel__button .travel__icon {
+    flex: none;
+    margin: 0;
+  }
+
+  .travel__button .faq__mark {
+    margin-left: auto;
+  }
+
+  .travel__details {
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 0.25rem;
+  }
+
+  .travel__details p:last-child {
+    margin-bottom: 1.5rem;
   }
 
   .travel__way + .travel__way {
@@ -2980,7 +3049,8 @@ button.plan__pick:hover {
   }
 }
 
-/* FAQ: the last section, on white, each answer easing open under its question. */
+/* FAQ: the last section, on white, each answer easing open under its question. The stacked Travel
+   section shares its button, mark and panel. */
 .faq {
   background: var(--color-surface);
 }
@@ -3022,11 +3092,18 @@ button.faq__button {
   border: 0;
   border-radius: 0;
   transition: color 0.3s ease;
+  -webkit-tap-highlight-color: transparent; /* no grey flash on a phone; opening is the feedback */
 }
 
 button.faq__button:hover {
-  color: var(--color-secondary);
   background: none;
+}
+
+/* Only with a real pointer: on a touch screen the hover color would stick after a tap. */
+@media (hover: hover) {
+  button.faq__button:hover {
+    color: var(--color-secondary);
+  }
 }
 
 /* A fine brass plus that turns to a minus as its answer opens. */
@@ -3054,7 +3131,8 @@ button.faq__button:hover {
   transform: rotate(90deg);
 }
 
-.faq__item--open .faq__mark::after {
+.faq__item--open .faq__mark::after,
+.travel__way--open .faq__mark::after {
   transform: rotate(0deg);
 }
 
@@ -3067,7 +3145,8 @@ button.faq__button:hover {
     opacity 0.6s ease;
 }
 
-.faq__item--open .faq__panel {
+.faq__item--open .faq__panel,
+.travel__way--open .faq__panel {
   grid-template-rows: 1fr;
   opacity: 1;
 }
