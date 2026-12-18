@@ -1896,6 +1896,7 @@ a.gifts__button:focus-visible {
 
 .party__photo {
   position: relative;
+  isolation: isolate; /* keeps the caption's z-index in here, or it rises over the pinned title */
   display: block;
   overflow: hidden;
   aspect-ratio: 4 / 5;
