@@ -3,7 +3,7 @@ import { PARTY, type PartyMember } from '../config/party';
 import { resolveAsset } from '../utils/asset';
 import { cloudinaryUrl } from '../utils/cloudinary';
 
-const backdrop = (width: number, ext: 'avif' | 'jpg') => resolveAsset(`img/party-callas-${width}.${ext}`);
+const backdrop = (width: number, ext: 'avif' | 'jpg') => resolveAsset(`img/party-peonies-${width}.${ext}`);
 const backdropSet = (ext: 'avif' | 'jpg') => `${backdrop(1000, ext)} 1000w, ${backdrop(1800, ext)} 1800w`;
 
 const WIDTHS = [320, 480, 720];
@@ -20,7 +20,7 @@ const srcSet = (id: string, f: Format) => WIDTHS.map((w) => `${photoUrl(id, w, f
 
 /**
  * The wedding party (src/config/party.ts): black-and-white portraits that scroll over a dark,
- * blurred photo of calla lilies. The photo and the title are sticky layers as tall as the
+ * blurred photo of peonies. The photo and the title are sticky layers as tall as the
  * screen, so they hold still from when the section fills the screen until its last row, then leave
  * with it (`background-attachment: fixed` doesn't work on iPhones). The photo's vignette closes in
  * as the section arrives.
