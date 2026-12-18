@@ -82,7 +82,8 @@ const Flourish = ({ side }: { side: 'left' | 'right' }) => (
 );
 
 /**
- * The Schedule's RSVP button: "RSVP" until the party has answered, then their answer
+ * The Schedule's RSVP button: an ornate "RSVP" (corner studs, side flourishes) until the party has
+ * answered, then their answer
  * (filled green with a check, or rose with a cross) and a pencil to change it. Opens the RSVP
  * modal, as the menu's RSVP link does, and follows the shared RSVP data, so it updates as soon as
  * a reply is saved.
@@ -91,19 +92,22 @@ export function RsvpStatusButton() {
   const navigate = useNavigate();
   const { data } = useRsvp();
   const status: Status = data ? partyStatus(data.party) : { kind: 'reply' };
+  // The studs and flourishes dress up the invitation to reply; an answer is shown plainly.
+  const ornate = status.kind === 'reply';
 
   return (
     <div className={`rsvp-status-wrap rsvp-status-wrap--${status.kind}`}>
-      <Flourish side="left" />
+      {ornate && <Flourish side="left" />}
       <button
         type="button"
         className={`rsvp-status rsvp-status--${status.kind}`}
         aria-label={status.kind === 'reply' ? 'RSVP' : `RSVP: ${status.spoken}, edit reply`}
         onClick={() => navigate(RSVP_PATH)}
       >
-        {(['tl', 'tr', 'bl', 'br'] as const).map((corner) => (
-          <span key={corner} className={`rsvp-status__stud rsvp-status__stud--${corner}`} aria-hidden="true" />
-        ))}
+        {ornate &&
+          (['tl', 'tr', 'bl', 'br'] as const).map((corner) => (
+            <span key={corner} className={`rsvp-status__stud rsvp-status__stud--${corner}`} aria-hidden="true" />
+          ))}
         {status.kind === 'reply' ? (
           <span className="rsvp-status__text">RSVP</span>
         ) : (
@@ -115,7 +119,7 @@ export function RsvpStatusButton() {
           </>
         )}
       </button>
-      <Flourish side="right" />
+      {ornate && <Flourish side="right" />}
     </div>
   );
 }

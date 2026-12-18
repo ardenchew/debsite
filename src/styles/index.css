@@ -4480,10 +4480,10 @@ html.signin-page body {
 
 /*
  * The RSVP button under the Schedule heading, in the reply card's engraved style: a double rule
- * inside, a fine outline around it with a diamond stud at each corner, and a scroll flourish
- * running out from either side. Before the party replies it's a blush-tinted card edged in the
- * accent ("RSVP" between two diamonds), set apart from the schedule's white event cards; once they
- * have, it's filled with their answer, green with a check for attending, rose (or the theme's
+ * inside and a fine outline around it. Before the party replies it's the ornate one: a
+ * blush-tinted card edged in the accent ("RSVP" between two diamonds), set apart from the
+ * schedule's white event cards, with a diamond stud at each corner of the outline and a scroll
+ * flourish running out from either side. Once they have replied it's plain, it's filled with their answer, green with a check for attending, rose (or the theme's
  * secondary) with a cross for not, and a pencil to change it.
  */
 .rsvp-status-wrap {
@@ -4647,12 +4647,6 @@ html.signin-page body {
 
   .rsvp-flourish {
     width: 2.75rem;
-  }
-
-  /* An answer is wider than "RSVP": let it have the row. */
-  .rsvp-status-wrap--yes .rsvp-flourish,
-  .rsvp-status-wrap--no .rsvp-flourish {
-    display: none;
   }
 
   .rsvp-status {
