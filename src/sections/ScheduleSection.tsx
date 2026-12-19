@@ -115,12 +115,13 @@ function NewTabIcon() {
 }
 
 /**
- * Which day opens focused: the first that is today or later (so Matchday 1 before the weekend),
- * or the last once the weekend has passed.
+ * Which day opens focused: the wedding day, except during the weekend itself, when it's today.
+ * Falls back to the first day for a guest with nothing on the wedding day.
  */
-function defaultDay(days: Day[]): string | undefined {
+function defaultDay(days: Day[], weddingDay: string): string | undefined {
   const today = toVenueTime(new Date()).date;
-  return (days.find((day) => day.date >= today) ?? days[days.length - 1])?.date;
+  const opening = days.find((day) => day.date === today) ?? days.find((day) => day.date === weddingDay) ?? days[0];
+  return opening?.date;
 }
 
 /** An SVG path of the branch joining one column's slots to the next column's. */
@@ -208,9 +209,9 @@ export function ScheduleSection() {
   const { events, loading, loadError, reload } = useEvents();
   const days = useMemo(() => groupByDay(events ?? []), [events]);
   const [chosen, setChosen] = useState<string>();
-  const focused = days.some((day) => day.date === chosen) ? chosen : defaultDay(days);
-  const focusedIndex = days.findIndex((day) => day.date === focused);
   const weddingDay = toVenueTime(WEDDING_DATE).date;
+  const focused = days.some((day) => day.date === chosen) ? chosen : defaultDay(days, weddingDay);
+  const focusedIndex = days.findIndex((day) => day.date === focused);
   const { bracketRef, branches } = useBranches(days, focused);
   const headers = useRef<(HTMLButtonElement | null)[]>([]);
   const [attireFor, setAttireFor] = useState<Event & { attire: string }>();
