@@ -14,7 +14,7 @@ export function Hero() {
           Debbie <span className="hero__amp">&amp;</span> Devin
         </h1>
         <p className="hero__place">Newport, Rhode Island</p>
-        <p className="hero__date">October 2027</p>
+        <p className="hero__date">October 9, 2027</p>
         <Countdown target={WEDDING_DATE} label="Countdown to Match Day" />
       </div>
       <div className="hero__media">
