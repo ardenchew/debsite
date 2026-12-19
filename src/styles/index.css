@@ -5229,7 +5229,7 @@ html.signin-page body {
 
 /*
  * The RSVP button under the Schedule heading: a clean box around the words, one colour each.
- * Before the party replies it's frosted glass ("Kindly Reply" in green, the schedule's stripes
+ * Before the party replies it's frosted glass ("RSVP" in green, the schedule's stripes
  * blurred behind it); once they have, it's filled with their answer, the muted tone with a check
  * for attending, the RSVP card's pale "Declines" grey with a cross for not, and a pencil to change it.
  */
@@ -5285,7 +5285,7 @@ html.signin-page body {
   --rsvp-line: var(--color-muted);
 }
 
-/* The answered states deepen on hover, as the glass firms up on Kindly Reply. */
+/* The answered states deepen on hover, as the glass firms up on RSVP. */
 .rsvp-status--yes:hover {
   --rsvp-fill: color-mix(in srgb, var(--color-muted) 50%, var(--color-text));
   --rsvp-line: var(--rsvp-fill);
