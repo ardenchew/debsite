@@ -20,42 +20,39 @@ VALUES
 
 -- The wedding weekend's events. Times are UTC: Newport is on EDT (-04:00) in October, so
 -- 2027-10-09T21:00Z is 5 PM in Newport. Descriptions and attire are local test text; the real
--- details are entered on the live Admin page. The welcome party's location is blank and the
--- brunch's is "TBD", so both "location to come" cases show up locally.
+-- details are entered on the live Admin page. The welcome party's location is blank, so
+-- "location to come" shows up locally.
 INSERT OR IGNORE INTO events
   (slug, name, start_time, end_time, location, description, attire, image, map_link, created_at, updated_at)
 VALUES
   ('welcome_party', 'Welcome Party', '2027-10-08T22:00:00.000Z', '2027-10-09T01:00:00.000Z', '',
-   'Local test description: drinks and a first hello as everyone arrives in Newport.', 'Cocktail', NULL, NULL,
+   'Join us in white as we kick off the wedding weekend, with a nod to the classic tennis style. Think summer dresses, pleats, linen, button-downs and fine knits.', 'All White', NULL, NULL,
    '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
   ('ceremony', 'Ceremony', '2027-10-09T21:00:00.000Z', NULL,
    'International Tennis Hall of Fame, Newport, RI',
-   'Local test description: the ceremony on the grass courts.', 'Black Tie Optional', NULL,
+   'The ceremony starts promptly at 5:00 PM on the grass. We recommend arriving by 4:30 PM.', 'Garden Formal / Black Tie Optional', NULL,
    'https://www.google.com/maps/search/?api=1&query=International+Tennis+Hall+of+Fame+Newport+RI',
    '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
   ('reception', 'Reception', '2027-10-09T21:30:00.000Z', '2027-10-10T03:00:00.000Z',
    'International Tennis Hall of Fame',
-   'Local test description: dinner and dancing.', 'Black Tie Optional', NULL, NULL,
-   '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z'),
-  ('goodbye_brunch', 'Goodbye Brunch', '2027-10-10T14:00:00.000Z', NULL, 'TBD',
-   '', 'Casual', NULL, NULL,
+   'The reception is outdoors, so please be prepared for chilly weather in the evening.', 'Garden Formal / Black Tie Optional', NULL, NULL,
    '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z');
 
--- Everyone is invited to all four, except Bernice: only the ceremony and reception, so the
+-- Everyone is invited to all three, except Bernice: only the ceremony and reception, so the
 -- per-guest filtering gets tested.
 INSERT OR IGNORE INTO guest_events (guest_slug, event_slug) VALUES
   ('debbie_kwan', 'welcome_party'), ('debbie_kwan', 'ceremony'),
-  ('debbie_kwan', 'reception'), ('debbie_kwan', 'goodbye_brunch'),
+  ('debbie_kwan', 'reception'),
   ('devin_fisher', 'welcome_party'), ('devin_fisher', 'ceremony'),
-  ('devin_fisher', 'reception'), ('devin_fisher', 'goodbye_brunch'),
+  ('devin_fisher', 'reception'),
   ('emily_kwan', 'welcome_party'), ('emily_kwan', 'ceremony'),
-  ('emily_kwan', 'reception'), ('emily_kwan', 'goodbye_brunch'),
+  ('emily_kwan', 'reception'),
   ('arden_chew', 'welcome_party'), ('arden_chew', 'ceremony'),
-  ('arden_chew', 'reception'), ('arden_chew', 'goodbye_brunch'),
+  ('arden_chew', 'reception'),
   ('bernice_kwan', 'ceremony'), ('bernice_kwan', 'reception');
 
 -- A two-person party with answers, so the Admin page's party, RSVP, mobile and dinner columns
--- have something to show: Nora said yes to everything (and answered for Theo, who skips brunch).
+-- have something to show: Nora said yes to everything (and answered for Theo, who skips the welcome party).
 INSERT OR IGNORE INTO guests
   (slug, first, last, nickname, is_admin, party_id, created_at, updated_at)
 VALUES
@@ -64,9 +61,9 @@ VALUES
 
 INSERT OR IGNORE INTO guest_events (guest_slug, event_slug) VALUES
   ('nora_bell', 'welcome_party'), ('nora_bell', 'ceremony'),
-  ('nora_bell', 'reception'), ('nora_bell', 'goodbye_brunch'),
+  ('nora_bell', 'reception'),
   ('theo_bell', 'welcome_party'), ('theo_bell', 'ceremony'),
-  ('theo_bell', 'reception'), ('theo_bell', 'goodbye_brunch');
+  ('theo_bell', 'reception');
 
 INSERT OR IGNORE INTO guest_rsvps (guest_slug, phone, meal, dietary, updated_at, updated_by) VALUES
   ('nora_bell', '+14015550123', 'veggie', 'Local test note: no shellfish', '2026-12-11T00:00:00.000Z', 'nora_bell'),
@@ -76,11 +73,9 @@ INSERT OR IGNORE INTO event_rsvps (guest_slug, event_slug, attending, updated_at
   ('nora_bell', 'welcome_party', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),
   ('nora_bell', 'ceremony', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),
   ('nora_bell', 'reception', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),
-  ('nora_bell', 'goodbye_brunch', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),
-  ('theo_bell', 'welcome_party', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),
+  ('theo_bell', 'welcome_party', 0, '2026-12-11T00:00:00.000Z', 'nora_bell'),
   ('theo_bell', 'ceremony', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),
-  ('theo_bell', 'reception', 1, '2026-12-11T00:00:00.000Z', 'nora_bell'),
-  ('theo_bell', 'goodbye_brunch', 0, '2026-12-11T00:00:00.000Z', 'nora_bell');
+  ('theo_bell', 'reception', 1, '2026-12-11T00:00:00.000Z', 'nora_bell');
 
 -- Enough extra guests for the Admin page's guest table to run to three pages (10 a page), some
 -- in families so parties show. Invited to the ceremony and reception; no answers yet.

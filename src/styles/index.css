@@ -2463,6 +2463,70 @@ a.gifts__button:focus-visible {
   margin: 0 auto;
 }
 
+/* The block's two hotels, side by side under the note with a fine rule between them. */
+.stay-block__hotels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stay-block__hotel {
+  padding-inline: clamp(1rem, 2.5vw, 1.75rem);
+}
+
+.stay-block__hotel + .stay-block__hotel {
+  border-left: 1px solid color-mix(in srgb, var(--color-on-dark) 35%, transparent);
+}
+
+.stay-block__hotel p {
+  margin: 0 0 0.5rem;
+}
+
+.stay-block__hotel a {
+  color: inherit;
+  white-space: nowrap;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.2em;
+}
+
+.stay-block__hotel a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.stay-block__hotel-name {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: var(--color-on-dark);
+}
+
+.stay-block__hotel .stay-block__by {
+  margin-bottom: 0;
+  font-style: italic;
+}
+
+@media (max-width: 44rem) {
+  .stay-block__hotels {
+    grid-template-columns: none;
+  }
+
+  .stay-block__hotel {
+    padding-inline: 0;
+  }
+
+  .stay-block__hotel + .stay-block__hotel {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-on-dark) 35%, transparent);
+    border-left: 0;
+  }
+}
+
 /* "Nearby favorites": large engraved capitals, so it passes as large text on the wash. */
 .stay__nearby-title {
   margin: clamp(3rem, 7vh, 4rem) 0 1.25rem;
@@ -2477,15 +2541,16 @@ a.gifts__button:focus-visible {
 
 .stay__cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(0.9rem, 1.6vw, 1.25rem);
-  max-width: 54rem;
+  max-width: 42rem;
   margin: 0 auto;
   padding: 0;
   list-style: none;
 }
 
 .stay-card {
+  position: relative;
   padding: 1.4rem 1.1rem 1.2rem;
   text-align: center;
   font-size: 0.95rem;
@@ -2507,6 +2572,38 @@ a.gifts__button:focus-visible {
   font-size: 1.15rem;
   line-height: 1.3;
   color: var(--color-on-dark);
+}
+
+/* The name's link covers the whole card, so a click anywhere on it opens the map. */
+.stay-card__name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.stay-card__name a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.stay-card__name a:focus-visible {
+  outline: none;
+}
+
+.stay-card__name a:focus-visible::after {
+  outline: 2px solid var(--color-on-dark);
+  outline-offset: -5px;
+}
+
+.stay-card__title {
+  text-decoration: underline dotted transparent 1px;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 0.3s ease;
+}
+
+.stay-card:hover .stay-card__title,
+.stay-card__name a:focus-visible .stay-card__title {
+  text-decoration-color: currentColor;
 }
 
 .stay-card__address {
@@ -2604,11 +2701,6 @@ a.gifts__button:focus-visible {
   color: var(--color-primary);
 }
 
-.travel__way p.travel__aside {
-  font-size: 0.95rem;
-  color: var(--color-muted);
-}
-
 /* Plan your trip: a soft wash of the map's water (a patch of the painting blurred to its drift of
    tone, then lifted so every theme's text passes AA anywhere on it: lowest 4.6:1). On wide
    screens the heading and the list of things to do are on the left and the watercolor map of
@@ -2634,9 +2726,8 @@ a.gifts__button:focus-visible {
   grid-template-columns: minmax(0, 27rem) minmax(0, 31rem);
   grid-template-areas:
     'head map'
-    'list map'
-    'aside map';
-  grid-template-rows: auto auto 1fr;
+    'list map';
+  grid-template-rows: auto 1fr;
   justify-content: center;
   align-items: start;
   column-gap: clamp(3rem, 7vw, 5.5rem);
@@ -2946,15 +3037,6 @@ button.plan__pick:hover {
   color: var(--color-muted);
 }
 
-.plan__aside {
-  grid-area: aside;
-  margin: 1.25rem 0 0;
-  font-family: var(--font-accent);
-  font-size: 1.1rem;
-  letter-spacing: 0.1em;
-  color: var(--color-muted);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .plan-pin__drop,
   .plan__map--landed .plan-pin__drop {
@@ -2979,7 +3061,7 @@ button.plan__pick:hover {
 @media (max-width: 56rem) {
   .plan__layout {
     grid-template-columns: minmax(0, 32rem);
-    grid-template-areas: 'head' 'map' 'list' 'aside';
+    grid-template-areas: 'head' 'map' 'list';
     grid-template-rows: none;
   }
 
@@ -2992,8 +3074,7 @@ button.plan__pick:hover {
     );
   }
 
-  .plan__head,
-  .plan__aside {
+  .plan__head {
     text-align: center;
   }
 

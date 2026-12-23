@@ -22,6 +22,18 @@ interface Thing {
 /** Placeholder picks until the couple confirms them. Pins sit beside the map's own labels. */
 const THINGS_TO_DO: Thing[] = [
   {
+    name: 'Co-Dough Bakery',
+    text: 'Sourdough cinnamon buns and donuts, baked fresh at 95 Broadway. They often sell out, so go early.',
+    x: 67.5,
+    y: 40,
+  },
+  {
+    name: 'Newport Craft and Distillery',
+    text: 'Local beer and spirits at 293 JT Connell Highway, north of downtown, with tours and tastings. Check the hours before you go.',
+    x: 62.5,
+    y: 22.5,
+  },
+  {
     name: 'The Cliff Walk',
     text: 'Three and a half miles along the ocean, between the mansions’ lawns and the rocks. The first stretch from Memorial Boulevard is an easy, paved stroll.',
     x: 84.6,
@@ -46,13 +58,7 @@ const THINGS_TO_DO: Thing[] = [
     y: 88,
   },
   {
-    name: 'Fort Adams State Park',
-    text: 'The old harbor fort on the point across Brenton Cove, with wide lawns for a picnic and views over the bay to the Newport Bridge.',
-    x: 40.6,
-    y: 56.4,
-  },
-  {
-    name: 'A sail on the harbor',
+    name: 'A Sail on the Harbor',
     text: 'Schooners and harbor tours leave from the wharves through mid-October. Times and booking vary by season.',
     x: 56.2,
     y: 54.6,
@@ -60,7 +66,7 @@ const THINGS_TO_DO: Thing[] = [
 ];
 
 /**
- * How much of the map must be on screen before the pins drop in. The pins sit 45–88% of the way
+ * How much of the map must be on screen before the pins drop in. The pins sit 22–88% of the way
  * down the map, so dropping them as soon as its top shows would play the fall below the fold:
  * this waits until they're all in view. On a screen shorter than that, it settles for most of
  * what the screen can hold.
@@ -202,8 +208,6 @@ export function PlanSection() {
             );
           })}
         </ol>
-
-        <p className="plan__aside">More recommendations, restaurants included, to come.</p>
       </div>
     </section>
   );

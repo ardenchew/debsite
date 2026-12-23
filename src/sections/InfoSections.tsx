@@ -46,35 +46,54 @@ function Head({ id, kicker, title, children }: HeadProps) {
   );
 }
 
+/** A small arrow leaving a box, after a link that opens in a new tab. */
+function NewTabIcon() {
+  return (
+    <svg className="stay-card__newtab" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+      <path d="M6.5 3.5h-3v9h9v-3M9 2.5h4.5V7M13.5 2.5 7.5 8.5" />
+    </svg>
+  );
+}
+
 /** The venue, the Newport Casino's piazza, behind Accommodations (Cloudinary, 724 × 483). */
 const VENUE_PHOTO = 'debsite/venue';
 
-/** Placeholder picks near the venue until the couple confirms them; not part of the room block. */
+/** Other places to stay, picked by the couple; not part of the room block. */
 const NEARBY_HOTELS = [
   {
     name: 'Hotel Viking',
-    address: 'One Bellevue Avenue',
+    address: 'One Bellevue Avenue, Newport',
     note: 'A grand 1926 hotel on Historic Hill.',
     distance: 'A short walk to the venue',
   },
   {
-    name: 'The Vanderbilt',
-    address: '41 Mary Street',
-    note: 'A Gilded Age mansion turned intimate hotel.',
-    distance: 'A few minutes from the venue',
+    name: 'Newport Beach Hotel & Suites',
+    address: 'One Wave Avenue, Middletown',
+    note: 'Rooms and suites, a short walk from Easton’s Beach.',
+    distance: 'A short drive to the venue',
   },
   {
-    name: 'Castle Hill Inn',
-    address: '590 Ocean Drive',
-    note: 'A quiet inn on the water at the mouth of the bay.',
-    distance: 'About 10 minutes by car',
+    name: 'Wyndham Newport Hotel',
+    address: '240 Aquidneck Avenue, Middletown',
+    note: 'Just up the road from Easton’s Beach.',
+    distance: 'A short drive to the venue',
+  },
+  {
+    name: 'Atlantic Beach Hotel Newport',
+    address: '28 Aquidneck Avenue, Middletown',
+    note: 'Close to Easton’s Beach, with an indoor pool and a rooftop terrace.',
+    distance: 'A short drive to the venue',
   },
 ];
+
+/** The hotel's place on Google Maps, found by its name and address. */
+const hotelMapHref = ({ name, address }: { name: string; address: string }) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name}, ${address}, RI`)}`;
 
 /**
  * Accommodations, the Info tab's target: the venue's photo under a soft sage wash, with only the
  * large titles over it. The room block is one large card in the site's Victorian frame (notched
- * corners, a double rule, crests above and below); a few nearby hotels are smaller cards below.
+ * corners, a double rule, crests above and below) with both hotels in it; a few nearby hotels are smaller cards below.
  */
 export function AccommodationsSection() {
   return (
@@ -97,15 +116,39 @@ export function AccommodationsSection() {
             <FrameCorner className="stay-block__corner stay-block__corner--tr" />
             <FrameCorner className="stay-block__corner stay-block__corner--bl" />
             <FrameCorner className="stay-block__corner stay-block__corner--br" />
-            <p className="stay-block__kicker">Our room block</p>
             <h3 id="stay-block-name" className="stay-block__name">
-              Hotel to be announced <Tbd />
+              Hotel Block
             </h3>
             <FrameDivider className="stay-block__divider" />
             <p className="stay-block__note">
-              We’re holding rooms for the weekend. October is still a busy season in Newport, so we
-              suggest booking early.
+              We’ve reserved rooms at Howard Johnson Inn and Quality Inn & Suites Middletown. We
+              encourage you to book early to secure your accommodations.
             </p>
+            <ul className="stay-block__hotels">
+              <li className="stay-block__hotel">
+                <h4 className="stay-block__hotel-name">Howard Johnson Inn</h4>
+                <p>
+                  Call <a href="tel:+14018492000">(401) 849-2000</a> and request a room from the
+                  Kwan/Fisher Wedding Block.
+                </p>
+                <p>Group code: 100727KWA</p>
+                <p className="stay-block__by">Book by August 27, 2027</p>
+              </li>
+              <li className="stay-block__hotel">
+                <h4 className="stay-block__hotel-name">Quality Inn & Suites Middletown</h4>
+                <p>
+                  <a
+                    href="https://groups.wyndhamhotels.com/housing/kwan-fisher-wedding-ci70usu1"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Book our room block
+                    <NewTabIcon />
+                  </a>
+                </p>
+                <p className="stay-block__by">Book before September 6, 2027</p>
+              </li>
+            </ul>
           </article>
           <FrameCrest className="stay-block__crest stay-block__crest--bottom" emblem="tennis-ball" flip />
         </div>
@@ -115,13 +158,13 @@ export function AccommodationsSection() {
           {NEARBY_HOTELS.map((hotel) => (
             <li key={hotel.name} className="stay-card">
               <h4 className="stay-card__name">
-                {hotel.name}
-                {/* Decorative for now: each hotel's link comes later. */}
-                <svg className="stay-card__newtab" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-                  <path d="M6.5 3.5h-3v9h9v-3M9 2.5h4.5V7M13.5 2.5 7.5 8.5" />
-                </svg>
+                <a href={hotelMapHref(hotel)} target="_blank" rel="noreferrer">
+                  <span className="stay-card__title">{hotel.name}</span>
+                  <NewTabIcon />
+                  <span className="sr-only"> (map, opens in a new tab)</span>
+                </a>
               </h4>
-              <p className="stay-card__address">{hotel.address}, Newport</p>
+              <p className="stay-card__address">{hotel.address}</p>
               <p>{hotel.note}</p>
               <p>{hotel.distance}</p>
             </li>
@@ -233,9 +276,6 @@ export function TravelSection() {
               <strong>Boston Logan (BOS)</strong> has the most flights, about 1 hour 45 minutes away,
               longer on a Friday afternoon.
             </p>
-            <p className="travel__aside">
-              Shuttles from either airport <Tbd />
-            </p>
           </TravelWay>
 
           <TravelWay kind="car" title="By car" {...fold}>
@@ -251,12 +291,12 @@ export function TravelSection() {
 
           <TravelWay kind="park" title="Parking" {...fold}>
             <p>
-              The Hall of Fame sits on Bellevue Avenue, with street parking and public lots nearby.
-              Spaces go quickly on a fall weekend.
+              The Tennis Hall of Fame doesn’t have a public parking lot. There is street parking on
+              Bellevue Avenue and public lots nearby.
             </p>
             <p>
-              We’d love for you to leave the car at the hotel: a shuttle between the room block and
-              the venue <Tbd />, and taxis and rideshares run around town.
+              We’ll be offering complimentary shuttles from the room blocks. If you’re staying
+              elsewhere, we suggest a taxi or rideshare.
             </p>
           </TravelWay>
         </div>
