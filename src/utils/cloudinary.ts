@@ -36,6 +36,11 @@ export interface CloudinaryOpts {
   f?: 'auto' | 'avif' | 'webp' | 'jpg';
   /** Convert to this color space, e.g. `srgb` for photos exported with a wide-color profile. */
   cs?: 'srgb';
+  /**
+   * Version in the URL (`v2`). Browsers keep a photo for 30 days, so raise this after replacing one
+   * under the same public_id. Cloudinary serves the current file whatever the number.
+   */
+  v?: number;
 }
 
 const CLOUD = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
@@ -51,7 +56,7 @@ export function cloudinaryUrl(publicId: string, opts: CloudinaryOpts = {}): stri
   if (opts.c) t.push(`c_${opts.c}`);
   if (opts.g) t.push(`g_${opts.g}`);
   const cut = opts.crop ? `c_crop,x_${opts.crop.x},y_${opts.crop.y},w_${opts.crop.w},h_${opts.crop.h}/` : '';
-  return `https://res.cloudinary.com/${CLOUD}/image/upload/${cut}${t.join(',')}/${publicId}`;
+  return `https://res.cloudinary.com/${CLOUD}/image/upload/${cut}${t.join(',')}/${opts.v ? `v${opts.v}/` : ''}${publicId}`;
 }
 
 /** Build a srcSet string covering common DPRs / breakpoints. */
