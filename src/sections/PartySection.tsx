@@ -6,9 +6,12 @@ import {
   type MouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
+import { TennisBall } from '../components/TennisBall';
 import { PARTY, type PartyMember } from '../config/party';
 import { resolveAsset } from '../utils/asset';
 import { cloudinaryUrl } from '../utils/cloudinary';
+import { prefersReducedMotion } from '../utils/motion';
+import { dropBalls, type DroppedBall } from '../utils/tennisBalls';
 
 const WIDTHS = [320, 480, 720];
 const SIZES = '(max-width: 60rem) 45vw, 19rem';
@@ -19,6 +22,8 @@ const ROW_WAIT = 0.45;
 const TAP_SLOP = 10;
 /** After a tap, ignore the click that follows it for this long (ms). */
 const TAP_CLICK_MS = 800;
+/** At most this many tennis balls in the air over one portrait. */
+const MAX_BALLS = 12;
 
 /* Named formats and sRGB rather than `f_auto`, for iPhone Safari: see PolaroidGrid. */
 type Format = 'avif' | 'webp' | 'jpg';
@@ -39,6 +44,9 @@ const srcSet = (member: PartyMember, f: Format) => WIDTHS.map((w) => `${photoUrl
  * A portrait eases into a faded-film colour and zooms in a touch, inside its frame, with a vignette
  * centred on the face, while the mouse or keyboard focus is on it. On touch screens a tap does it,
  * until a second tap, or a tap anywhere else. Scrolling undoes either.
+ *
+ * Clicking or tapping a portrait also drops a couple of small tennis balls from that spot, unless the
+ * guest prefers reduced motion.
  */
 export function PartySection() {
   const [tapped, setTapped] = useState<number | null>(null);
@@ -177,6 +185,15 @@ function Backdrop({ lit = false }: { lit?: boolean }) {
 
 function Portrait({ member, tapped, onTap }: { member: PartyMember; tapped: boolean; onTap: () => void }) {
   const [failed, setFailed] = useState(false);
+  const [balls, setBalls] = useState<DroppedBall[]>([]);
+  const drop = (card: HTMLElement, at?: { clientX: number; clientY: number }) => {
+    if (prefersReducedMotion()) return;
+    const box = card.getBoundingClientRect();
+    // From the keyboard there is no spot, so they come from the face.
+    const x = at ? at.clientX - box.left : (box.width * member.face.x) / 100;
+    const y = at ? at.clientY - box.top : (box.height * member.face.y) / 100;
+    setBalls((current) => [...current, ...dropBalls(x, y, box.width, box.height)].slice(-MAX_BALLS));
+  };
   // A touch counts on lifting, not on `click`, as in the menu (Layout): while the page is still
   // gliding from a flick, an iPhone sends no click. The click that may follow is then ignored.
   const press = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -184,16 +201,18 @@ function Portrait({ member, tapped, onTap }: { member: PartyMember; tapped: bool
   const onPointerDown = (e: ReactPointerEvent) => {
     press.current = e.pointerType === 'touch' ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
   };
-  const onPointerUp = (e: ReactPointerEvent) => {
+  const onPointerUp = (e: ReactPointerEvent<HTMLElement>) => {
     const start = press.current;
     press.current = null;
     if (!start || start.id !== e.pointerId) return;
     if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > TAP_SLOP) return;
     touchedAt.current = performance.now();
+    drop(e.currentTarget, e);
     onTap();
   };
-  const onClick = (e: MouseEvent) => {
+  const onClick = (e: MouseEvent<HTMLElement>) => {
     if (performance.now() - touchedAt.current < TAP_CLICK_MS) return;
+    drop(e.currentTarget, e.detail === 0 ? undefined : e);
     // Where hovering works it already shows the colour, so a mouse click must not hold it there.
     // Judged by the screen too, not the click alone: phones can report a tap's click as a mouse's.
     const mouse = (e.nativeEvent as PointerEvent).pointerType === 'mouse';
@@ -240,6 +259,15 @@ function Portrait({ member, tapped, onTap }: { member: PartyMember; tapped: bool
           <span className="sr-only">, </span>
           <span className="party__role">{member.title}</span>
         </span>
+      </span>
+      <span className="party__balls" aria-hidden="true">
+        {balls.map((ball) => (
+          <TennisBall
+            key={ball.id}
+            ball={ball}
+            onDone={(id) => setBalls((current) => current.filter((b) => b.id !== id))}
+          />
+        ))}
       </span>
     </button>
   );
