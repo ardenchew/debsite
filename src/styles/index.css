@@ -51,6 +51,7 @@
   --color-champagne: #f6ead4; /* the glass card's hairlines */
   --color-on-photo: #fbf6ec; /* letter sign-off on the glass card */
   --color-on-photo-muted: #efe4d0; /* letter body on the glass card */
+  --color-tennis-ball: #d2db62; /* the balls a clicked wedding party portrait drops; decoration only */
 
   /* The Plan your trip band: the pale water of the watercolor map of Newport, the same in every
      theme since the map isn't themed. Behind the band's painted texture, and (lightened with
@@ -2098,6 +2099,28 @@ a.gifts__button:focus-visible {
   font-family: var(--font-script);
   font-size: clamp(1.15rem, 2vw, 1.5rem);
   line-height: 1.05;
+}
+
+/* The tennis balls a click drops (TennisBall.tsx). Outside the photo's frame, which would cut them
+   off as they fall past its foot. */
+.party__balls {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.party__ball {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--color-tennis-ball);
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--color-sepia) 55%, transparent));
+}
+
+.party__ball-seam {
+  fill: none;
+  stroke: var(--color-on-photo);
+  stroke-width: 0.8;
 }
 
 .party__card--tapped,

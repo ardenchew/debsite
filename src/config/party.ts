@@ -41,13 +41,15 @@ export const PARTY: readonly PartyMember[] = [
     name: 'Abigail Bhandari',
     title: 'Bridesmaid',
     photo: 'debsite/party/abigail_bhandari',
-    face: { x: 61, y: 30 },
+    crop: { x: 2131, y: 1114, w: 1339, h: 1674 },
+    face: { x: 33, y: 42 },
   },
   {
     name: 'Kelsey O’Leary',
     title: 'Bridesmaid',
     photo: 'debsite/party/kelsey_oleary',
-    face: { x: 62, y: 38 },
+    crop: { x: 252, y: 52, w: 720, h: 900 },
+    face: { x: 50, y: 41 },
   },
   {
     name: 'Nina Scheele',
@@ -66,8 +68,8 @@ export const PARTY: readonly PartyMember[] = [
     name: 'Matt Ferri',
     title: 'Groomsman',
     photo: 'debsite/party/matt_ferri',
-    crop: { x: 529, y: 0, w: 2192, h: 2740 },
-    face: { x: 31, y: 26 },
+    crop: { x: 250, y: 0, w: 1360, h: 1700 },
+    face: { x: 70, y: 45 },
   },
   {
     name: 'Adam Gersowitz',
@@ -79,7 +81,8 @@ export const PARTY: readonly PartyMember[] = [
     name: 'Ryan Ghizzoni',
     title: 'Groomsman',
     photo: 'debsite/party/ryan_ghizzoni',
-    face: { x: 39, y: 38 },
+    crop: { x: 90, y: 195, w: 272, h: 340 },
+    face: { x: 60, y: 54 },
   },
   {
     name: 'Bram Peterson',
