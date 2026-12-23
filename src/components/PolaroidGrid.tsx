@@ -3,11 +3,15 @@ import { cloudinaryUrl } from '../utils/cloudinary';
 
 /** The couple's photos, square-cropped by Cloudinary around the people in them. */
 const PHOTOS = [
-  { id: 'debsite/couple_2', alt: 'The two of them laughing, one carrying the other piggyback, in black and white' },
-  { id: 'debsite/couple_3', alt: 'One lifting the other toward the setting sun beside a fence in a golden field' },
+  { id: 'debsite/couple_2', alt: 'The two of them laughing, walking hand in hand through a field of tall grass' },
+  { id: 'debsite/couple_3', alt: 'The two of them smiling cheek to cheek, arms around each other, in an autumn field' },
   { id: 'debsite/couple_4', alt: 'The two of them leaping, arms and legs flung wide, on a rocky point above the sea' },
-  { id: 'debsite/couple_5', alt: 'The two of them smiling cheek to cheek on the rocks above the water' },
+  { id: 'debsite/couple_5', alt: 'The two of them in each other’s arms, smiling face to face, beside a rocky path' },
 ] as const;
+
+/** Raise by one and redeploy after replacing any of these photos in Cloudinary, so returning guests
+ *  don't see the old ones from their browser's cache. */
+const PHOTOS_VERSION = 2;
 
 const WIDTHS = [320, 480, 720];
 const SIZES = '(max-width: 56rem) 44vw, 15rem';
@@ -19,7 +23,7 @@ const SIZES = '(max-width: 56rem) 44vw, 15rem';
  */
 type Format = 'avif' | 'webp' | 'jpg';
 const photoUrl = (id: string, w: number, f: Format) =>
-  cloudinaryUrl(id, { w, h: w, c: 'fill', g: 'auto', f, cs: 'srgb' });
+  cloudinaryUrl(id, { w, h: w, c: 'fill', g: 'auto', f, cs: 'srgb', v: PHOTOS_VERSION });
 const srcSet = (id: string, f: Format) => WIDTHS.map((w) => `${photoUrl(id, w, f)} ${w}w`).join(', ');
 
 /** Most a photo turns toward the pointer, in degrees. */
