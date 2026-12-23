@@ -9,6 +9,7 @@
 
 import {
   CENTER_COURT_FONTS,
+  CHAMBORD_FONTS,
   FONT_ROLES,
   fontStacks,
   HARBOR_FONTS,
@@ -105,7 +106,7 @@ export const CHAMBORD: Palette = {
   courtTint: 18,
   ink: '#203B26',
   bandAccent: '#F4F1EA',
-  fonts: HARBOR_FONTS,
+  fonts: CHAMBORD_FONTS,
 };
 
 /**

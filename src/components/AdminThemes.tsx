@@ -51,7 +51,7 @@ export function AdminThemes() {
 
   // Faces the samples need that the site doesn't load itself.
   const custom = draft ?? DEFAULT_CUSTOM_PALETTE;
-  const neededFonts = [...Object.values(CHAMBORD.fonts), ...Object.values(custom.fonts)].join('|');
+  const neededFonts = [...Object.values(CHAMBORD.fonts), ...Object.values(HARBOR_REGATTA.fonts), ...Object.values(custom.fonts)].join('|');
   useEffect(() => {
     loadFonts(fontsHref(neededFonts.split('|')));
   }, [neededFonts]);

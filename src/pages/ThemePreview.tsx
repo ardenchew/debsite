@@ -87,7 +87,7 @@ const DIRECTIONS: Direction[] = [
   {
     name: 'Strawberry Matcha',
     tagline:
-      'Cream with blossom pinks and forest green, and a forest band under the photo. Palette only: it keeps the current fonts. Try it on the real site with ?theme=matcha.',
+      'Cream with blossom pinks and forest green, and a forest band under the photo. Palette only: it uses Harbor’s fonts. Try it on the real site with ?theme=matcha.',
     palette: {
       bg: '#FEF8EF',
       surface: '#FFFFFF',
@@ -106,7 +106,7 @@ const DIRECTIONS: Direction[] = [
   {
     name: 'Chambord',
     tagline:
-      'The site’s theme: hunter green on sailcloth with a dusty rose (deepened to #874651 for text; #BB8587 on ornaments) and an olive border, in Harbor’s fonts.',
+      'The site’s theme: hunter green on sailcloth with a dusty rose (deepened to #874651 for text; #BB8587 on ornaments) and an olive border, in Harbor’s fonts with an EB Garamond body.',
     palette: {
       bg: '#F4F1EA',
       surface: '#FFFFFF',
@@ -118,9 +118,9 @@ const DIRECTIONS: Direction[] = [
       border: '#A4A27F',
     },
     display: 'Playfair Display',
-    body: 'Source Sans 3',
+    body: 'EB Garamond',
     script: 'Pinyon Script',
-    families: ['Playfair+Display:ital,wght@0,500;0,600;1,500', 'Source+Sans+3:ital,wght@0,400;0,600;1,400', 'Cormorant+SC:wght@500', 'Pinyon+Script'],
+    families: ['Playfair+Display:ital,wght@0,500;0,600;1,500', 'EB+Garamond:ital,wght@0,400;0,600;1,400', 'Cormorant+SC:wght@500', 'Pinyon+Script'],
     recommended: true,
   },
 ];
