@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { fetchWelcome } from "../api/welcome";
+import { FishCrest } from "../components/FishCrest";
 import { MonogramCrest } from "../components/MonogramCrest";
 import { PolaroidGrid } from "../components/PolaroidGrid";
 import { useUser } from "../hooks/useUser";
@@ -17,7 +18,7 @@ const callaSet = (ext: "avif" | "webp" | "jpg") =>
 
 /**
  * The band between the hero and the schedule: the welcome letter from the couple (admins edit it on
- * the Admin page) under their D D monogram crest, on a frosted-glass card that fades in as it
+ * the Admin page) under their D D monogram crest, with two fish for the Fishers at its foot, on a frosted-glass card that fades in as it
  * scrolls into view (and out again as it leaves when scrolling up), with a two-by-two grid of their photos beside it (below it on phones) that
  * comes in after it. Behind them, a photo of pink calla lilies, darkened and warmed toward sepia, with film
  * grain, meeting the hero photo in espresso at a fine champagne hairline and fading into the schedule below. It
@@ -69,6 +70,7 @@ export function WelcomeSection() {
               <p className="welcome__signature">{letter.signature}</p>
             </>
           )}
+          <FishCrest className="welcome__fish" />
         </article>
         <div ref={photos} className="welcome__photos">
           {/* The photos come in after the letter, and (on phones, below it) once they're in view. */}

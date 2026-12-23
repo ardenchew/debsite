@@ -1377,12 +1377,14 @@ fieldset {
 .welcome__letter {
   --crest-w: clamp(2.9rem, 4.5vw, 3.4rem);
   --crest-gap: calc(var(--crest-w) / 2 + 0.2rem); /* half the break in the top rules */
+  --fish-w: clamp(8.4rem, 14.4vw, 11.4rem); /* the fish are about a seventh as tall */
+  --fish-gap: calc(var(--fish-w) / 2 + 0.5rem); /* half the break in the bottom rules */
   position: relative;
   box-sizing: border-box;
   max-width: 32rem;
   min-height: 20rem; /* holds its place while the saved letter loads */
   padding: calc(var(--crest-w) * 0.58 + 1.25rem) clamp(1.5rem, 3.5vw, 2.75rem)
-    clamp(1.75rem, 3.5vw, 2.75rem);
+    clamp(2.5rem, 4vw, 3.25rem);
   text-align: left; /* the body; the sign-off sits at the right, as in a letter */
   white-space: pre-line; /* single line breaks typed on the Admin page show */
   text-shadow: 0 1px 2px color-mix(in srgb, var(--color-sepia) 55%, transparent);
@@ -1408,7 +1410,7 @@ fieldset {
 }
 
 /* The frame: a champagne hairline and a finer rule inside it, both drawn as gradients so the top
-   edge can part around the crest, which sits on it. */
+   edge can part around the crest, and the bottom around the fish, which sit on them. */
 .welcome__letter::before,
 .welcome__letter::after {
   --rule: color-mix(in srgb, var(--color-champagne) 34%, transparent);
@@ -1419,7 +1421,8 @@ fieldset {
   background:
     linear-gradient(var(--rule), var(--rule)) left top / calc(50% - var(--crest-gap)) 1px no-repeat,
     linear-gradient(var(--rule), var(--rule)) right top / calc(50% - var(--crest-gap)) 1px no-repeat,
-    linear-gradient(var(--rule), var(--rule)) left bottom / 100% 1px no-repeat,
+    linear-gradient(var(--rule), var(--rule)) left bottom / calc(50% - var(--fish-gap)) 1px no-repeat,
+    linear-gradient(var(--rule), var(--rule)) right bottom / calc(50% - var(--fish-gap)) 1px no-repeat,
     linear-gradient(var(--rule), var(--rule)) left top / 1px 100% no-repeat,
     linear-gradient(var(--rule), var(--rule)) right top / 1px 100% no-repeat;
 }
@@ -1458,6 +1461,19 @@ fieldset {
 
 .welcome__crest .monogram-crest__letters {
   fill: var(--color-on-photo);
+}
+
+/* Two fish nose to nose, a D on each, on the card's bottom edge, in the break in its rules. */
+.welcome__fish {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  display: block;
+  width: var(--fish-w);
+  height: auto;
+  transform: translate(-50%, -50%);
+  color: var(--color-champagne);
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--color-sepia) 60%, transparent));
 }
 
 .welcome__letter .welcome__closing,
