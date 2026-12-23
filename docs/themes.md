@@ -203,9 +203,17 @@ What clashes or needs a decision:
 ## Chambord (current)
 
 The user's palette (2026-12-17), drawn up in the Admin Themes tab: hunter green on Harbor Regatta's
-sailcloth and white, a dusty rose and an olive border, in Harbor Regatta's fonts. It replaced the
+sailcloth and white, a dusty rose and an olive border. It replaced the
 first Chambord (Debbie's brief: Chambord red, raspberry pink, chartreuse, Bodoni Moda / Italiana /
-Great Vibes), whose fonts are kept as `CHAMBORD_FONTS` in `src/themes/fonts.ts`.
+Great Vibes), whose fonts are kept as `FIRST_CHAMBORD_FONTS` in `src/themes/fonts.ts`.
+
+Fonts: Harbor Regatta's **Playfair Display**, **Cormorant SC** and **Pinyon Script**, with **EB
+Garamond** (400/600, italic 400) as the body since 2026-12-22 (it was Source Sans 3). Section titles
+use **Italiana** (`--font-title`, shared by every theme).
+
+```
+https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Cormorant+SC:wght@500&family=Pinyon+Script&family=Italiana&display=swap
+```
 
 | Role           | Chosen    | On the site | Contrast on the site                                  |
 | -------------- | --------- | ----------- | ----------------------------------------------------- |

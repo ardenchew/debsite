@@ -76,8 +76,8 @@ Current theme, "Chambord" (the user's palette, a provisional pick; the user may 
 surface `#FFFFFF`, text `#1E3324`, muted `#4F5B53`, primary (hunter green) `#355E3B`, secondary and
 accent `#874651` (the user's rose `#BB8587`, deepened to pass as text, keeping its pink), `--color-ornament` `#BB8587`
 (the rose as chosen, decorative rules and ornaments only), border (olive) `#A4A27F`; Playfair Display
-/ Source Sans 3 / Cormorant SC / Pinyon Script. The previous default, "Harbor Regatta" (navy,
-sailcloth, hydrangea, brass, same fonts), is the `?theme=harbor` preview. Every candidate theme, with hex values, fonts, Google Fonts URLs and contrast
+/ EB Garamond / Cormorant SC / Pinyon Script. The previous default, "Harbor Regatta" (navy,
+sailcloth, hydrangea, brass, same fonts but a Source Sans 3 body), is the `?theme=harbor` preview. Every candidate theme, with hex values, fonts, Google Fonts URLs and contrast
 ratios, are kept in `docs/themes.md`: keep that file in step when the theme changes. The others
 are "Strawberry Matcha", "Center Court" (green, ivory, tennis purple, brass) and "Shingle & Rust"
 (green, rust, wheat). The temporary `#/theme` page (`src/pages/ThemePreview.tsx`, `.theme-*` styles, not in the

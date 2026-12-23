@@ -60,7 +60,15 @@ export const FONT_OPTIONS: Record<FontRole, { name: string; family: string }[]> 
   ],
 };
 
-/** The site's fonts (loaded by index.html): Chambord's, Harbor Regatta's and Strawberry Matcha's. */
+/** The site's fonts (loaded by index.html): Chambord's. */
+export const CHAMBORD_FONTS: ThemeFonts = {
+  display: 'Playfair Display',
+  body: 'EB Garamond',
+  accent: 'Cormorant SC',
+  script: 'Pinyon Script',
+};
+
+/** Harbor Regatta's and Strawberry Matcha's fonts: the site's, with a sans-serif body. */
 export const HARBOR_FONTS: ThemeFonts = {
   display: 'Playfair Display',
   body: 'Source Sans 3',
@@ -69,8 +77,8 @@ export const HARBOR_FONTS: ThemeFonts = {
 };
 
 /** The fonts Chambord first had (Debbie's brief): a high-contrast Didone, airy capitals and a
- *  looser script. Kept as a set to compare; the theme now uses HARBOR_FONTS. */
-export const CHAMBORD_FONTS: ThemeFonts = {
+ *  looser script. Kept as a set to compare; the theme now uses CHAMBORD_FONTS. */
+export const FIRST_CHAMBORD_FONTS: ThemeFonts = {
   display: 'Bodoni Moda',
   body: 'Source Sans 3',
   accent: 'Italiana',
@@ -98,8 +106,11 @@ export function fontsHref(names: string[]): string {
 }
 
 /** Stylesheets for preview themes whose fonts differ from the site's (keyed by data-theme value).
- *  None today: Chambord, Harbor Regatta and Strawberry Matcha all use the site's fonts. */
-export const THEME_FONTS: Partial<Record<string, string>> = {};
+ *  Harbor Regatta and Strawberry Matcha need only their body face; index.html loads the rest. */
+export const THEME_FONTS: Partial<Record<string, string>> = {
+  harbor: fontsHref([HARBOR_FONTS.body]),
+  matcha: fontsHref([HARBOR_FONTS.body]),
+};
 
 /** Fallbacks by role, matching index.css. */
 const FALLBACKS: Record<FontRole, string> = {

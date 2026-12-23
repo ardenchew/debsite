@@ -63,7 +63,7 @@
   --color-grass: #365e3b; /* mown grass court */
 
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'EB Garamond', Garamond, Georgia, 'Times New Roman', serif;
   --font-accent: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif; /* small caps flourish */
   --font-script: 'Pinyon Script', 'Snell Roundhand', cursive; /* invitation script, display sizes only */
   /* Engraved capitals for section titles (set in uppercase): fine, high-contrast and light. Not yet
@@ -91,9 +91,11 @@
 
 /*
  * Theme preview: "Harbor Regatta", the previous default: harbor navy on sailcloth, hydrangea blue,
- * a brass cleat. Applied only with ?theme=harbor (src/theme.ts). Same fonts as the default.
+ * a brass cleat. Applied only with ?theme=harbor (src/theme.ts). The default's fonts,
+ * except its own body face (loaded through THEME_FONTS in src/themes/fonts.ts).
  */
 html[data-theme='harbor'] {
+  --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --color-bg: #f4f1ea; /* sailcloth */
   --color-surface: #ffffff; /* cards, inputs */
   --color-text: #15223b; /* 14.1:1 on bg */
@@ -127,6 +129,7 @@ html[data-theme='harbor'] {
  * it; the hero photo's foot fades into it too). docs/themes.md has the full table and ratios.
  */
 html[data-theme='matcha'] {
+  --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --color-bg: #fef8ef; /* cream, sampled from the references */
   --color-surface: #ffffff; /* cards, inputs */
   --color-text: #232c21; /* 13.7:1 on bg */
