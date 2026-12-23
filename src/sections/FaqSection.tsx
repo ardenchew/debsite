@@ -1,34 +1,48 @@
 import { useId, useState, type ReactNode } from 'react';
-import { Tbd } from './InfoSections';
 
 interface Question {
   q: string;
   a: ReactNode;
 }
 
-/** Placeholder answers until the couple confirms them; anything unsettled is marked TBD. */
+/** The couple's own answers. Keep the RSVP date in step with RSVP_REPLY_BY in config/wedding.ts. */
 const QUESTIONS: Question[] = [
+  {
+    q: 'What time should I arrive?',
+    a: (
+      <p>
+        The ceremony starts promptly at 5:00 PM. The grounds are open to the public until 4:30 PM, so
+        feel free to arrive any time before then to look around and get settled. We recommend arriving
+        by 4:30 PM.
+      </p>
+    ),
+  },
   {
     q: 'What should I wear?',
     a: (
-      <>
-        <p>
-          Each event has its own dress code, listed under it on the Schedule. For the wedding itself
-          we’re thinking black tie optional <Tbd />.
-        </p>
-        <p>
-          Part of the evening may be on the grass courts, so block heels or flats will be kinder to
-          you (and the lawn) than stilettos.
-        </p>
-      </>
+      <p>
+        Garden formal/black tie optional: tuxedos or dark suits for men, floor length or elegant midi
+        dresses for women. Would love bright colors, patterns, textures, all of the above! Because the
+        ceremony will take place on grass, we recommend block heels or wedges. Please avoid wearing
+        stiletto heels.
+      </p>
+    ),
+  },
+  {
+    q: 'Is the ceremony/reception indoors or outdoors?',
+    a: (
+      <p>
+        Both the ceremony and reception will be outdoors so please be prepared for chilly weather in
+        the evening.
+      </p>
     ),
   },
   {
     q: 'Can I bring a guest?',
     a: (
       <p>
-        Your invitation, and your RSVP, list everyone in your party. If you have questions about
-        yours, please reach out to us directly.
+        To ensure we can accommodate all our beloved guests, only those explicitly named on your
+        invitation are included. Thank you for understanding!
       </p>
     ),
   },
@@ -36,18 +50,29 @@ const QUESTIONS: Question[] = [
     q: 'Are children welcome?',
     a: (
       <p>
-        We love your little ones. Our plans for children at the wedding are still being finalized{' '}
-        <Tbd />.
+        We love your kids, however, we have chosen to make our wedding day adults only. Thank you for
+        understanding and we appreciate you making arrangements ahead of time so you can celebrate with
+        us!
       </p>
     ),
   },
   {
-    q: 'Where should I park?',
+    q: 'Is there parking for the ceremony or reception?',
     a: (
       <p>
-        The Hall of Fame doesn’t have its own lot. There is street parking on Bellevue Avenue and
-        public lots nearby, but we suggest a taxi, a rideshare or the shuttle from the room block{' '}
-        <Tbd />. The Travel section above has more.
+        The Tennis Hall of Fame unfortunately does not have a public parking lot. There is street
+        parking available on Bellevue Avenue and public lots nearby. We will be offering complimentary
+        shuttles from the room blocks but for guests staying elsewhere, we suggest a taxi or rideshare.
+      </p>
+    ),
+  },
+  {
+    q: 'What if I have a food allergy or dietary restriction?',
+    a: (
+      <p>
+        We want everyone to eat well and stay safe! Please list any allergies, intolerances, or dietary
+        restrictions on your RSVP so we can coordinate accordingly. Our menu will include vegetarian
+        and gluten free choices.
       </p>
     ),
   },
@@ -55,8 +80,8 @@ const QUESTIONS: Question[] = [
     q: 'What will the weather be like?',
     a: (
       <p>
-        Early October in Newport is usually crisp and bright: days in the mid 60s °F and evenings in
-        the 50s, cooler by the water. Bring a wrap or a jacket for after dark.
+        Early October in Newport is usually crisp and bright with temperatures in the mid 60s during
+        the daytime and evenings in the 50s. We recommend bringing a light layer.
       </p>
     ),
   },
@@ -64,8 +89,8 @@ const QUESTIONS: Question[] = [
     q: 'When should I RSVP by?',
     a: (
       <p>
-        Please reply through the RSVP tab by the date on your invitation <Tbd />. You can change
-        your answer there until then.
+        Kindly submit your RSVP by August 15th through the website to help us finalize all details for
+        the celebration.
       </p>
     ),
   },
