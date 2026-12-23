@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { PARTY, type PartyMember } from '../config/party';
 import { resolveAsset } from '../utils/asset';
 import { cloudinaryUrl } from '../utils/cloudinary';
@@ -15,12 +22,12 @@ const TAP_CLICK_MS = 800;
 
 /* Named formats and sRGB rather than `f_auto`, for iPhone Safari: see PolaroidGrid. */
 type Format = 'avif' | 'webp' | 'jpg';
-const photoUrl = (id: string, w: number, f: Format) =>
-  cloudinaryUrl(id, { w, h: (w * 5) / 4, c: 'fill', g: 'auto', f, cs: 'srgb' });
+const photoUrl = ({ photo, crop }: PartyMember, w: number, f: Format) =>
+  cloudinaryUrl(photo, { crop, w, h: (w * 5) / 4, c: 'fill', g: 'auto', f, cs: 'srgb' });
 /** How far the page scrolls, in pixels, before a coloured portrait lets go. */
 const SCROLL_SLOP = 24;
 
-const srcSet = (id: string, f: Format) => WIDTHS.map((w) => `${photoUrl(id, w, f)} ${w}w`).join(', ');
+const srcSet = (member: PartyMember, f: Format) => WIDTHS.map((w) => `${photoUrl(member, w, f)} ${w}w`).join(', ');
 
 /**
  * The wedding party (src/config/party.ts): black-and-white portraits that scroll over a dark,
@@ -29,9 +36,9 @@ const srcSet = (id: string, f: Format) => WIDTHS.map((w) => `${photoUrl(id, w, f
  * with it (`background-attachment: fixed` doesn't work on iPhones). The photo's vignette closes in
  * as the section arrives.
  *
- * A portrait eases into a faded-film colour and zooms in a touch, inside its frame,
- * while the mouse or keyboard focus is on it. On touch screens a tap does it, until a second tap, or a tap anywhere else.
- * Scrolling undoes either.
+ * A portrait eases into a faded-film colour and zooms in a touch, inside its frame, with a vignette
+ * centred on the face, while the mouse or keyboard focus is on it. On touch screens a tap does it,
+ * until a second tap, or a tap anywhere else. Scrolling undoes either.
  */
 export function PartySection() {
   const [tapped, setTapped] = useState<number | null>(null);
@@ -205,15 +212,18 @@ function Portrait({ member, tapped, onTap }: { member: PartyMember; tapped: bool
       }}
       onClick={onClick}
     >
-      <span className="party__photo">
+      <span
+        className="party__photo"
+        style={{ '--face-x': `${member.face.x}%`, '--face-y': `${member.face.y}%` } as CSSProperties}
+      >
         {/* A photo that fails leaves a plain sepia tile, with the name still on it. */}
         {!failed && (
           <picture>
-            <source type="image/avif" srcSet={srcSet(member.photo, 'avif')} sizes={SIZES} />
-            <source type="image/webp" srcSet={srcSet(member.photo, 'webp')} sizes={SIZES} />
+            <source type="image/avif" srcSet={srcSet(member, 'avif')} sizes={SIZES} />
+            <source type="image/webp" srcSet={srcSet(member, 'webp')} sizes={SIZES} />
             <img
-              src={photoUrl(member.photo, 720, 'jpg')}
-              srcSet={srcSet(member.photo, 'jpg')}
+              src={photoUrl(member, 720, 'jpg')}
+              srcSet={srcSet(member, 'jpg')}
               sizes={SIZES}
               alt=""
               width={720}

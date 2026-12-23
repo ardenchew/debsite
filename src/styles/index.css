@@ -2030,13 +2030,16 @@ a.gifts__button:focus-visible {
   object-fit: cover;
   /* The same functions in the same order as the colour state, so the one eases into the other. */
   filter: grayscale(1) sepia(0) saturate(1) contrast(1.04) brightness(1);
+  transform-origin: var(--face-x) var(--face-y); /* the zoom leaves the face where it is */
   user-select: none;
   transition:
     filter 1.1s ease,
     transform 1.4s var(--party-ease);
 }
 
-/* The film's warmth and its vignette, which come in with the colour. */
+/* The film's warmth and its vignette, which come in with the colour. The vignette centres on the face
+   (--face-x and --face-y, from PartySection) and reaches to the far sides, so that they get no
+   darker the further the face is from the middle. */
 .party__photo::before,
 .party__photo::after {
   content: '';
@@ -2049,15 +2052,15 @@ a.gifts__button:focus-visible {
 .party__photo::before {
   z-index: 1; /* over the photo, which comes after it */
   background: radial-gradient(
-    ellipse 62% 62% at center,
-    transparent 34%,
-    color-mix(in srgb, var(--color-sepia) 60%, transparent) 76%,
-    color-mix(in srgb, var(--color-sepia) 96%, transparent) 108%
+    ellipse farthest-side at var(--face-x) var(--face-y),
+    transparent 38%,
+    color-mix(in srgb, var(--color-sepia) 60%, transparent) 90%,
+    color-mix(in srgb, var(--color-sepia) 96%, transparent) 130%
   );
 }
 
 .party__photo::after {
-  background: color-mix(in srgb, var(--color-champagne) 45%, transparent);
+  background: color-mix(in srgb, var(--color-champagne) 34%, transparent);
   mix-blend-mode: soft-light;
 }
 
@@ -2113,7 +2116,7 @@ a.gifts__button:focus-visible {
 }
 
 .party__card:is(.party__card--tapped, :focus-visible) .party__photo img {
-  filter: grayscale(0) sepia(0.2) saturate(0.85) contrast(0.9) brightness(1.06);
+  filter: grayscale(0) sepia(0.17) saturate(0.88) contrast(0.96) brightness(1.04);
   transform: scale(1.09);
 }
 
@@ -2132,7 +2135,7 @@ a.gifts__button:focus-visible {
   }
 
   :where(.party__grid:not([data-scrolled])) .party__card:hover .party__photo img {
-    filter: grayscale(0) sepia(0.2) saturate(0.85) contrast(0.9) brightness(1.06);
+    filter: grayscale(0) sepia(0.17) saturate(0.88) contrast(0.96) brightness(1.04);
     transform: scale(1.09);
   }
 }
