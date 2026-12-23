@@ -91,7 +91,7 @@ sign-off 7.04; at 375 wide body 6.62, sign-off 7.74.
 | Token         | Hex       | Contrast / use                                             |
 | ------------- | --------- | ---------------------------------------------------------- |
 | sepia         | `#2B2018` | espresso: the seam, card veil, photo shade, polaroid film  |
-| champagne     | `#F6EAD4` | the divider, the card's hairlines and crest                |
+| champagne     | `#F6EAD4` | the divider, the card's hairlines, crest and fish          |
 | on-photo      | `#FBF6EC` | sign-off and crest letters; 7.0 or better on the card      |
 | on-photo-muted| `#EFE4D0` | letter body; 6.0 or better on the card                     |
 
