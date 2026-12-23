@@ -64,7 +64,11 @@ export async function readJson<T>(request: Request): Promise<T> {
   }
 }
 
-/** `?, ?, ?` for an IN (…) list. Callers must not pass an empty list. */
+/**
+ * `?, ?, ?` for an IN (…) list. Callers must not pass an empty list, nor one that can grow with the
+ * guest list: D1 allows 100 bound values per query. Bind those as one JSON array instead, read with
+ * `(SELECT value FROM json_each(?))`.
+ */
 export function placeholders(count: number): string {
   return Array.from({ length: count }, () => '?').join(', ');
 }

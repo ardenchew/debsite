@@ -80,8 +80,8 @@ async function cleanInput(db: D1Database, body: EventInput): Promise<CleanEventI
   const { guests } = result.value;
   if (guests.length > 0) {
     const { results } = await db
-      .prepare(`SELECT slug FROM guests WHERE slug IN (${placeholders(guests.length)})`)
-      .bind(...guests)
+      .prepare('SELECT slug FROM guests WHERE slug IN (SELECT value FROM json_each(?))')
+      .bind(JSON.stringify(guests))
       .all<{ slug: string }>();
     if (results.length !== guests.length) {
       throw new HttpError(400, 'One of the chosen guests isn’t on the guest list. Reload and try again.');
@@ -106,9 +106,9 @@ async function uniqueSlug(db: D1Database, name: string): Promise<string> {
 function inviteStatements(db: D1Database, slug: string, guests: string[]): D1PreparedStatement[] {
   return [
     db.prepare('DELETE FROM guest_events WHERE event_slug = ?').bind(slug),
-    ...guests.map((guest) =>
-      db.prepare('INSERT INTO guest_events (guest_slug, event_slug) VALUES (?, ?)').bind(guest, slug),
-    ),
+    db
+      .prepare('INSERT INTO guest_events (guest_slug, event_slug) SELECT value, ? FROM json_each(?)')
+      .bind(slug, JSON.stringify(guests)),
   ];
 }
 
