@@ -9,7 +9,7 @@ import {
 } from '../src/rsvp/shared';
 import { loadEvents } from './events';
 import { loadGuests, partyMembers, type GuestRecord } from './guests';
-import { HttpError, placeholders } from './http';
+import { HttpError } from './http';
 import { getMenu } from './settings';
 
 interface GuestRsvpRow {
@@ -33,15 +33,16 @@ interface EventRsvpRow {
  */
 export async function loadRsvps(db: D1Database, guests: GuestRecord[], menu: DinnerMenu): Promise<PartyMemberRsvp[]> {
   if (guests.length === 0) return [];
-  const slugs = guests.map((guest) => guest.row.slug);
+  // One JSON value, not one per guest: the Admin page loads everyone, and D1 allows 100 per query.
+  const slugs = JSON.stringify(guests.map((guest) => guest.row.slug));
   const [guestRows, eventRows] = await db.batch<GuestRsvpRow | EventRsvpRow>([
-    db.prepare(`SELECT * FROM guest_rsvps WHERE guest_slug IN (${placeholders(slugs.length)})`).bind(...slugs),
+    db.prepare('SELECT * FROM guest_rsvps WHERE guest_slug IN (SELECT value FROM json_each(?))').bind(slugs),
     db
       .prepare(
         `SELECT guest_slug, event_slug, attending FROM event_rsvps
-         WHERE guest_slug IN (${placeholders(slugs.length)})`,
+         WHERE guest_slug IN (SELECT value FROM json_each(?))`,
       )
-      .bind(...slugs),
+      .bind(slugs),
   ]);
 
   const stored = new Map((guestRows.results as GuestRsvpRow[]).map((row) => [row.guest_slug, row]));
