@@ -21,8 +21,11 @@ Guests sign in by typing their name, picking themselves, and entering a password
 - **Admin password**: also in the `settings` table (`admin_password`), changed on the Admin page
   (changing it signs every admin out). It must differ from the guest password. Guests marked
   `is_admin` who sign in with it get the Admin page; with the guest password they see the site like any guest.
+- **A guest's own password** (optional): set in the guest's Edit window on the Admin page, and stored
+  as `guests.password`. Only it works for that guest, not the shared one; clear it to put them back
+  on the shared one. It must differ from the admin password, and admins can't have one.
 
-Neither real password belongs anywhere in this repo: it's public.
+No real password belongs anywhere in this repo: it's public.
 
 ## Run locally
 

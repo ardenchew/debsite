@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { fetchMe, lookupGuests } from '../api/guests';
 import { FrameCorner, FrameCrest, FrameDivider } from '../components/FrameOrnaments';
+import { RevealToggle } from '../components/RevealToggle';
 import { HERO_PHOTO } from '../config/heroPhoto';
 import { HOME_PATH } from '../config/nav';
 import type { GuestName } from '../guests/shared';
@@ -86,30 +87,6 @@ function SubmitArrow({ label, disabled }: { label: string; disabled: boolean }) 
     <button type="submit" className="signin__go" aria-label={label} title={label} disabled={disabled}>
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
         <path d="M4 12 H19 M13.5 6.5 L19 12 L13.5 17.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </button>
-  );
-}
-
-/**
- * The eye that shows or hides the password, as on wed: it appears once something is typed, and a
- * click leaves focus (and the caret) in the field rather than moving it to the eye.
- */
-function RevealToggle({ shown, onToggle, disabled }: { shown: boolean; onToggle: () => void; disabled: boolean }) {
-  return (
-    <button
-      type="button"
-      className="signin__reveal"
-      aria-label={shown ? 'Hide password' : 'Show password'}
-      aria-pressed={shown}
-      onPointerDown={(e) => e.preventDefault()}
-      onClick={onToggle}
-      disabled={disabled}
-    >
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-        <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" />
-        <circle cx="12" cy="12" r="2.75" />
-        {shown && <path d="M4 20 20 4" />}
       </svg>
     </button>
   );
@@ -377,6 +354,7 @@ export default function SignIn() {
                   />
                   {password && (
                     <RevealToggle
+                      className="signin__reveal"
                       shown={revealPassword}
                       onToggle={() => {
                         const input = passwordRef.current;

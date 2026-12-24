@@ -11,6 +11,8 @@ export interface GuestRow {
   nickname: string | null;
   is_admin: number;
   party_id: string | null;
+  /** Their own password, or null to use the shared one. Only the Admin page's API returns it. */
+  password: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -102,8 +104,9 @@ function sameSecret(a: string, b: string): boolean {
 }
 
 /**
- * The guest named by `Authorization: Basic base64(slug:password)`, or a 401. Any guest may use the
- * shared guest password; a guest marked admin who uses the admin password gets an admin session.
+ * The guest named by `Authorization: Basic base64(slug:password)`, or a 401. A guest signs in
+ * with the shared guest password, unless they have their own, and then only their own works. A guest
+ * marked admin who uses the admin password gets an admin session.
  */
 export async function authenticate(request: Request, env: Env): Promise<Session> {
   const db = env.DB;
@@ -131,8 +134,9 @@ export async function authenticate(request: Request, env: Env): Promise<Session>
   if (guest.row.is_admin === 1 && adminPassword !== null && sameSecret(password, adminPassword)) {
     return { ...guest, isAdmin: true };
   }
-  if (guestPassword !== null && sameSecret(password, guestPassword)) return { ...guest, isAdmin: false };
-  if (guestPassword === null) throw new HttpError(403, 'The site isn’t open to guests yet.');
+  const expected = guest.row.password ?? guestPassword;
+  if (expected !== null && sameSecret(password, expected)) return { ...guest, isAdmin: false };
+  if (expected === null) throw new HttpError(403, 'The site isn’t open to guests yet.');
   throw signInAgain;
 }
 

@@ -541,7 +541,7 @@ function Passwords() {
             <p className="admin-form__note">Not set yet: only admins can sign in.</p>
           )}
           <label className="admin-field">
-            <span>Everyone signs in with</span>
+            <span>Guests without their own password sign in with</span>
             <input value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" spellCheck={false} />
           </label>
           <button type="submit" disabled={!loaded || draft.trim() === (guestPassword ?? '')}>

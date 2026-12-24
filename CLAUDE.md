@@ -32,11 +32,12 @@ menu (one to four dishes with stable ids, their names and descriptions, and whic
 dinner) is the `dinner_menu` setting, edited on the Admin page (`src/rsvp/menu.ts`). Saving a menu
 without a dish clears that choice for the guests who made it, so they're asked to choose again.
 
-Sign-in: every guest uses one shared guest password (`settings.guest_password`, set on the Admin
-page). Guests with `is_admin = 1` who sign in with the admin password (`settings.admin_password`, also
+Sign-in: guests use one shared guest password (`settings.guest_password`, set on the Admin page),
+except those given their own (`guests.password`, set in the guest's Edit window; NULL = shared), for
+whom only their own works. Guests with `is_admin = 1` who sign in with the admin password (`settings.admin_password`, also
 changed on the Admin page, never returned by the API) get an admin session; `requireAdmin` checks
-the session, not just the role. The two passwords must differ, or any guest could sign in as an
-admin. There are no Worker secrets. `migrations/0001_init.sql`'s comments predate this.
+the session, not just the role. The admin password must differ from the shared one and
+from every guest's own, or a guest could sign in as an admin. There are no Worker secrets. `migrations/0001_init.sql`'s comments predate this.
 
 Types and validation shared by the site and the Worker live in `src/*/shared.ts` and must stay free
 of browser- and Worker-only APIs. Schema changes go in a new numbered file in `migrations/`; never edit one that has been

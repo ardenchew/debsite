@@ -1,13 +1,16 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ApiError } from '../api/client';
+import { fetchGuestPassword } from '../api/settings';
 import { EVENT_TIME_ZONE } from '../config/events';
 import type { AdminEvent } from '../events/shared';
-import { displayName, GUEST_LIMITS, validateGuestInput, type AdminGuest, type GuestInput } from '../guests/shared';
+import { displayName, GUEST_LIMITS, PASSWORD_LIMITS, validateGuestInput, type AdminGuest, type GuestInput } from '../guests/shared';
+import { useUser } from '../hooks/useUser';
 import { statusLabel } from '../rsvp/labels';
 import { isMealId, type DinnerMenu, type MealId } from '../rsvp/menu';
 import { DIETARY_MAX_LENGTH, formatPhone, rsvpStatus, validateAdminRsvp, type AdminRsvpInput } from '../rsvp/shared';
 import { matchesSearch } from '../utils/search';
 import { AdminDialog } from './AdminDialog';
+import { RevealToggle } from './RevealToggle';
 
 interface AdminGuestDialogProps {
   /** The guest being edited, or null to add a new one. */
@@ -51,6 +54,7 @@ function initialInput(guest: AdminGuest | null, guests: AdminGuest[], events: Ad
     partyMembers: guest?.partyId
       ? guests.filter((other) => other.partyId === guest.partyId && other.slug !== guest.slug).map((o) => o.slug)
       : [],
+    password: guest?.password ?? '',
   };
 }
 
@@ -98,6 +102,25 @@ export function AdminGuestDialog({
   const [rsvpDraft, setRsvpDraft] = useState<RsvpDraft>(rsvpStart);
   const [busy, setBusy] = useState<'save' | 'delete' | 'remove-rsvp' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The password a guest without their own signs in with, shown as the field's placeholder. The API
+  // never returns the admin password, but this page only opens for someone signed in with it.
+  const { user, password: sessionPassword } = useUser();
+  const [sharedPassword, setSharedPassword] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const adminSlug = user?.slug;
+  useEffect(() => {
+    if (!adminSlug || !sessionPassword) return;
+    let cancelled = false;
+    fetchGuestPassword({ slug: adminSlug, password: sessionPassword }).then(
+      (current) => {
+        if (!cancelled) setSharedPassword(current.password);
+      },
+      () => {}, // Only a hint: without it the field is simply blank.
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [adminSlug, sessionPassword]);
   // Everyone except this guest, by first name, for the party checklist.
   const candidates = useMemo(
     () =>
@@ -228,7 +251,36 @@ export function AdminGuestDialog({
                 autoComplete="off"
               />
             </label>
-            {guest?.isAdmin && <p className="admin-form__note">Admin: can open this page.</p>}
+            <div className="admin-password">
+              <label className="admin-field">
+                <span>Password</span>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={input.password ?? ''}
+                  placeholder={(guest?.isAdmin ? sessionPassword : sharedPassword) ?? ''}
+                  maxLength={PASSWORD_LIMITS.max}
+                  onChange={(e) => set('password', e.target.value)}
+                  aria-describedby="admin-own-password-note"
+                  autoComplete="new-password"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  disabled={guest?.isAdmin}
+                />
+              </label>
+              {input.password && (
+                <RevealToggle
+                  className="admin-password__reveal"
+                  shown={showPassword}
+                  onToggle={() => setShowPassword((shown) => !shown)}
+                  disabled={Boolean(busy)}
+                />
+              )}
+            </div>
+            <p id="admin-own-password-note" className="admin-form__note">
+              {guest?.isAdmin
+                ? 'Admin: opens this page with the admin password, changed under Passwords.'
+                : 'Leave blank to use the shared guest password. If you set one, only it works for this guest.'}
+            </p>
           </section>
 
           <section className="admin-form__section">
