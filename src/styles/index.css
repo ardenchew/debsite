@@ -1037,7 +1037,8 @@ fieldset {
   margin-top: clamp(0.75rem, 2.2vh, 1.5rem);
 }
 
-.countdown__label {
+.countdown__label,
+.countdown__done {
   font-family: var(--font-accent);
   font-size: clamp(1rem, 2vw, 1.15rem);
   letter-spacing: 0.14em;
@@ -1081,10 +1082,7 @@ fieldset {
 
 .countdown__done {
   margin-top: 0.25rem;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 1.25rem;
-  color: var(--color-primary);
+  text-wrap: balance;
 }
 
 @keyframes countdown-tick {
