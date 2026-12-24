@@ -26,6 +26,8 @@ export interface GuestName {
 export interface AdminGuest extends GuestProfile {
   /** Guests sharing a party id can RSVP for each other; null = on their own. */
   partyId: string | null;
+  /** Their own password, in place of the shared guest password; null = they use the shared one. */
+  password: string | null;
   rsvp: Pick<PartyMemberRsvp, 'phone' | 'meal' | 'dietary' | 'responses' | 'updatedAt' | 'updatedBy'>;
   createdAt: string;
   updatedAt: string;
@@ -43,6 +45,11 @@ export interface GuestInput {
    * from whatever party they were in. Empty = on their own.
    */
   partyMembers: string[];
+  /**
+   * Their own password, in place of the shared guest password. Empty = use the shared one; left out
+   * = keep whatever they have. Admins can't have one.
+   */
+  password?: string;
 }
 
 export const GUEST_LIMITS = {
@@ -98,6 +105,16 @@ export function validateGuestInput(
   if (partyMembers.some((slug) => typeof slug !== 'string' || !slug)) return { error: 'Invalid party.' };
   if (partyMembers.length > L.partyMembers) return { error: `Up to ${L.partyMembers} people per party.` };
 
+  let password: string | undefined;
+  if (input.password !== undefined) {
+    password = text(input.password);
+    if (password) {
+      const checked = validatePassword(password);
+      if ('error' in checked) return checked;
+      password = checked.value;
+    }
+  }
+
   return {
     value: {
       first,
@@ -105,11 +122,15 @@ export function validateGuestInput(
       nickname,
       events,
       partyMembers,
+      password,
     },
   };
 }
 
 export const PASSWORD_LIMITS = { min: 4, max: 100 } as const;
+
+/** The form a guest password is compared in: capitals don't matter (phones like to add them). */
+export const foldPassword = (password: string) => password.toLowerCase();
 
 /** Checks a new guest or admin password; returns it trimmed, or an error message. */
 export function validatePassword(input: unknown): { value: string } | { error: string } {

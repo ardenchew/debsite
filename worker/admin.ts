@@ -8,7 +8,7 @@ import { eventSlugs } from './events';
 import { loadGuest, loadGuests, toProfile, type Session } from './guests';
 import { HttpError, placeholders } from './http';
 import { loadRsvps } from './rsvp';
-import { getMenu } from './settings';
+import { checkOwnPassword, getMenu } from './settings';
 import { validateAdminRsvp } from '../src/rsvp/shared';
 
 /** Only a session signed in with the admin password passes; being marked admin isn't enough. */
@@ -24,6 +24,7 @@ export async function listAdminGuests(db: D1Database, slugs?: string[]): Promise
     return {
       ...toProfile(guest),
       partyId: guest.row.party_id,
+      password: guest.row.password,
       rsvp: { phone, meal, dietary, responses, updatedAt, updatedBy },
       createdAt: guest.row.created_at,
       updatedAt: guest.row.updated_at,
@@ -34,6 +35,7 @@ export async function listAdminGuests(db: D1Database, slugs?: string[]): Promise
 async function cleanInput(db: D1Database, body: GuestInput): Promise<GuestInput> {
   const result = validateGuestInput(body, await eventSlugs(db));
   if ('error' in result) throw new HttpError(400, result.error);
+  if (result.value.password) await checkOwnPassword(db, result.value.password);
   return result.value;
 }
 
@@ -120,8 +122,8 @@ export async function createGuest(db: D1Database, body: GuestInput): Promise<Adm
     db
       .prepare(
         `INSERT INTO guests
-           (slug, first, last, nickname, is_admin, party_id, created_at, updated_at)
-         VALUES (?, ?, ?, ?, 0, ?, ?, ?)`,
+           (slug, first, last, nickname, is_admin, party_id, password, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 0, ?, ?, ?, ?)`,
       )
       .bind(
         slug,
@@ -129,6 +131,7 @@ export async function createGuest(db: D1Database, body: GuestInput): Promise<Adm
         input.last,
         input.nickname || null,
         partyId,
+        input.password || null,
         now,
         now,
       ),
@@ -145,6 +148,9 @@ export async function updateGuest(db: D1Database, slug: string, body: GuestInput
   const existing = await loadGuest(db, slug);
   if (!existing) throw new HttpError(404, 'That guest no longer exists.');
   const input = await cleanInput(db, body);
+  if (input.password && existing.row.is_admin === 1) {
+    throw new HttpError(400, 'Admins can’t have their own password: they use the guest or admin password.');
+  }
   const { partyId, statements: partyStatements } = await resolveParty(
     db,
     slug,
@@ -156,7 +162,7 @@ export async function updateGuest(db: D1Database, slug: string, body: GuestInput
     db
       .prepare(
         `UPDATE guests SET
-           first = ?, last = ?, nickname = ?, party_id = ?, updated_at = ?
+           first = ?, last = ?, nickname = ?, party_id = ?, password = ?, updated_at = ?
          WHERE slug = ?`,
       )
       .bind(
@@ -164,6 +170,7 @@ export async function updateGuest(db: D1Database, slug: string, body: GuestInput
         input.last,
         input.nickname || null,
         partyId,
+        input.password === undefined ? existing.row.password : input.password || null,
         new Date().toISOString(),
         slug,
       ),

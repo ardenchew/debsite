@@ -6156,6 +6156,40 @@ button.admin-link:hover:not(:disabled) {
   resize: vertical;
 }
 
+/* A guest's own password: dots with an eye at the end; blank, the one they use now, in grey. */
+.admin-password {
+  position: relative;
+}
+
+.admin-password input {
+  padding-right: 2.75rem;
+}
+
+.admin-password input::placeholder {
+  color: color-mix(in srgb, var(--color-muted) 85%, var(--color-surface));
+  opacity: 1;
+}
+
+.admin-password__reveal,
+.admin-password__reveal:hover {
+  position: absolute;
+  right: 0.35rem;
+  bottom: 0.2rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  color: var(--color-accent);
+  background: none;
+  border: 0;
+}
+
+.admin-password__reveal:hover {
+  color: var(--color-primary);
+}
+
 .admin-form__note {
   margin: 0.25rem 0 0.5rem;
   font-size: 0.875rem;

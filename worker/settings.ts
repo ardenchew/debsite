@@ -1,4 +1,4 @@
-import { validatePassword } from '../src/guests/shared';
+import { foldPassword, validatePassword } from '../src/guests/shared';
 import { parseMenu, validateMenu, type DinnerMenu } from '../src/rsvp/menu';
 import { DEFAULT_GIFTS, validateGifts, type GiftsInfo } from '../src/gifts/shared';
 import { DEFAULT_CUSTOM_PALETTE, validatePalette, type Palette } from '../src/themes/shared';
@@ -45,6 +45,17 @@ async function checkNewPassword(db: D1Database, input: unknown, otherKey: string
   return result.value;
 }
 
+/**
+ * Rejects a guest's own password that matches the admin password (give or take capitals): sign-in
+ * asks for any name, so that guest could pick an admin's and sign in as them.
+ */
+export async function checkOwnPassword(db: D1Database, password: string): Promise<void> {
+  const admin = await getAdminPassword(db);
+  if (admin !== null && foldPassword(admin) === foldPassword(password)) {
+    throw new HttpError(400, 'A guest’s own password and the admin password must differ by more than capitals.');
+  }
+}
+
 /** Sets the shared guest password. Guests signed in with the old one are signed out. */
 export async function setGuestPassword(db: D1Database, input: unknown, by: string): Promise<string> {
   const password = await checkNewPassword(db, input, ADMIN_PASSWORD);
@@ -55,6 +66,12 @@ export async function setGuestPassword(db: D1Database, input: unknown, by: strin
 /** Sets the admin password. Admins signed in with the old one are signed out. */
 export async function setAdminPassword(db: D1Database, input: unknown, by: string): Promise<void> {
   const password = await checkNewPassword(db, input, GUEST_PASSWORD);
+  const { results } = await db
+    .prepare('SELECT password FROM guests WHERE password IS NOT NULL')
+    .all<{ password: string }>();
+  if (results.some((row) => foldPassword(row.password) === foldPassword(password))) {
+    throw new HttpError(400, 'A guest already has that as their own password. Choose a different one.');
+  }
   await putSetting(db, ADMIN_PASSWORD, password, by);
 }
 
