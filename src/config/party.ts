@@ -55,7 +55,8 @@ export const PARTY: readonly PartyMember[] = [
     name: 'Nina Scheele',
     title: 'Bridesmaid',
     photo: 'debsite/party/nina_scheele',
-    face: { x: 61, y: 49 },
+    crop: { x: 1288, y: 1925, w: 816, h: 1020 },
+    face: { x: 74, y: 42 },
   },
   {
     name: 'Katie Yeager',
@@ -90,5 +91,12 @@ export const PARTY: readonly PartyMember[] = [
     photo: 'debsite/party/bram_peterson',
     crop: { x: 190, y: 0, w: 936, h: 1170 },
     face: { x: 46, y: 37 },
+  },
+  {
+    name: 'Ryan Schwartz',
+    title: 'Groomsman',
+    photo: 'debsite/party/ryan_schwartz',
+    crop: { x: 0, y: 0, w: 1732, h: 2165 },
+    face: { x: 53, y: 50 },
   },
 ];
